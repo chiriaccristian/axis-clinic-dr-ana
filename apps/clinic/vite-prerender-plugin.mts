@@ -6,6 +6,13 @@ import type { Plugin } from 'vite';
 const SSG_FLAG = 'CLINIC_SSG';
 const SITE_URL = 'https://drana.ro';
 const CLINIC_NAME = 'Facial Harmony Clinic by Dr. Ana';
+const CLINIC_ADDRESS = {
+  '@type': 'PostalAddress',
+  streetAddress: 'Strada Cosminului nr. 13',
+  addressLocality: 'Galați',
+  addressRegion: 'Galați',
+  addressCountry: 'RO',
+};
 
 interface PrerenderProcedure {
   slug: string;
@@ -14,6 +21,8 @@ interface PrerenderProcedure {
   metaDescription: string;
   intro: string;
   details: string[];
+  alternateNames?: string[];
+  faq?: { question: string; answer: string }[];
 }
 
 interface ServerEntry {
@@ -79,33 +88,51 @@ function buildProcedureHead(html: string, procedure: PrerenderProcedure) {
     `<meta name="twitter:description" content="${description}" />`,
   );
 
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'MedicalProcedure',
-    name: `${procedure.title} în Galați`,
-    description: procedure.metaDescription,
-    url,
-    howPerformed: procedure.intro,
-    provider: {
-      '@type': 'MedicalClinic',
-      name: CLINIC_NAME,
-      url: `${SITE_URL}/`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Galați',
-        addressCountry: 'RO',
+  const schemas: object[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MedicalProcedure',
+      name: `${procedure.title} în Galați`,
+      ...(procedure.alternateNames?.length
+        ? { alternateName: procedure.alternateNames }
+        : {}),
+      description: procedure.metaDescription,
+      url,
+      howPerformed: procedure.intro,
+      provider: {
+        '@type': 'MedicalClinic',
+        name: CLINIC_NAME,
+        url: `${SITE_URL}/`,
+        telephone: '+40 756 599 985',
+        address: CLINIC_ADDRESS,
       },
     },
-  };
+  ];
 
-  return head.replace(
-    '</head>',
-    `  <script type="application/ld+json">\n${JSON.stringify(
-      schema,
-      null,
-      2,
-    )}\n    </script>\n  </head>`,
-  );
+  if (procedure.faq?.length) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: procedure.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    });
+  }
+
+  const scripts = schemas
+    .map(
+      (schema) =>
+        `  <script type="application/ld+json">\n${JSON.stringify(
+          schema,
+          null,
+          2,
+        ).replace(/</g, '\\u003c')}\n    </script>`,
+    )
+    .join('\n');
+
+  return head.replace('</head>', `${scripts}\n  </head>`);
 }
 
 function injectAppHtml(html: string, appHtml: string) {
