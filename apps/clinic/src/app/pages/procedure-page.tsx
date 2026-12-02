@@ -18,15 +18,19 @@ import {
   procedures,
   whatsappHref,
 } from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
 
 export function ProcedurePage() {
   const { slug } = useParams();
   const openWhatsApp = () => {
-    window.location.href = whatsappHref(
+    const href = whatsappHref(
       `Bună ziua! Aș dori să programez o consultație pentru ${
         procedures.find((item) => item.slug === slug)?.title ?? 'o procedură'
       }.`,
     );
+    trackBookingConversion('whatsapp', () => {
+      window.location.href = href;
+    });
   };
 
   const procedure = procedures.find((item) => item.slug === slug);

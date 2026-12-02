@@ -1,0 +1,89 @@
+import { tracking } from '../content/site-content';
+
+/**
+ * Google tag (gtag.js) loader shared by GA4 and Google Ads.
+ *
+ * Tags are configured only after the matching consent (Consent Mode defaults
+ * to "denied" in index.html). The Ads booking conversion fires when a visitor
+ * starts a booking, not on every page view.
+ */
+
+export type BookingMethod = 'whatsapp' | 'phone' | 'email' | 'form';
+
+type GtagWindow = typeof window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+const GTAG_SCRIPT_ID = 'google-tag-script';
+const NAVIGATION_FALLBACK_MS = 800;
+const configured = new Set<string>();
+
+function gtag(...args: unknown[]) {
+  const scope = window as GtagWindow;
+  scope.dataLayer = scope.dataLayer ?? [];
+  if (typeof scope.gtag !== 'function') {
+    scope.gtag = function () {
+      // gtag.js expects the `arguments` object, not an array.
+      // eslint-disable-next-line prefer-rest-params
+      scope.dataLayer?.push(arguments);
+    };
+  }
+  scope.gtag(...args);
+}
+
+/** Loads gtag.js once and configures the given tag ID. */
+export function loadGoogleTag(id: string) {
+  if (typeof window === 'undefined' || configured.has(id)) {
+    return;
+  }
+
+  if (configured.size === 0) {
+    gtag('js', new Date());
+  }
+  configured.add(id);
+  gtag('config', id);
+
+  if (!document.getElementById(GTAG_SCRIPT_ID)) {
+    const script = document.createElement('script');
+    script.id = GTAG_SCRIPT_ID;
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    document.head.appendChild(script);
+  }
+}
+
+/**
+ * Sends the Google Ads booking conversion (only with marketing consent).
+ * `onDone` runs once the hit is sent, or after a short fallback, so that a
+ * navigation to WhatsApp / tel: / mailto: does not cut the request.
+ */
+export function trackBookingConversion(
+  method: BookingMethod,
+  onDone?: () => void,
+) {
+  if (typeof window === 'undefined' || !configured.has(tracking.googleAdsId)) {
+    onDone?.();
+    return;
+  }
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    onDone?.();
+  };
+
+  const { sendTo, value, currency } = tracking.bookingConversion;
+  gtag('event', 'conversion', {
+    send_to: sendTo,
+    value,
+    currency,
+    booking_method: method,
+    event_callback: finish,
+  });
+
+  if (onDone) {
+    window.setTimeout(finish, NAVIGATION_FALLBACK_MS);
+  }
+}

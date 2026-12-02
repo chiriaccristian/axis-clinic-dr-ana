@@ -11,6 +11,7 @@ import {
   TextField,
 } from '@org/ui';
 import { appointmentOptions, brand } from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
 
 export interface AppointmentModalProps {
   onClose: () => void;
@@ -35,9 +36,12 @@ export function AppointmentModal({ onClose }: AppointmentModalProps) {
       `Procedură: ${procedure}`,
     ].join('\n');
 
-    window.location.href = `mailto:${brand.email}?subject=${encodeURIComponent(
+    const href = `mailto:${brand.email}?subject=${encodeURIComponent(
       subject,
     )}&body=${encodeURIComponent(body)}`;
+    trackBookingConversion('form', () => {
+      window.location.href = href;
+    });
     setSent(true);
   };
 
@@ -77,7 +81,13 @@ export function AppointmentModal({ onClose }: AppointmentModalProps) {
             >
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              <circle
+                cx="17.5"
+                cy="6.5"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              />
             </svg>
             <span>Vezi rezultate și informații pe Instagram →</span>
           </a>

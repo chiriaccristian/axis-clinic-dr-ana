@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal } from '@org/ui';
 import { promo, whatsappHref } from '../content/site-content';
+import { trackBookingConversion } from './google-tags';
 
 const SEEN_KEY_PREFIX = 'fh-promo-seen:';
 const IMAGE_SIZES = '(max-width: 600px) calc(100vw - 40px), 520px';
@@ -75,7 +76,10 @@ export function PromoModal({ ready }: PromoModalProps) {
           href={whatsappHref(promo.whatsappMessage)}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            trackBookingConversion('whatsapp');
+            setOpen(false);
+          }}
           className="inline-flex w-full items-center justify-center gap-2.5 bg-wine px-5.5 py-3.75 text-[13px] font-semibold tracking-wide text-white uppercase transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine"
         >
           <svg
