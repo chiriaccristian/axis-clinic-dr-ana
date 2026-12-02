@@ -39,17 +39,23 @@ export function ContactSection({ onRequestAppointment }: ContactSectionProps) {
             <a
               href={`tel:${brand.phone.replace(/\s/g, '')}`}
               onClick={() => trackBookingConversion('phone')}
-            >{brand.phone}</a>
+            >
+              {brand.phone}
+            </a>
           </DetailItem>
           <DetailItem label="Email">
             <a
               href={`mailto:${brand.email}`}
               onClick={() => trackBookingConversion('email')}
-            >{brand.email}</a>
+            >
+              {brand.email}
+            </a>
           </DetailItem>
           <DetailItem label="LOCAȚIE">
             <address className="not-italic">
-              <strong className="font-normal text-wine">{brand.addressName}</strong>
+              <strong className="font-normal text-wine">
+                {brand.addressName}
+              </strong>
               <br />
               <span>{brand.address}</span>
               <br />
