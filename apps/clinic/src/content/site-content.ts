@@ -217,45 +217,6 @@ export const procedures: Procedure[] = [
     ],
   },
   {
-    slug: 'acid-hialuronic',
-    title: 'Acid hialuronic (filler)',
-    description:
-      'Refacerea volumului și conturarea feței cu acid hialuronic, pentru riduri statice, șanțuri și contur, cu rezultat natural.',
-    metaTitle:
-      'Acid hialuronic în Galați — filler pentru riduri și volum | Dr. Ana',
-    metaDescription:
-      'Tratamente cu acid hialuronic în Galați: filler pentru riduri, șanțuri nazo-labiale, pomeți, bărbie și contur facial, cu RESTYLANE. Consultație gratuită.',
-    product: 'Acid hialuronic RESTYLANE',
-    alternateNames: ['Filler acid hialuronic', 'Fillere faciale'],
-    intro:
-      'Acidul hialuronic este o substanță prezentă natural în piele. Injectat sub formă de filler, poate reface volumul pierdut, poate atenua ridurile și poate redefini conturul feței, cu păstrarea expresivității.',
-    details: [
-      'Începem cu o consultație gratuită în care evaluăm proporțiile feței și discutăm ce te deranjează.',
-      'Planul poate include, în funcție de indicația medicală, șanțurile nazo-labiale, pomeții, bărbia, linia mandibulei sau buzele.',
-      'Produsul RESTYLANE și cantitatea sunt alese individual, pentru un rezultat armonios, nu exagerat.',
-      'Procedura durează, de regulă, 30–45 de minute, iar umflarea ușoară sau vânătăile sunt temporare.',
-      'Recomandările de după procedură și controlul sunt discutate individual.',
-    ],
-    pricing: [],
-    faq: [
-      {
-        question: 'Cât durează efectul acidului hialuronic?',
-        answer:
-          'În funcție de zona tratată și de produs, efectul durează, de regulă, între 6 și 18 luni. Acidul hialuronic se resoarbe treptat, în mod natural.',
-      },
-      {
-        question: 'Care este diferența dintre acid hialuronic și botox?',
-        answer:
-          'Toxina botulinică (botox) relaxează mușchii care produc ridurile de expresie. Acidul hialuronic umple și reface volumul acolo unde s-a pierdut. Cele două tratamente se pot combina, iar la consultație stabilim ce ți se potrivește.',
-      },
-      {
-        question: 'Cât costă tratamentul cu acid hialuronic?',
-        answer:
-          'Prețul depinde de zonă și de cantitatea de produs necesară și se stabilește la consultația inițială, care este gratuită. Pentru buze, prețurile pornesc de la 1.200 lei.',
-      },
-    ],
-  },
-  {
     slug: 'sculptra',
     title: 'Sculptra — stimularea colagenului',
     description:
@@ -487,7 +448,6 @@ export const appointmentOptions = [
   'Consultație generală',
   'Toxină botulinică (Botox)',
   'Augmentarea buzelor',
-  'Acid hialuronic',
   'Sculptra',
   'Remodelare facială',
   'Mezoterapie',
