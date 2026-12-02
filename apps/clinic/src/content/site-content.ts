@@ -83,6 +83,21 @@ export function whatsappHref(message: string) {
 }
 
 /**
+ * Google tags. GA4 loads after consent for statistics, Google Ads after
+ * consent for marketing (Consent Mode defaults are set in index.html).
+ */
+export const tracking = {
+  googleAnalyticsId: 'G-7PYZC9VG77',
+  googleAdsId: 'AW-988537785',
+  /** Sent when a visitor starts a booking (WhatsApp, phone, email, form). */
+  bookingConversion: {
+    sendTo: 'AW-988537785/yW9YCKaRzsMdELnHr9cD',
+    value: 1.0,
+    currency: 'RON',
+  },
+};
+
+/**
  * Seasonal promotion shown in an auto-opening modal, once per browser session.
  * After `endsAt` the modal is no longer shown; replace or remove this entry for
  * the next campaign (changing `id` also resets who has already seen it).

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@org/ui';
+import { tracking } from '../content/site-content';
+import { loadGoogleTag } from './google-tags';
 
 const STORAGE_KEY = 'fh-cookie-consent';
 const CONSENT_VERSION = 1;
-const GOOGLE_ANALYTICS_ID = 'G-7PYZC9VG77';
-const GOOGLE_ANALYTICS_SCRIPT_ID = 'google-analytics-script';
 export const OPEN_PREFERENCES_EVENT = 'fh:open-cookie-preferences';
 
 interface ConsentChoice {
@@ -19,31 +19,6 @@ interface StoredConsent extends ConsentChoice {
 }
 
 type ConsentSignal = 'granted' | 'denied';
-
-function loadGoogleAnalytics() {
-  if (
-    typeof window === 'undefined' ||
-    document.getElementById(GOOGLE_ANALYTICS_SCRIPT_ID)
-  ) {
-    return;
-  }
-
-  const scope = window as typeof window & {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  };
-  scope.dataLayer = scope.dataLayer ?? [];
-  scope.gtag =
-    scope.gtag ?? ((...args: unknown[]) => scope.dataLayer?.push(args));
-  scope.gtag('js', new Date());
-  scope.gtag('config', GOOGLE_ANALYTICS_ID);
-
-  const script = document.createElement('script');
-  script.id = GOOGLE_ANALYTICS_SCRIPT_ID;
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`;
-  document.head.appendChild(script);
-}
 
 function pushConsent({ analytics, marketing }: ConsentChoice) {
   const granted = (value: boolean): ConsentSignal =>
@@ -73,7 +48,10 @@ function pushConsent({ analytics, marketing }: ConsentChoice) {
   });
 
   if (analytics) {
-    loadGoogleAnalytics();
+    loadGoogleTag(tracking.googleAnalyticsId);
+  }
+  if (marketing) {
+    loadGoogleTag(tracking.googleAdsId);
   }
 }
 

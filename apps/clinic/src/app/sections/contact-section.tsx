@@ -8,6 +8,7 @@ import {
   SiteFooter,
 } from '@org/ui';
 import { brand, footer } from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
 
 export interface ContactSectionProps {
   onRequestAppointment: () => void;
@@ -35,14 +36,26 @@ export function ContactSection({ onRequestAppointment }: ContactSectionProps) {
         </div>
         <div className="pt-6">
           <DetailItem label="Telefon">
-            <a href={`tel:${brand.phone.replace(/\s/g, '')}`}>{brand.phone}</a>
+            <a
+              href={`tel:${brand.phone.replace(/\s/g, '')}`}
+              onClick={() => trackBookingConversion('phone')}
+            >
+              {brand.phone}
+            </a>
           </DetailItem>
           <DetailItem label="Email">
-            <a href={`mailto:${brand.email}`}>{brand.email}</a>
+            <a
+              href={`mailto:${brand.email}`}
+              onClick={() => trackBookingConversion('email')}
+            >
+              {brand.email}
+            </a>
           </DetailItem>
           <DetailItem label="LOCAȚIE">
             <address className="not-italic">
-              <strong className="font-normal text-wine">{brand.addressName}</strong>
+              <strong className="font-normal text-wine">
+                {brand.addressName}
+              </strong>
               <br />
               <span>{brand.address}</span>
               <br />
