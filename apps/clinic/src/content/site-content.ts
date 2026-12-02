@@ -121,7 +121,11 @@ export const procedures: Procedure[] = [
     metaTitle: 'Botox Galați — toxină botulinică pentru riduri | Dr. Ana',
     metaDescription:
       'Botox în Galați: tratament cu toxină botulinică pentru ridurile de expresie (frunte, glabelă, „laba gâștei”), de la 800 lei. Consultație gratuită.',
-    alternateNames: ['Botox', 'Toxina botulinica', 'Tratament riduri de expresie'],
+    alternateNames: [
+      'Botox',
+      'Toxina botulinica',
+      'Tratament riduri de expresie',
+    ],
     intro:
       'Tratamentul cu toxină botulinică, cunoscut popular drept „botox”, este personalizat după dinamica musculară a feței, fără aplicarea unei scheme standard pentru fiecare pacient.',
     details: [
@@ -217,7 +221,8 @@ export const procedures: Procedure[] = [
     title: 'Acid hialuronic (filler)',
     description:
       'Refacerea volumului și conturarea feței cu acid hialuronic, pentru riduri statice, șanțuri și contur, cu rezultat natural.',
-    metaTitle: 'Acid hialuronic în Galați — filler pentru riduri și volum | Dr. Ana',
+    metaTitle:
+      'Acid hialuronic în Galați — filler pentru riduri și volum | Dr. Ana',
     metaDescription:
       'Tratamente cu acid hialuronic în Galați: filler pentru riduri, șanțuri nazo-labiale, pomeți, bărbie și contur facial, cu RESTYLANE. Consultație gratuită.',
     product: 'Acid hialuronic RESTYLANE',

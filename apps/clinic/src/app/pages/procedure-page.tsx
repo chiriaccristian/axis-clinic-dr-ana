@@ -203,7 +203,10 @@ export function ProcedurePage() {
                 </SectionHeading>
                 <dl className="m-0 mt-[22px] border-t border-line p-0 md:mt-[35px]">
                   {faq.map((item) => (
-                    <div key={item.question} className="border-b border-line py-[18px]">
+                    <div
+                      key={item.question}
+                      className="border-b border-line py-[18px]"
+                    >
                       <dt className="font-serif text-[19px] leading-[1.4] text-wine">
                         {item.question}
                       </dt>
@@ -218,10 +221,7 @@ export function ProcedurePage() {
           </Section>
         ) : null}
 
-        <Section
-          tone={contactTone}
-          className="pt-12 pb-0 md:pt-[95px] md:pb-0"
-        >
+        <Section tone={contactTone} className="pt-12 pb-0 md:pt-[95px] md:pb-0">
           <Container>
             <SectionLabel>Contact</SectionLabel>
             <SectionHeading className="my-[18px] md:my-[22px]">

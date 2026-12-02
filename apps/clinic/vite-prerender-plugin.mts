@@ -144,7 +144,11 @@ function injectAppHtml(html: string, appHtml: string) {
 
 function buildLegalHead(html: string, title: string, url: string) {
   return replaceTag(
-    replaceTag(html, /<title>[\s\S]*?<\/title>/, `<title>${title} | ${CLINIC_NAME}</title>`),
+    replaceTag(
+      html,
+      /<title>[\s\S]*?<\/title>/,
+      `<title>${title} | ${CLINIC_NAME}</title>`,
+    ),
     /<link rel="canonical" href="[^"]*" \/>/,
     `<link rel="canonical" href="${SITE_URL}${url}" />`,
   );
