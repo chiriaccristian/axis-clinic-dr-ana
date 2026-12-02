@@ -36,6 +36,11 @@ export function ProcedurePage() {
   }
 
   const hasPricing = Boolean(procedure.pricing?.length);
+  const faq = procedure.faq ?? [];
+  const hasFaq = faq.length > 0;
+  const faqTone = hasPricing ? 'blush' : 'ivory';
+  const contactTone =
+    Number(hasPricing) + Number(hasFaq) === 1 ? 'blush' : 'ivory';
 
   return (
     <div className="overflow-hidden">
@@ -186,10 +191,37 @@ export function ProcedurePage() {
           </Section>
         ) : null}
 
-        <Section
-          tone={hasPricing ? 'blush' : 'ivory'}
-          className="pt-12 pb-0 md:pt-[95px] md:pb-0"
-        >
+        {hasFaq ? (
+          <Section id="intrebari" tone={faqTone} className="py-12 md:py-[95px]">
+            <Container className="grid gap-[28px] md:grid-cols-[0.20fr_1.35fr] md:gap-[90px]">
+              <SectionLabel>Întrebări</SectionLabel>
+              <div>
+                <SectionHeading>
+                  Întrebări
+                  <br />
+                  <em>frecvente.</em>
+                </SectionHeading>
+                <dl className="m-0 mt-[22px] border-t border-line p-0 md:mt-[35px]">
+                  {faq.map((item) => (
+                    <div
+                      key={item.question}
+                      className="border-b border-line py-[18px]"
+                    >
+                      <dt className="font-serif text-[19px] leading-[1.4] text-wine">
+                        {item.question}
+                      </dt>
+                      <dd className="m-0 mt-2 text-[14px] leading-[1.8] text-[#70656a]">
+                        {item.answer}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </Container>
+          </Section>
+        ) : null}
+
+        <Section tone={contactTone} className="pt-12 pb-0 md:pt-[95px] md:pb-0">
           <Container>
             <SectionLabel>Contact</SectionLabel>
             <SectionHeading className="my-[18px] md:my-[22px]">
