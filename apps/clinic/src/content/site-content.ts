@@ -3,6 +3,11 @@ type ProcedurePrice = {
   value: string;
 };
 
+export type ProcedureFaq = {
+  question: string;
+  answer: string;
+};
+
 export type Procedure = {
   slug: string;
   title: string;
@@ -12,7 +17,10 @@ export type Procedure = {
   intro: string;
   details: string[];
   product?: string;
+  /** Other names patients search for (e.g. „Botox”), used in structured data. */
+  alternateNames?: string[];
   pricing: ProcedurePrice[];
+  faq?: ProcedureFaq[];
 };
 
 export function priceFrom(procedure: Procedure): string | undefined {
@@ -61,10 +69,10 @@ export const brand = {
   phone: '+40 756 599 985',
   whatsapp: '40756599985',
   email: 'facial.harmony@drana.ro',
-  addressName: 'ELIA Clinc',
+  addressName: 'ELIA Clinic',
   address: 'Strada Cosminului nr. 13',
   mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=Dental%20One%20Studio%2C%20Strada%20Cosminului%20nr.%2013',
+    'https://www.google.com/maps/search/?api=1&query=Strada%20Cosminului%2013%2C%20Gala%C8%9Bi',
   instagram:
     'https://www.instagram.com/facial_harmony_by_dr_ana?igsh=MWwxNmFqbzF6ZnFqcw%3D%3D&utm_source=qr',
   facebook: 'https://www.facebook.com/share/1F8ECLDVkN/?mibextid=wwXIfr',
@@ -109,17 +117,44 @@ export const procedures: Procedure[] = [
     slug: 'toxina-botulinica',
     title: 'Toxină botulinică',
     description:
-      'Estomparea ridurilor de expresie, cu obiectivul de a păstra expresivitatea naturală a feței.',
-    metaTitle: 'Toxină botulinică în Galați | Facial Harmony Clinic by Dr. Ana',
+      'Botox pentru ridurile de expresie de pe frunte, dintre sprâncene și din jurul ochilor, cu păstrarea expresivității naturale a feței.',
+    metaTitle: 'Botox Galați — toxină botulinică pentru riduri | Dr. Ana',
     metaDescription:
-      'Tratament cu toxină botulinică în Galați, pentru ridurile de expresie și un rezultat natural, adaptat feței tale.',
+      'Botox în Galați: tratament cu toxină botulinică pentru ridurile de expresie (frunte, glabelă, „laba gâștei”), de la 800 lei. Consultație gratuită.',
+    alternateNames: [
+      'Botox',
+      'Toxina botulinica',
+      'Tratament riduri de expresie',
+    ],
     intro:
-      'Tratamentul cu toxină botulinică este personalizat după dinamica musculară a feței, fără aplicarea unei scheme standard pentru fiecare pacient.',
+      'Tratamentul cu toxină botulinică, cunoscut popular drept „botox”, este personalizat după dinamica musculară a feței, fără aplicarea unei scheme standard pentru fiecare pacient.',
     details: [
       'Evaluăm expresivitatea feței, dinamica musculară și zonele care te deranjează.',
       'Tratamentul poate viza zona frunții, glabela și ridurile perioculare.',
       'Procedura este minim invazivă și durează, de regulă, 15–20 de minute.',
       'Controlul la 14 zile este inclus atunci când este indicat medical.',
+    ],
+    faq: [
+      {
+        question: 'Botox și toxină botulinică sunt același lucru?',
+        answer:
+          '„Botox” este numele comercial cel mai cunoscut al toxinei botulinice de tip A și a ajuns să fie folosit pentru orice tratament de acest fel. Produsul potrivit pentru tine se stabilește la consultație.',
+      },
+      {
+        question: 'Cât durează efectul tratamentului cu botox?',
+        answer:
+          'Efectul începe să se vadă după câteva zile, este complet în aproximativ două săptămâni și durează, de regulă, 3–6 luni, în funcție de zona tratată și de fiecare persoană.',
+      },
+      {
+        question: 'Doare tratamentul cu toxină botulinică?',
+        answer:
+          'Se folosesc ace foarte fine, iar disconfortul este minim și de scurtă durată. Te poți întoarce la activitățile obișnuite în aceeași zi, cu câteva recomandări simple pentru primele ore.',
+      },
+      {
+        question: 'Cât costă botox în Galați?',
+        answer:
+          'Prețul pornește de la 800 lei pentru o zonă, 1.200 lei pentru două zone și 1.500 lei pentru trei zone. Consultația inițială este gratuită.',
+      },
     ],
     pricing: [
       {
@@ -163,6 +198,23 @@ export const procedures: Procedure[] = [
         value: '1.500 lei',
       },
     ],
+    faq: [
+      {
+        question: 'Cât durează rezultatul augmentării buzelor?',
+        answer:
+          'Acidul hialuronic se resoarbe treptat, iar rezultatul durează, de regulă, între 6 și 12 luni, în funcție de produs, de cantitate și de metabolismul fiecărei persoane.',
+      },
+      {
+        question: 'Cât timp sunt umflate buzele după procedură?',
+        answer:
+          'Umflarea și eventualele vânătăi sunt temporare și se reduc, de obicei, în câteva zile. Forma finală se apreciază după aproximativ două săptămâni.',
+      },
+      {
+        question: 'Rezultatul arată natural?',
+        answer:
+          'Planul pornește de la proporțiile feței tale. Scopul este un contur și o hidratare armonioase, nu un volum exagerat.',
+      },
+    ],
   },
   {
     slug: 'sculptra',
@@ -186,6 +238,18 @@ export const procedures: Procedure[] = [
       {
         label: 'Tratament Sculptra® - 1 fiolă',
         value: '3.000 lei',
+      },
+    ],
+    faq: [
+      {
+        question: 'Prin ce diferă Sculptra de acidul hialuronic?',
+        answer:
+          'Acidul hialuronic adaugă volum imediat. Sculptra stimulează producția proprie de colagen, așa că rezultatul apare treptat și poate dura mai mult.',
+      },
+      {
+        question: 'Câte ședințe de Sculptra sunt necesare?',
+        answer:
+          'Numărul de ședințe și de fiole se stabilește individual, după evaluarea feței și răspunsul la tratament.',
       },
     ],
   },
@@ -218,6 +282,18 @@ export const procedures: Procedure[] = [
         value: '1.690 lei',
       },
     ],
+    faq: [
+      {
+        question: 'Câte ședințe sunt necesare pentru bărbia dublă?',
+        answer:
+          'Cura intensivă include, de regulă, 3 ședințe la interval de 2–3 săptămâni. Numărul exact se stabilește la consultație.',
+      },
+      {
+        question: 'Este nevoie de recuperare după ședință?',
+        answer:
+          'Pot apărea umflare ușoară sau sensibilitate locală, care trec de obicei în câteva zile. Activitățile obișnuite pot fi reluate rapid.',
+      },
+    ],
   },
   {
     slug: 'mezoterapie',
@@ -239,12 +315,24 @@ export const procedures: Procedure[] = [
     ],
     pricing: [
       {
-        label: 'Mezoterapie facială — CELLBOOSTER® Glow',
-        value: '800 lei față',
+        label: 'Mezoterapie facială — CELLBOOSTER® Glow, față',
+        value: '800 lei',
       },
       {
-        label: 'Mezoterapie facială — CELLBOOSTER® Glow',
-        value: '1200 lei față plus gât',
+        label: 'Mezoterapie facială — CELLBOOSTER® Glow, față și gât',
+        value: '1.200 lei',
+      },
+    ],
+    faq: [
+      {
+        question: 'Ce diferență este între mezoterapie și biorevitalizare?',
+        answer:
+          'Ambele hidratează pielea din interior. Mezoterapia cu CELLBOOSTER® Glow vizează mai ales luminozitatea și tenul tern, iar biorevitalizarea cu CELLBOOSTER® Lift vizează și fermitatea. La consultație alegem varianta potrivită.',
+      },
+      {
+        question: 'Când se văd rezultatele mezoterapiei?',
+        answer:
+          'Pielea arată mai hidratată în câteva zile, iar rezultatele se accentuează progresiv, de-a lungul ședințelor recomandate.',
       },
     ],
   },
@@ -271,6 +359,18 @@ export const procedures: Procedure[] = [
         value: '1.000 lei / ședință',
       },
     ],
+    faq: [
+      {
+        question: 'Cui i se potrivește biorevitalizarea?',
+        answer:
+          'Este potrivită pentru pielea deshidratată, lipsită de luminozitate sau cu semne ușoare de pierdere a fermității.',
+      },
+      {
+        question: 'Câte ședințe de biorevitalizare sunt recomandate?',
+        answer:
+          'De obicei se recomandă o cură de câteva ședințe, urmată de întreținere. Numărul exact se stabilește în funcție de ten și de obiectiv.',
+      },
+    ],
   },
   {
     slug: 'hiperhidroza',
@@ -280,7 +380,7 @@ export const procedures: Procedure[] = [
     metaTitle:
       'Tratamentul hiperhidrozei în Galați | Facial Harmony Clinic by Dr. Ana',
     metaDescription:
-      'Tratamentul hiperhidrozei axilare în Galați, pentru reducerea transpirației excesive printr-un protocol personalizat.',
+      'Tratamentul hiperhidrozei axilare cu toxină botulinică (botox) în Galați, pentru reducerea transpirației excesive printr-un protocol personalizat.',
     intro:
       'Hiperhidroza poate afecta confortul de zi cu zi și încrederea în sine. Tratamentul cu toxină botulinică poate reduce temporar activitatea glandelor sudoripare din zona tratată.',
     details: [
@@ -293,6 +393,18 @@ export const procedures: Procedure[] = [
       {
         label: 'Hiperhidroză axilară bilaterală',
         value: '1.800 lei',
+      },
+    ],
+    faq: [
+      {
+        question: 'Cât durează efectul tratamentului pentru transpirație?',
+        answer:
+          'Efectul toxinei botulinice în zona axilară este temporar și durează, de regulă, câteva luni, diferit de la o persoană la alta.',
+      },
+      {
+        question: 'Se folosește botox și pentru transpirație?',
+        answer:
+          'Da. Toxina botulinică (botox) reduce temporar activitatea glandelor sudoripare din zona tratată, de aceea este folosită și pentru hiperhidroza axilară.',
       },
     ],
   },
@@ -334,10 +446,13 @@ export const testimonials: Testimonial[] = [
 
 export const appointmentOptions = [
   'Consultație generală',
-  'Biorevitalizare',
+  'Toxină botulinică (Botox)',
   'Augmentarea buzelor',
-  'Toxina botulinică',
+  'Sculptra',
+  'Remodelare facială',
   'Mezoterapie',
+  'Biorevitalizare',
+  'Hiperhidroză',
 ];
 
 export const company = {
