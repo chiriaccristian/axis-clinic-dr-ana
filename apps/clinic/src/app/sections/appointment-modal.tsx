@@ -11,6 +11,7 @@ import {
   TextField,
 } from '@org/ui';
 import { appointmentOptions, brand } from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
 
 export interface AppointmentModalProps {
   onClose: () => void;
@@ -35,9 +36,12 @@ export function AppointmentModal({ onClose }: AppointmentModalProps) {
       `Procedură: ${procedure}`,
     ].join('\n');
 
-    window.location.href = `mailto:${brand.email}?subject=${encodeURIComponent(
+    const href = `mailto:${brand.email}?subject=${encodeURIComponent(
       subject,
     )}&body=${encodeURIComponent(body)}`;
+    trackBookingConversion('form', () => {
+      window.location.href = href;
+    });
     setSent(true);
   };
 

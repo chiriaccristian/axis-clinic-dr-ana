@@ -14,6 +14,7 @@ import { HeroSection } from './sections/hero-section';
 import { PhilosophySection } from './sections/philosophy-section';
 import { ServicesSection } from './sections/services-section';
 import { TestimonialsSection } from './sections/testimonials-section';
+import { trackBookingConversion } from './google-tags';
 
 export function ClinicDesign() {
   useEffect(() => {
@@ -30,9 +31,12 @@ export function ClinicDesign() {
   }, []);
 
   const openWhatsApp = () => {
-    window.location.href = whatsappHref(
+    const href = whatsappHref(
       'Bună ziua! Aș dori să programez o consultație.',
     );
+    trackBookingConversion('whatsapp', () => {
+      window.location.href = href;
+    });
   };
 
   return (
