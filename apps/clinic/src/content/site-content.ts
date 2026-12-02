@@ -115,7 +115,7 @@ export const navLinks = [
 export const procedures: Procedure[] = [
   {
     slug: 'toxina-botulinica',
-    title: 'Toxină botulinică (Botox)',
+    title: 'Toxină botulinică',
     description:
       'Botox pentru ridurile de expresie de pe frunte, dintre sprâncene și din jurul ochilor, cu păstrarea expresivității naturale a feței.',
     metaTitle: 'Botox Galați — toxină botulinică pentru riduri | Dr. Ana',
