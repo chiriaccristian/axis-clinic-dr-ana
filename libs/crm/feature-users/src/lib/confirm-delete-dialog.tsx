@@ -47,20 +47,30 @@ export function ConfirmDeleteDialog({
       label={title}
       onClose={busy ? () => undefined : onCancel}
       closeLabel={t('confirm.close')}
+      // Important modifiers: the shared Modal sets p-10, too roomy on phones.
+      className="p-6! pt-10! sm:p-10!"
     >
-      <h2 className="font-serif text-[28px] leading-tight">{title}</h2>
-      <p className="mt-4 leading-[1.6] text-muted">{body}</p>
+      <h2 className="pr-6 font-serif text-[26px] leading-tight sm:text-[28px]">
+        {title}
+      </h2>
+      <p className="mt-4 leading-[1.6] break-words text-muted">{body}</p>
       {error && <Notice tone="error">{error}</Notice>}
-      <div className="mt-6 flex justify-end gap-3">
+      {/* Phones: full-width stacked buttons, easy to hit with a thumb. */}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
         <button
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="cursor-pointer border border-line bg-transparent px-5 py-3 text-[13px] text-wine"
+          className="min-h-[48px] cursor-pointer border border-line bg-transparent px-5 text-[14px] text-wine sm:min-h-[44px] sm:text-[13px]"
         >
           {t('confirm.cancel')}
         </button>
-        <Button variant="nav" onClick={() => void confirm()} disabled={busy}>
+        <Button
+          variant="nav"
+          onClick={() => void confirm()}
+          disabled={busy}
+          className="min-h-[48px] sm:min-h-[44px]"
+        >
           {busy ? t('confirm.deleting') : t('confirm.delete')}
         </Button>
       </div>

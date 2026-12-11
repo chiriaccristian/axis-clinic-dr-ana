@@ -120,7 +120,7 @@ export function InviteForm({
           </p>
           <Button
             variant="primary"
-            className="mt-2"
+            className="mt-2 min-h-[48px] w-full sm:w-auto"
             onClick={() => copyLink(result.acceptUrl ?? '')}
           >
             {copied ? t('invitation.copied') : t('invitation.copy')}

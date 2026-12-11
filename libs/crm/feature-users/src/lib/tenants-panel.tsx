@@ -43,22 +43,22 @@ export function TenantsPanel({
           {tenants.map((tenant) => (
             <li
               key={tenant.id}
-              className="flex justify-between gap-4 border-b border-line pb-2"
+              className="flex items-center justify-between gap-4 border-b border-line pb-2"
             >
-              <span>{tenant.name}</span>
-              <span className="flex gap-4">
-                <span className="text-muted">
+              <span className="min-w-0">
+                <span className="block break-words">{tenant.name}</span>
+                <span className="block text-[12px] text-muted sm:text-[13px]">
                   {t('tenants.created')} {formatDateTime(tenant.createdAt)}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onDelete(tenant)}
-                  aria-label={t('tenants.deleteLabel', { name: tenant.name })}
-                  className="cursor-pointer border-0 bg-transparent text-[13px] text-wine underline"
-                >
-                  {t('tenants.delete')}
-                </button>
               </span>
+              <button
+                type="button"
+                onClick={() => onDelete(tenant)}
+                aria-label={t('tenants.deleteLabel', { name: tenant.name })}
+                className="min-h-[44px] shrink-0 cursor-pointer border border-wine bg-transparent px-4 text-[14px] text-wine sm:min-h-0 sm:border-0 sm:px-0 sm:text-[13px] sm:underline"
+              >
+                {t('tenants.delete')}
+              </button>
             </li>
           ))}
         </ul>

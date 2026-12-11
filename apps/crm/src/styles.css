@@ -5,3 +5,20 @@
 /* Tailwind scans the shared UI library and the CRM libraries for class names. */
 @source '../../../libs/ui/src';
 @source '../../../libs/crm';
+
+/* Mobile-first form controls for the CRM (the public site keeps its own look).
+   16px text stops iOS Safari from zooming into a field on focus, and 48px
+   rows are comfortable touch targets. Unlayered, so it wins over utilities. */
+form input:not([type='checkbox'], [type='radio']),
+form select {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+form button[type='submit'] {
+  min-height: 48px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
