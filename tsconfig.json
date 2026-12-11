@@ -28,6 +28,9 @@
       "path": "./packages/api/auth"
     },
     {
+      "path": "./packages/api/services"
+    },
+    {
       "path": "./apps/crm"
     },
     {
@@ -41,6 +44,9 @@
     },
     {
       "path": "./libs/crm/feature-users"
+    },
+    {
+      "path": "./libs/crm/feature-services"
     }
   ]
 }

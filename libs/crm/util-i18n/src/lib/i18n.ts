@@ -45,3 +45,11 @@ export function errorText(
   const key = `error.${code}`;
   return t(hasMessage(key) ? key : 'error.generic', params);
 }
+
+/** A price in bani (1 RON = 100 bani) as Romanian currency, e.g. "1.500,00 lei". */
+export function formatPrice(bani: number): string {
+  return new Intl.NumberFormat('ro-RO', {
+    style: 'currency',
+    currency: 'RON',
+  }).format(bani / 100);
+}

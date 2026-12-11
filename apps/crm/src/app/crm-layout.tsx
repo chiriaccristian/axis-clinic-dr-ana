@@ -42,6 +42,17 @@ function UsersIcon() {
   );
 }
 
+function ServicesIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
+      <g fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M4 5h16M4 12h16M4 19h10" strokeLinecap="round" />
+        <path d="M17.5 16.5h3M19 15v3" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 /** Shell for every page behind login: header, navigation, content. */
 export function CrmLayout() {
   const { state, logout } = useSession();
@@ -70,6 +81,10 @@ export function CrmLayout() {
               <NavLink to="/" end className={navLinkClass}>
                 <HomeIcon />
                 {t('app.nav.home')}
+              </NavLink>
+              <NavLink to="/services" className={navLinkClass}>
+                <ServicesIcon />
+                {t('app.nav.services')}
               </NavLink>
               {canManageUsers && (
                 <NavLink to="/users" className={navLinkClass}>

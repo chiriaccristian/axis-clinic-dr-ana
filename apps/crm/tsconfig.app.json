@@ -48,6 +48,9 @@
     },
     {
       "path": "../../libs/crm/data-access-auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/crm/feature-services/tsconfig.lib.json"
     }
   ]
 }
