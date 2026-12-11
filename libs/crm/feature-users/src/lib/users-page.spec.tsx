@@ -1,5 +1,11 @@
 import { SessionProvider } from '@org/crm-data-access-auth';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { UsersPage } from './users-page';
 
@@ -43,7 +49,9 @@ function fakeApi(routes: Record<string, Route>) {
     const route = routes[`${init?.method ?? 'GET'} ${url}`];
     if (!route) throw new Error(`Unexpected request ${url}`);
     const [status, body] = route(init);
-    return new Response(JSON.stringify(body), { status });
+    return new Response(status === 204 ? null : JSON.stringify(body), {
+      status,
+    });
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
@@ -142,5 +150,82 @@ describe('UsersPage', () => {
       role: 'technician',
       tenantId: tenant.id,
     });
+  });
+
+  it('lets a super admin delete a manager only after confirming', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/auth/me': () => [200, { data: admin }],
+      'GET /api/users': () => [200, { data: users }],
+      'GET /api/tenants': () => [200, { data: [tenant] }],
+      [`DELETE /api/users/${manager.id}`]: () => [204, null],
+    });
+    renderPage();
+
+    await screen.findByRole('table');
+    // No delete button on the super admin's own row.
+    expect(
+      screen.queryByRole('button', { name: 'Șterge utilizatorul test.admin' }),
+    ).toBeNull();
+
+    const deleteButton = screen.getByRole('button', {
+      name: 'Șterge utilizatorul test.manager',
+    });
+    fireEvent.click(deleteButton);
+    let dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('heading', {
+        name: 'Ștergi managerul de laborator?',
+      }),
+    ).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Anulează' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      `/api/users/${manager.id}`,
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+
+    fireEvent.click(deleteButton);
+    dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Da, șterge' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/users/${manager.id}`,
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
+
+  it('warns how many users go with a deleted laboratory', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/auth/me': () => [200, { data: admin }],
+      'GET /api/users': () => [200, { data: users }],
+      'GET /api/tenants': () => [200, { data: [tenant] }],
+      [`DELETE /api/tenants/${tenant.id}`]: () => [204, null],
+    });
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Șterge laboratorul Laborator Test',
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/împreună cu 1 utilizatori/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Da, șterge' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/tenants/${tenant.id}`,
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
+
+  it('shows no delete buttons to a manager', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/users': () => [200, { data: users.slice(1) }],
+    });
+    renderPage();
+
+    await screen.findByRole('table');
+    expect(screen.queryByRole('button', { name: /^Șterge/ })).toBeNull();
   });
 });

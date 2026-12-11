@@ -1,6 +1,9 @@
 import {
+  auditLog,
   invitations,
+  mediaFiles,
   NotFoundError,
+  services,
   sessions,
   tenants,
   users,
@@ -8,7 +11,7 @@ import {
   type Db,
 } from '@org/api-data';
 import { USERNAME_PATTERN, type SessionUser } from '@org/models';
-import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from './password';
 import { hashToken, newToken } from './tokens';
 
@@ -37,6 +40,8 @@ const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Verified when the username does not exist, so both paths take similar time.
 const DUMMY_HASH = hashPassword('not-a-real-password');
@@ -277,6 +282,74 @@ export class AuthService {
   async listTenants(actor: SessionUser) {
     if (actor.role !== 'super_admin') throw new ForbiddenError();
     return this.db.select().from(tenants).orderBy(asc(tenants.name));
+  }
+
+  /**
+   * Permanently deletes an account and its sessions. Super admin only, and
+   * never their own account, so the platform always keeps one super admin.
+   */
+  async deleteUser(actor: SessionUser, userId: string): Promise<void> {
+    if (actor.role !== 'super_admin') throw new ForbiddenError();
+    if (!UUID_PATTERN.test(userId)) throw new NotFoundError('user');
+    if (userId === actor.id) throw new ValidationError('cannot_delete_self');
+
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(invitations)
+        .set({ invitedBy: null })
+        .where(eq(invitations.invitedBy, userId));
+      // Sessions go with the user (ON DELETE CASCADE).
+      const deleted = await tx
+        .delete(users)
+        .where(eq(users.id, userId))
+        .returning({ id: users.id });
+      if (deleted.length === 0) throw new NotFoundError('user');
+    });
+  }
+
+  /**
+   * Permanently deletes a laboratory with its users, invitations, services
+   * and audit entries. Refused while it still has stored files, because the
+   * files themselves live in the bucket and must be removed first.
+   */
+  async deleteTenant(actor: SessionUser, tenantId: string): Promise<void> {
+    if (actor.role !== 'super_admin') throw new ForbiddenError();
+    if (!UUID_PATTERN.test(tenantId)) throw new NotFoundError('tenant');
+
+    await this.db.transaction(async (tx) => {
+      const [tenant] = await tx
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId));
+      if (!tenant) throw new NotFoundError('tenant');
+
+      const [file] = await tx
+        .select({ id: mediaFiles.id })
+        .from(mediaFiles)
+        .where(
+          and(
+            eq(mediaFiles.tenantId, tenantId),
+            ne(mediaFiles.status, 'deleted'),
+          ),
+        )
+        .limit(1);
+      if (file) throw new ValidationError('tenant_has_files');
+
+      const tenantUsers = tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.tenantId, tenantId));
+      await tx
+        .update(invitations)
+        .set({ invitedBy: null })
+        .where(inArray(invitations.invitedBy, tenantUsers));
+      await tx.delete(invitations).where(eq(invitations.tenantId, tenantId));
+      await tx.delete(users).where(eq(users.tenantId, tenantId));
+      await tx.delete(mediaFiles).where(eq(mediaFiles.tenantId, tenantId));
+      await tx.delete(services).where(eq(services.tenantId, tenantId));
+      await tx.delete(auditLog).where(eq(auditLog.tenantId, tenantId));
+      await tx.delete(tenants).where(eq(tenants.id, tenantId));
+    });
   }
 
   private async createSession(userId: string): Promise<string> {

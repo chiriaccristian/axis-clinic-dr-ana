@@ -47,6 +47,18 @@ export const ro = {
   'users.col.lastLogin': 'Ultima autentificare',
   'users.never': 'Niciodată',
   'users.platform': 'Platformă',
+  'users.col.actions': 'Acțiuni',
+  'users.delete': 'Șterge',
+  'users.deleteLabel': 'Șterge utilizatorul {username}',
+  'users.deleteTitle': 'Ștergi utilizatorul?',
+  'users.deleteTitle.manager': 'Ștergi managerul de laborator?',
+  'users.deleteBody':
+    'Contul {username} ({email}) va fi șters definitiv și nu se va mai putea autentifica. Acțiunea nu poate fi anulată.',
+
+  'confirm.cancel': 'Anulează',
+  'confirm.close': 'Închide',
+  'confirm.delete': 'Da, șterge',
+  'confirm.deleting': 'Se șterge…',
 
   'invitation.title': 'Invită un utilizator',
   'invitation.email': 'Email',
@@ -68,6 +80,11 @@ export const ro = {
   'tenants.name': 'Numele laboratorului',
   'tenants.submit': 'Adaugă laboratorul',
   'tenants.created': 'Creat',
+  'tenants.delete': 'Șterge',
+  'tenants.deleteLabel': 'Șterge laboratorul {name}',
+  'tenants.deleteTitle': 'Ștergi laboratorul?',
+  'tenants.deleteBody':
+    'Laboratorul {name} va fi șters definitiv, împreună cu {users} utilizatori, invitațiile și serviciile lui. Acțiunea nu poate fi anulată.',
 
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
@@ -80,6 +97,9 @@ export const ro = {
   'error.invalid_email': 'Adresa de email nu este validă.',
   'error.tenant_required': 'Alege laboratorul.',
   'error.invalid_name': 'Completează numele.',
+  'error.cannot_delete_self': 'Nu îți poți șterge propriul cont.',
+  'error.tenant_has_files':
+    'Laboratorul are încă fișiere salvate. Șterge-le întâi, apoi încearcă din nou.',
   'error.not_found':
     'Invitația nu mai este valabilă: a expirat sau a fost deja folosită.',
   'error.forbidden': 'Nu ai drepturi pentru această acțiune.',

@@ -135,7 +135,7 @@ export function createAuthMiddleware(
  * Routes, mounted under /api:
  *   POST /auth/login, POST /auth/logout, GET /auth/me,
  *   POST /auth/accept-invitation, POST /invitations, GET /users,
- *   GET /tenants, POST /tenants
+ *   DELETE /users/:id, GET /tenants, POST /tenants, DELETE /tenants/:id
  */
 export function createAuthRouter(
   auth: AuthService,
@@ -246,6 +246,16 @@ export function createAuthRouter(
     }),
   );
 
+  router.delete(
+    '/users/:id',
+    requireAuth,
+    requireRole('super_admin'),
+    handle(async (req, res) => {
+      await auth.deleteUser(currentUser(res), req.params['id'] ?? '');
+      res.status(204).end();
+    }),
+  );
+
   router.get(
     '/tenants',
     requireAuth,
@@ -264,6 +274,16 @@ export function createAuthRouter(
       res
         .status(201)
         .json({ data: await auth.createTenant(currentUser(res), name) });
+    }),
+  );
+
+  router.delete(
+    '/tenants/:id',
+    requireAuth,
+    requireRole('super_admin'),
+    handle(async (req, res) => {
+      await auth.deleteTenant(currentUser(res), req.params['id'] ?? '');
+      res.status(204).end();
     }),
   );
 
