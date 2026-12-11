@@ -53,6 +53,17 @@ function ServicesIcon() {
   );
 }
 
+function WorksIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
+      <g fill="none" stroke="currentColor" strokeWidth="1.6">
+        <rect x="4.5" y="3.5" width="15" height="17" rx="1" />
+        <path d="M8 8.5h8M8 12.5h8M8 16.5h5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 function DoctorsIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
@@ -101,6 +112,10 @@ export function CrmLayout() {
               <NavLink to="/" end className={navLinkClass}>
                 <HomeIcon />
                 {t('app.nav.home')}
+              </NavLink>
+              <NavLink to="/works" className={navLinkClass}>
+                <WorksIcon />
+                {t('app.nav.works')}
               </NavLink>
               <NavLink to="/services" className={navLinkClass}>
                 <ServicesIcon />

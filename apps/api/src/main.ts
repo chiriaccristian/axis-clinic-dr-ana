@@ -8,6 +8,7 @@ import {
 } from '@org/api-auth';
 import { connectDb, readDbConfig } from '@org/api-data';
 import { createDoctorsRouter, DoctorDirectory } from '@org/api-doctors';
+import { createWorksRouter, WorkRegister } from '@org/api-works';
 import { createServicesRouter, ServiceCatalog } from '@org/api-services';
 import { ProductsService } from '@org/api-products';
 import { serveCrm } from './crm-static';
@@ -177,6 +178,10 @@ async function start() {
         new DoctorDirectory(connection.db),
         httpOptions,
       ),
+    );
+    app.use(
+      '/api',
+      createWorksRouter(auth, new WorkRegister(connection.db), httpOptions),
     );
   }
   // In the container image the CRM build sits next to main.js.

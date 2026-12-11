@@ -23,3 +23,11 @@ export {
   MediaService,
 } from './lib/media.service';
 export type { Actor, UploadRequest } from './lib/media.service';
+export { WorksRepository } from './lib/works.repository';
+export type {
+  WorkItemRow,
+  WorkItemValues,
+  WorkRecord,
+  WorkRow,
+  WorkValues,
+} from './lib/works.repository';

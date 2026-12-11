@@ -1,0 +1,276 @@
+import { SessionProvider } from '@org/crm-data-access-auth';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { WorksPage } from './works-page';
+
+// Fictional data only.
+const tenantId = '00000000-0000-4000-8000-0000000000aa';
+const manager = {
+  id: '00000000-0000-4000-8000-000000000002',
+  tenantId,
+  tenantName: 'Laborator Test',
+  role: 'manager',
+  username: 'test.manager',
+};
+const technician = { ...manager, id: 'tech', role: 'technician' };
+
+function work(id: string, extra: Record<string, unknown> = {}) {
+  return {
+    id,
+    tenantId,
+    doctorId: 'd1',
+    doctorName: 'Dr. Test Unu',
+    patientName: 'Pacient Fictiv',
+    receivedOn: '2026-12-03',
+    dueOn: null,
+    deliveredOn: null,
+    shade: 'A2',
+    status: 'received',
+    paymentStatus: 'unpaid',
+    items: [
+      {
+        id: `${id}-i`,
+        serviceId: 's1',
+        serviceName: 'Coroană test',
+        quantity: 2,
+        unitPriceBani: 30000,
+      },
+    ],
+    technicians: [],
+    adjustmentBani: 0,
+    adjustmentReason: null,
+    totalBani: 60000,
+    notes: null,
+    createdAt: '2026-12-03T10:00:00Z',
+    updatedAt: '2026-12-03T10:00:00Z',
+    ...extra,
+  };
+}
+
+type Route = (init?: RequestInit) => [number, unknown];
+
+function fakeApi(routes: Record<string, Route>) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const key = `${init?.method ?? 'GET'} ${url}`;
+    const route =
+      routes[key] ??
+      Object.entries(routes).find(
+        ([pattern]) =>
+          pattern.endsWith('*') && key.startsWith(pattern.slice(0, -1)),
+      )?.[1];
+    if (!route) throw new Error(`Unexpected request ${key}`);
+    const [status, body] = route(init);
+    return new Response(status === 204 ? null : JSON.stringify(body), {
+      status,
+    });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <SessionProvider>
+        <WorksPage />
+      </SessionProvider>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-11T10:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('WorksPage', () => {
+  it('shows the month with totals and filters by payment', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/works?month=2026-12': () => [
+        200,
+        {
+          data: [
+            work('w1'),
+            work('w2', {
+              doctorName: 'Dr. Test Doi',
+              doctorId: 'd2',
+              patientName: null,
+              paymentStatus: 'paid',
+              totalBani: 25000,
+            }),
+          ],
+        },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText('Decembrie 2026')).toBeTruthy();
+    const totals = (await screen.findByText('De încasat')).closest('div');
+    expect(within(totals as HTMLElement).getByText(/600,00/)).toBeTruthy();
+    expect(screen.getByText(/850,00/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Plată'), {
+      target: { value: 'paid' },
+    });
+    expect(screen.queryByText('Pacient Fictiv')).toBeNull();
+    expect(screen.getByRole('cell', { name: 'Dr. Test Doi' })).toBeTruthy();
+    expect(screen.getByText('Totalurile țin cont de filtre.')).toBeTruthy();
+  });
+
+  it('moves to the previous month', async () => {
+    const api = fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/works?month=2026-12': () => [200, { data: [] }],
+      'GET /api/works?month=2026-11': () => [200, { data: [work('w1')] }],
+    });
+    renderPage();
+    await screen.findByText('Nicio lucrare în această lună.');
+    fireEvent.click(screen.getByRole('button', { name: 'Luna anterioară' }));
+    await screen.findByText('Noiembrie 2026');
+    await screen.findByText('Pacient Fictiv');
+    expect(
+      api.mock.calls.some(([url]) => String(url).includes('Pacient')),
+    ).toBe(false);
+  });
+
+  it('records a new work with the catalog price and a live total', async () => {
+    let sent: Record<string, unknown> = {};
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/works?month=2026-12': () => [200, { data: [] }],
+      'GET /api/doctors?all=1': () => [
+        200,
+        {
+          data: [
+            {
+              id: '00000000-0000-4000-8000-0000000000d1',
+              tenantId,
+              name: 'Dr. Test Unu',
+              clinic: null,
+              city: null,
+              phone: null,
+              email: null,
+              notes: null,
+              active: true,
+              createdAt: '2026-01-01T10:00:00Z',
+              updatedAt: '2026-01-01T10:00:00Z',
+            },
+          ],
+        },
+      ],
+      'GET /api/services?all=1': () => [
+        200,
+        {
+          data: [
+            {
+              id: '00000000-0000-4000-8000-0000000000a1',
+              tenantId,
+              name: 'Coroană test',
+              description: null,
+              category: null,
+              priceBani: 30000,
+              active: true,
+              createdAt: '2026-01-01T10:00:00Z',
+              updatedAt: '2026-01-01T10:00:00Z',
+            },
+          ],
+        },
+      ],
+      'GET /api/works/team': () => [
+        200,
+        {
+          data: [
+            {
+              id: '00000000-0000-4000-8000-0000000000e1',
+              username: 'tehnician.test',
+              role: 'technician',
+            },
+          ],
+        },
+      ],
+      'POST /api/works': (init) => {
+        sent = JSON.parse(String(init?.body));
+        return [201, { data: work('new') }];
+      },
+    });
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole('button', { name: '+ Lucrare nouă' }),
+    );
+    await screen.findByText('Servicii');
+    fireEvent.change(screen.getByLabelText('Medic'), {
+      target: { value: '00000000-0000-4000-8000-0000000000d1' },
+    });
+    fireEvent.change(screen.getByLabelText('Serviciu'), {
+      target: { value: '00000000-0000-4000-8000-0000000000a1' },
+    });
+    expect(
+      (screen.getByLabelText('Preț / element (lei)') as HTMLInputElement).value,
+    ).toBe('300');
+    fireEvent.change(screen.getByLabelText('Elemente'), {
+      target: { value: '3' },
+    });
+    fireEvent.change(screen.getByLabelText('Reducere (−) sau adaos (lei)'), {
+      target: { value: '-50' },
+    });
+    expect(screen.getByText(/850,00/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('tehnician.test'));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvează lucrarea' }));
+
+    await screen.findByText('Lucrarea a fost salvată.');
+    expect(sent).toMatchObject({
+      doctorId: '00000000-0000-4000-8000-0000000000d1',
+      receivedOn: '2026-12-11',
+      items: [
+        {
+          serviceId: '00000000-0000-4000-8000-0000000000a1',
+          quantity: 3,
+          unitPriceBani: 30000,
+        },
+      ],
+      technicianIds: ['00000000-0000-4000-8000-0000000000e1'],
+      adjustmentBani: -5000,
+    });
+  });
+
+  it('lets a technician change the stage, without editing', async () => {
+    let body: unknown;
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: technician }],
+      'GET /api/works?month=2026-12': () => [200, { data: [work('w1')] }],
+      'PUT /api/works/w1/status': (init) => {
+        body = JSON.parse(String(init?.body));
+        return [200, { data: work('w1', { status: 'ready' }) }];
+      },
+    });
+    renderPage();
+    await screen.findByText('Pacient Fictiv');
+    expect(screen.queryByRole('button', { name: '+ Lucrare nouă' })).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Deschide lucrarea din 03.12.2026 pentru Dr. Test Unu',
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Mută în: Gata' }),
+    );
+    await waitFor(() => expect(body).toEqual({ status: 'ready' }));
+    expect(
+      await screen.findByRole('button', { name: 'Mută în: Primită' }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Salvează lucrarea' }),
+    ).toBeNull();
+  });
+});

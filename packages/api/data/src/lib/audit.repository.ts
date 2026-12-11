@@ -7,7 +7,7 @@ export interface AuditEntry {
   tenantId: string;
   actorId: string;
   action: AuditAction;
-  entityType: 'service' | 'media_file';
+  entityType: 'service' | 'media_file' | 'work';
   entityId: string;
 }
 

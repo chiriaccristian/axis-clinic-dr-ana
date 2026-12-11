@@ -41,19 +41,22 @@
       "path": "../../libs/crm/util-i18n/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/crm/feature-works/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/crm/feature-users/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/crm/feature-auth/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/crm/data-access-auth/tsconfig.lib.json"
     },
     {
       "path": "../../libs/crm/feature-services/tsconfig.lib.json"
     },
     {
       "path": "../../libs/crm/feature-doctors/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/crm/feature-auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/crm/data-access-auth/tsconfig.lib.json"
     }
   ]
 }

@@ -37,6 +37,9 @@
     },
     {
       "path": "../../packages/api/doctors/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/api/works/tsconfig.lib.json"
     }
   ]
 }
