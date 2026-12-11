@@ -5,7 +5,7 @@ export interface StoredObject {
   contentType: string;
 }
 
-/** Private object storage for medical files. Never public; access via signed URLs. */
+/** Private object storage for service files. Never public; access via signed URLs. */
 export interface MediaStorage {
   createUploadUrl(objectKey: string, contentType: string): Promise<string>;
   createDownloadUrl(objectKey: string): Promise<string>;

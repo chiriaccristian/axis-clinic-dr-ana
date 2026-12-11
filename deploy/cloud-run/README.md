@@ -62,12 +62,11 @@ add the three printed values as **environment variables** (not secrets; none
 of them is a password). For `production`, add yourself as a required reviewer
 so every production deploy waits for approval.
 
-## Database and medical files
+## Database and files
 
-Patient data and consents live in **Cloud SQL for PostgreSQL**. Photos,
-X-rays and signed consent PDFs live in a **private Cloud Storage bucket**;
-the database keeps only their metadata (patient, type, date, object path,
-hash). The bucket is never public: the API checks access, then hands out a
+The service catalog and CRM data live in **Cloud SQL for PostgreSQL**.
+Service photos and documents live in a **private Cloud Storage bucket**;
+the database keeps only their metadata (service, type, object path). The bucket is never public: the API checks access, then hands out a
 signed URL that expires within minutes.
 
 Everything stays in `europe-west1`. Use only fictional data in the test
@@ -164,7 +163,7 @@ environment (`test` or `production`). The next deploy then runs the API as
 `api-runtime`, attaches the Cloud SQL instance and passes the values as
 environment variables. Until they are set, the deploy works as before.
 
-Also turn on access logging (who read which patient file): console → IAM &
+Also turn on access logging (who read which file): console → IAM &
 Admin → Audit Logs → enable _Data Read_ and _Data Write_ for **Cloud SQL** and
 **Google Cloud Storage**. Required in production, optional in test.
 

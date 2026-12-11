@@ -7,7 +7,7 @@ export const ro = {
   'app.logout': 'Ieșire',
   'app.home.title': 'Bine ai venit, {username}',
   'app.home.body':
-    'Comenzile, lucrările și clienții laboratorului vor apărea aici pe măsură ce le adăugăm.',
+    'Serviciile, comenzile și lucrările laboratorului vor apărea aici pe măsură ce le adăugăm.',
   'app.notFound': 'Pagina nu există.',
 
   'role.super_admin': 'Super admin',

@@ -19,7 +19,7 @@ export async function createTestDb(): Promise<{
 
 export async function createTenant(
   db: Db,
-  name = 'Cabinet Test',
+  name = 'Laborator Test',
 ): Promise<string> {
   const [row] = await db.insert(tenants).values({ name }).returning();
   return row.id;
