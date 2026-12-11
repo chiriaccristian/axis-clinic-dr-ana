@@ -39,8 +39,10 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
   const [pending, setPending] = useState<PendingDelete | null>(null);
 
   return (
-    <div className="grid gap-6">
-      <h1 className="font-serif text-[36px] text-wine">{t('users.title')}</h1>
+    <div className="grid gap-4 sm:gap-6">
+      <h1 className="font-serif text-[28px] text-wine sm:text-[36px]">
+        {t('users.title')}
+      </h1>
       {data.status === 'loading' && (
         <p role="status" className="text-muted">
           {t('app.loading')}
@@ -51,7 +53,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
       )}
       {data.status === 'ready' && (
         <>
-          <section className="border border-line bg-ivory p-6">
+          <section className="border border-line bg-ivory p-4 sm:p-6">
             <UsersTable
               users={data.data.users}
               tenants={data.data.tenants}
@@ -63,7 +65,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
               }
             />
           </section>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             <InviteForm
               actor={actor}
               tenants={data.data.tenants ?? []}

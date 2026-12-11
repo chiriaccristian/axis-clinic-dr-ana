@@ -2,6 +2,7 @@
 export const ro = {
   'app.name': 'CRM',
   'app.loading': 'Se încarcă…',
+  'app.nav.label': 'Navigare principală',
   'app.nav.home': 'Acasă',
   'app.nav.users': 'Utilizatori',
   'app.logout': 'Ieșire',

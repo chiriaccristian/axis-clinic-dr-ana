@@ -3,10 +3,44 @@ import { t } from '@org/crm-util-i18n';
 import { Button } from '@org/ui';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
+/**
+ * Phones: the links form a bottom tab bar, within thumb reach.
+ * From the `sm` breakpoint up they sit inline in the header.
+ */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? 'text-wine underline underline-offset-4'
-    : 'text-ink hover:text-wine';
+  [
+    'flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-[12px] font-medium',
+    'sm:min-h-0 sm:flex-none sm:flex-row sm:text-[14px] sm:font-normal',
+    isActive
+      ? 'border-t-2 border-wine text-wine sm:border-0 sm:underline sm:underline-offset-4'
+      : 'border-t-2 border-transparent text-muted hover:text-wine sm:border-0 sm:text-ink',
+  ].join(' ');
+
+function HomeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
+      <path
+        d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function UsersIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
+      <g fill="none" stroke="currentColor" strokeWidth="1.6">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+        <path d="M15.5 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2" />
+      </g>
+    </svg>
+  );
+}
 
 /** Shell for every page behind login: header, navigation, content. */
 export function CrmLayout() {
@@ -22,37 +56,49 @@ export function CrmLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-blush">
-      <header className="border-b border-line bg-ivory">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <nav
-            aria-label={t('app.name')}
-            className="flex items-center gap-6 text-[14px]"
-          >
+    <div className="min-h-dvh bg-blush">
+      <header className="sticky top-0 z-[5] border-b border-line bg-ivory pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-2 sm:gap-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-6">
             <span className="font-serif text-[24px] text-wine">
               {t('app.name')}
             </span>
-            <NavLink to="/" end className={navLinkClass}>
-              {t('app.nav.home')}
-            </NavLink>
-            {canManageUsers && (
-              <NavLink to="/users" className={navLinkClass}>
-                {t('app.nav.users')}
+            <nav
+              aria-label={t('app.nav.label')}
+              className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:gap-6 sm:border-0 sm:bg-transparent sm:pb-0"
+            >
+              <NavLink to="/" end className={navLinkClass}>
+                <HomeIcon />
+                {t('app.nav.home')}
               </NavLink>
-            )}
-          </nav>
-          <div className="flex items-center gap-4 text-[14px]">
-            <span>
-              {user.username}{' '}
-              <span className="text-muted">· {t(`role.${user.role}`)}</span>
+              {canManageUsers && (
+                <NavLink to="/users" className={navLinkClass}>
+                  <UsersIcon />
+                  {t('app.nav.users')}
+                </NavLink>
+              )}
+            </nav>
+          </div>
+          <div className="flex min-w-0 items-center gap-3 text-[14px] sm:gap-4">
+            <span className="min-w-0 truncate text-right leading-tight">
+              {user.username}
+              <span className="block text-[12px] text-muted sm:inline sm:text-[14px]">
+                <span className="hidden sm:inline"> · </span>
+                {t(`role.${user.role}`)}
+              </span>
             </span>
-            <Button variant="nav" onClick={onLogout}>
+            <Button
+              variant="nav"
+              onClick={onLogout}
+              className="min-h-[44px] shrink-0 px-4 py-2"
+            >
               {t('app.logout')}
             </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-[1200px] px-4 py-8">
+      {/* Bottom padding keeps content clear of the tab bar on phones. */}
+      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] sm:py-8">
         <Outlet />
       </main>
     </div>
@@ -63,8 +109,8 @@ export function HomePage() {
   const { state } = useSession();
   if (state.status !== 'authenticated') return null;
   return (
-    <section className="border border-line bg-ivory p-8">
-      <h1 className="font-serif text-[36px] text-wine">
+    <section className="border border-line bg-ivory p-5 sm:p-8">
+      <h1 className="font-serif text-[28px] leading-tight text-wine sm:text-[36px]">
         {t('app.home.title', { username: state.user.username })}
       </h1>
       <p className="mt-3 text-muted">{t('app.home.body')}</p>

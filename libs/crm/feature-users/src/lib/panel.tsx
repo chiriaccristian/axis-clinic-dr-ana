@@ -8,8 +8,10 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="border border-line bg-ivory p-6">
-      <h2 className="font-serif text-[24px] text-wine">{title}</h2>
+    <section className="border border-line bg-ivory p-4 sm:p-6">
+      <h2 className="font-serif text-[22px] text-wine sm:text-[24px]">
+        {title}
+      </h2>
       {children}
     </section>
   );
