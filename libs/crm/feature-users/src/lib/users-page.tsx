@@ -1,7 +1,8 @@
 import { authApi, useSession } from '@org/crm-data-access-auth';
 import { errorText, t } from '@org/crm-util-i18n';
 import type { SessionUser, Tenant, UserSummary } from '@org/models';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { InviteForm } from './invite-form';
 import { Notice } from './panel';
 import { TenantsPanel } from './tenants-panel';
@@ -14,7 +15,11 @@ interface UsersPageData {
   tenants: Tenant[] | undefined;
 }
 
-/** User management for super admins (all practices) and managers (own practice). */
+type PendingDelete =
+  | { kind: 'user'; user: UserSummary }
+  | { kind: 'tenant'; tenant: Tenant; userCount: number };
+
+/** User management for super admins (all laboratories) and managers (own laboratory). */
 export function UsersPage() {
   const { state } = useSession();
   if (state.status !== 'authenticated') return null;
@@ -31,6 +36,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
     return { users, tenants };
   }, [isSuperAdmin]);
   const [data, reload] = useAsync(load);
+  const [pending, setPending] = useState<PendingDelete | null>(null);
 
   return (
     <div className="grid gap-6">
@@ -46,7 +52,16 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
       {data.status === 'ready' && (
         <>
           <section className="border border-line bg-ivory p-6">
-            <UsersTable users={data.data.users} tenants={data.data.tenants} />
+            <UsersTable
+              users={data.data.users}
+              tenants={data.data.tenants}
+              currentUserId={actor.id}
+              onDelete={
+                isSuperAdmin
+                  ? (user) => setPending({ kind: 'user', user })
+                  : undefined
+              }
+            />
           </section>
           <div className="grid gap-6 lg:grid-cols-2">
             <InviteForm
@@ -55,11 +70,60 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
               onInvited={reload}
             />
             {data.data.tenants && (
-              <TenantsPanel tenants={data.data.tenants} onCreated={reload} />
+              <TenantsPanel
+                tenants={data.data.tenants}
+                onCreated={reload}
+                onDelete={(tenant) =>
+                  setPending({
+                    kind: 'tenant',
+                    tenant,
+                    userCount: data.data.users.filter(
+                      (user) => user.tenantId === tenant.id,
+                    ).length,
+                  })
+                }
+              />
             )}
           </div>
         </>
       )}
+      {pending && (
+        <ConfirmDeleteDialog
+          {...deleteTexts(pending)}
+          onConfirm={() =>
+            pending.kind === 'user'
+              ? authApi.deleteUser(pending.user.id)
+              : authApi.deleteTenant(pending.tenant.id)
+          }
+          onCancel={() => setPending(null)}
+          onDone={() => {
+            setPending(null);
+            reload();
+          }}
+        />
+      )}
     </div>
   );
+}
+
+function deleteTexts(pending: PendingDelete): { title: string; body: string } {
+  if (pending.kind === 'tenant') {
+    return {
+      title: t('tenants.deleteTitle'),
+      body: t('tenants.deleteBody', {
+        name: pending.tenant.name,
+        users: pending.userCount,
+      }),
+    };
+  }
+  return {
+    title:
+      pending.user.role === 'manager'
+        ? t('users.deleteTitle.manager')
+        : t('users.deleteTitle'),
+    body: t('users.deleteBody', {
+      username: pending.user.username,
+      email: pending.user.email,
+    }),
+  };
 }

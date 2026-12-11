@@ -29,7 +29,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
  */
 export async function apiRequest<T>(
   path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown } = {},
+  options: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown } = {},
 ): Promise<T> {
   let response: Response;
   try {

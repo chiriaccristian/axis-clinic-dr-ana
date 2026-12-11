@@ -14,6 +14,12 @@ Login, sessions, roles and invitations for the CRM API.
 
 Routes (under `/api`): `POST /auth/login`, `POST /auth/logout`,
 `GET /auth/me`, `POST /auth/accept-invitation`, `POST /invitations`,
-`GET /users`, `GET /tenants`, `POST /tenants`.
+`GET /users`, `DELETE /users/:id`, `GET /tenants`, `POST /tenants`,
+`DELETE /tenants/:id`.
+
+Deleting (super admin only) is permanent. A super admin cannot delete their
+own account. Deleting a laboratory also removes its users, invitations,
+services and audit entries; it is refused (`tenant_has_files`) while the
+laboratory still has stored files.
 
 Tests: `npx nx test @org/api-auth` (in-memory Postgres, fictional data).

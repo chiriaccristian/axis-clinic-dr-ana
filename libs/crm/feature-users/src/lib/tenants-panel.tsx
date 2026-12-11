@@ -9,9 +9,11 @@ import { errorCode } from './use-async';
 export function TenantsPanel({
   tenants,
   onCreated,
+  onDelete,
 }: {
   tenants: Tenant[];
   onCreated: () => void;
+  onDelete: (tenant: Tenant) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -44,8 +46,18 @@ export function TenantsPanel({
               className="flex justify-between gap-4 border-b border-line pb-2"
             >
               <span>{tenant.name}</span>
-              <span className="text-muted">
-                {t('tenants.created')} {formatDateTime(tenant.createdAt)}
+              <span className="flex gap-4">
+                <span className="text-muted">
+                  {t('tenants.created')} {formatDateTime(tenant.createdAt)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onDelete(tenant)}
+                  aria-label={t('tenants.deleteLabel', { name: tenant.name })}
+                  className="cursor-pointer border-0 bg-transparent text-[13px] text-wine underline"
+                >
+                  {t('tenants.delete')}
+                </button>
               </span>
             </li>
           ))}

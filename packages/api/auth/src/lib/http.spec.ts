@@ -188,4 +188,27 @@ describe('auth HTTP API', () => {
       error: { code: 'invalid_username', message: 'Invalid input' },
     });
   });
+
+  it('lets a super admin delete users and laboratories over HTTP', async () => {
+    const admin = await loginAs('admin', 'parola-admin-1');
+    const [{ id: labId }] = await db
+      .insert(tenants)
+      .values({ name: 'Laborator HTTP' })
+      .returning();
+    const manager = await onboard(admin, 'manager.http', 'manager', labId);
+    const technician = await onboard(manager, 'tehnician.http', 'technician');
+    const technicianId = (await technician.get('/api/auth/me').expect(200)).body
+      .data.id;
+
+    await manager.delete(`/api/users/${technicianId}`).expect(403);
+    await manager.delete(`/api/tenants/${labId}`).expect(403);
+
+    await admin.delete(`/api/users/${technicianId}`).expect(204);
+    await technician.get('/api/auth/me').expect(401);
+    await admin.delete(`/api/users/${technicianId}`).expect(404);
+
+    await admin.delete(`/api/tenants/${labId}`).expect(204);
+    await manager.get('/api/auth/me').expect(401);
+    await admin.delete(`/api/tenants/${labId}`).expect(404);
+  });
 });

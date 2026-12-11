@@ -1,4 +1,12 @@
-import { tenants, ValidationError, type Db } from '@org/api-data';
+import {
+  NotFoundError,
+  services,
+  tenants,
+  users,
+  ValidationError,
+  type Db,
+} from '@org/api-data';
+import { eq } from 'drizzle-orm';
 import {
   AuthService,
   ForbiddenError,
@@ -204,5 +212,71 @@ describe('AuthService', () => {
     expect((await auth.listUsers(admin)).length).toBeGreaterThan(
       visible.length,
     );
+  });
+
+  it('lets only a super admin delete a user, never themselves', async () => {
+    const manager = await createUser(
+      admin,
+      'manager.sters',
+      'manager',
+      clinicA,
+    );
+    const technician = await createUser(
+      manager,
+      'tehnician.sters',
+      'technician',
+    );
+    const { token } = await auth.login('tehnician.sters', 'parola-sigura-1');
+
+    await expect(
+      auth.deleteUser(manager, technician.id),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(auth.deleteUser(admin, admin.id)).rejects.toMatchObject({
+      code: 'cannot_delete_self',
+    });
+
+    // The manager invited the technician; deleting the manager keeps that history.
+    await auth.deleteUser(admin, manager.id);
+    await auth.deleteUser(admin, technician.id);
+    expect(await auth.authenticate(token)).toBeNull();
+    expect((await auth.listUsers(admin)).map((u) => u.username)).not.toContain(
+      'tehnician.sters',
+    );
+    await expect(auth.deleteUser(admin, technician.id)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    await expect(auth.deleteUser(admin, 'nu-e-uuid')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+
+  it('deletes a laboratory with its users, invitations and services', async () => {
+    const [{ id: labId }] = await db
+      .insert(tenants)
+      .values({ name: 'Laborator de șters' })
+      .returning();
+    const manager = await createUser(admin, 'manager.lab', 'manager', labId);
+    await invite(manager, 'in-asteptare@example.com', 'technician');
+    await db.insert(services).values({ tenantId: labId, name: 'Coroană' });
+
+    await expect(auth.deleteTenant(manager, labId)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    await auth.deleteTenant(admin, labId);
+
+    expect((await auth.listTenants(admin)).map((t) => t.id)).not.toContain(
+      labId,
+    );
+    expect(
+      await db.select().from(users).where(eq(users.tenantId, labId)),
+    ).toEqual([]);
+    expect(
+      await db.select().from(services).where(eq(services.tenantId, labId)),
+    ).toEqual([]);
+    await expect(auth.deleteTenant(admin, labId)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    // Other laboratories are untouched.
+    expect((await auth.listTenants(admin)).map((t) => t.id)).toContain(clinicA);
   });
 });
