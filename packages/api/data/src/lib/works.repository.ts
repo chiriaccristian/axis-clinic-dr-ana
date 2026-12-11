@@ -98,16 +98,13 @@ export class WorksRepository {
   /** Active people of the laboratory who can be put on a work. */
   async listTeam(
     tenantId: string,
-  ): Promise<Array<{ id: string; username: string; role: 'manager' | 'technician' }>> {
+  ): Promise<
+    Array<{ id: string; username: string; role: 'manager' | 'technician' }>
+  > {
     const rows = await this.db
       .select({ id: users.id, username: users.username, role: users.role })
       .from(users)
-      .where(
-        and(
-          eq(users.tenantId, tenantId),
-          eq(users.status, 'active'),
-        ),
-      )
+      .where(and(eq(users.tenantId, tenantId), eq(users.status, 'active')))
       .orderBy(asc(users.username));
     return rows.flatMap((row) =>
       row.role === 'super_admin' ? [] : [{ ...row, role: row.role }],
