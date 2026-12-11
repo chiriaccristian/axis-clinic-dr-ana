@@ -7,6 +7,7 @@ import {
 import { DoctorsPage } from '@org/crm-feature-doctors';
 import { ServicesPage } from '@org/crm-feature-services';
 import { UsersPage } from '@org/crm-feature-users';
+import { WorksPage } from '@org/crm-feature-works';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { CrmLayout, HomePage, NotFoundPage } from './crm-layout';
 
@@ -22,6 +23,7 @@ export const routes = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'works', element: <WorksPage /> },
       { path: 'services', element: <ServicesPage /> },
       { path: 'doctors', element: <DoctorsPage /> },
       {

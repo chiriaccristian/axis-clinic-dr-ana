@@ -4,12 +4,15 @@ import {
   check,
   bigint,
   boolean,
+  date,
   index,
   integer,
   pgEnum,
   pgTable,
   text,
+  smallint,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -70,6 +73,93 @@ export const doctors = pgTable(
       .defaultNow(),
   },
   (t) => [index('doctors_tenant_idx').on(t.tenantId, t.name)],
+);
+
+export const workStatus = pgEnum('work_status', [
+  'received',
+  'in_progress',
+  'ready',
+  'delivered',
+]);
+
+export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid']);
+
+/**
+ * One job a doctor sends to the laboratory (a line in the lab's monthly
+ * register). The patient name is personal data: never log it.
+ */
+export const works = pgTable(
+  'works',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    doctorId: uuid('doctor_id')
+      .notNull()
+      .references(() => doctors.id),
+    patientName: text('patient_name'),
+    receivedOn: date('received_on', { mode: 'string' }).notNull(),
+    dueOn: date('due_on', { mode: 'string' }),
+    deliveredOn: date('delivered_on', { mode: 'string' }),
+    /** Vita shade, e.g. A2. */
+    shade: text('shade'),
+    status: workStatus('status').notNull().default('received'),
+    paymentStatus: paymentStatus('payment_status').notNull().default('unpaid'),
+    /** Discount (negative) or extra (positive) on top of the items, in bani. */
+    adjustmentBani: integer('adjustment_bani').notNull().default(0),
+    adjustmentReason: text('adjustment_reason'),
+    /** Sum of the items plus the adjustment, kept for monthly totals. */
+    totalBani: integer('total_bani').notNull(),
+    notes: text('notes'),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('works_tenant_received_idx').on(t.tenantId, t.receivedOn),
+    index('works_doctor_idx').on(t.tenantId, t.doctorId),
+  ],
+);
+
+/** What a work is made of: a catalog service times a number of elements. */
+export const workItems = pgTable(
+  'work_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    workId: uuid('work_id')
+      .notNull()
+      .references(() => works.id, { onDelete: 'cascade' }),
+    serviceId: uuid('service_id')
+      .notNull()
+      .references(() => services.id),
+    /** The service name when the work was saved, so old works keep it. */
+    serviceName: text('service_name').notNull(),
+    quantity: smallint('quantity').notNull(),
+    /** Price per element when the work was saved, in bani. */
+    unitPriceBani: integer('unit_price_bani').notNull(),
+    position: smallint('position').notNull(),
+  },
+  (t) => [index('work_items_work_idx').on(t.workId)],
+);
+
+/** The technicians who did a work (up to three, in order). */
+export const workTechnicians = pgTable(
+  'work_technicians',
+  {
+    tenantId: tenantId(),
+    workId: uuid('work_id')
+      .notNull()
+      .references(() => works.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    position: smallint('position').notNull(),
+  },
+  (t) => [
+    uniqueIndex('work_technicians_work_user_idx').on(t.workId, t.userId),
+    index('work_technicians_user_idx').on(t.tenantId, t.userId),
+  ],
 );
 
 export const mediaKind = pgEnum('media_kind', ['photo', 'document', 'other']);

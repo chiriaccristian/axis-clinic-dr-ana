@@ -9,6 +9,8 @@ import {
   tenants,
   users,
   ValidationError,
+  works,
+  workTechnicians,
   type Db,
 } from '@org/api-data';
 import { USERNAME_PATTERN, type SessionUser } from '@org/models';
@@ -311,6 +313,13 @@ export class AuthService {
     if (userId === actor.id) throw new ValidationError('cannot_delete_self');
 
     await this.db.transaction(async (tx) => {
+      // The work register must keep who did each work.
+      const [onWork] = await tx
+        .select({ userId: workTechnicians.userId })
+        .from(workTechnicians)
+        .where(eq(workTechnicians.userId, userId))
+        .limit(1);
+      if (onWork) throw new ValidationError('user_has_works');
       await tx
         .update(invitations)
         .set({ invitedBy: null })
@@ -361,6 +370,8 @@ export class AuthService {
         .set({ invitedBy: null })
         .where(inArray(invitations.invitedBy, tenantUsers));
       await tx.delete(invitations).where(eq(invitations.tenantId, tenantId));
+      // Items and technicians of a work go with it (ON DELETE CASCADE).
+      await tx.delete(works).where(eq(works.tenantId, tenantId));
       await tx.delete(users).where(eq(users.tenantId, tenantId));
       await tx.delete(mediaFiles).where(eq(mediaFiles.tenantId, tenantId));
       await tx.delete(services).where(eq(services.tenantId, tenantId));

@@ -5,6 +5,8 @@ import {
   tenants,
   users,
   ValidationError,
+  works,
+  WorksRepository,
   type Db,
 } from '@org/api-data';
 import { eq } from 'drizzle-orm';
@@ -249,6 +251,49 @@ describe('AuthService', () => {
     await expect(auth.deleteUser(admin, 'nu-e-uuid')).rejects.toBeInstanceOf(
       NotFoundError,
     );
+  });
+
+  it('refuses to delete a user who is on a work', async () => {
+    const [{ id: labId }] = await db
+      .insert(tenants)
+      .values({ name: 'Laborator lucrări' })
+      .returning();
+    const manager = await createUser(
+      admin,
+      'manager.lucrari',
+      'manager',
+      labId,
+    );
+    const [doctor] = await db
+      .insert(doctors)
+      .values({ tenantId: labId, name: 'Dr. Test' })
+      .returning();
+    await new WorksRepository(db).create(labId, {
+      doctorId: doctor.id,
+      patientName: null,
+      receivedOn: '2026-12-01',
+      dueOn: null,
+      deliveredOn: null,
+      shade: null,
+      status: 'received',
+      paymentStatus: 'unpaid',
+      adjustmentBani: 0,
+      adjustmentReason: null,
+      totalBani: 0,
+      notes: null,
+      items: [],
+      technicianIds: [manager.id],
+    });
+
+    await expect(auth.deleteUser(admin, manager.id)).rejects.toMatchObject({
+      code: 'user_has_works',
+    });
+
+    // The laboratory itself can still go, works included.
+    await auth.deleteTenant(admin, labId);
+    expect(
+      await db.select().from(works).where(eq(works.tenantId, labId)),
+    ).toEqual([]);
   });
 
   it('lets only a super admin rename a laboratory', async () => {
