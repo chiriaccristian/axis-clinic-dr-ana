@@ -83,8 +83,16 @@ export function CrmLayout() {
       <header className="sticky top-0 z-[5] border-b border-line bg-ivory pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-2 sm:gap-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-6">
-            <span className="font-serif text-[24px] text-wine">
-              {t('app.name')}
+            {/* Phones: the laboratory name sits under "CRM"; wider: beside it. */}
+            <span className="flex min-w-0 flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-3">
+              <span className="font-serif text-[24px] text-wine">
+                {t('app.name')}
+              </span>
+              {user.tenantName && (
+                <span className="truncate text-[13px] text-muted sm:border-l sm:border-line sm:pl-3 sm:text-[15px] sm:text-ink">
+                  {user.tenantName}
+                </span>
+              )}
             </span>
             <nav
               aria-label={t('app.nav.label')}

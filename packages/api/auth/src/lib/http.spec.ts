@@ -133,7 +133,10 @@ describe('auth HTTP API', () => {
       username: 'tehnician.ana',
       role: 'technician',
       tenantId: clinicA,
+      tenantName: 'Clinica A',
     });
+    const adminMe = await admin.get('/api/auth/me').expect(200);
+    expect(adminMe.body.data.tenantName).toBeNull();
 
     // Wrong role.
     await technician.get('/api/users').expect(403);
