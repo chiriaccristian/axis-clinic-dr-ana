@@ -117,6 +117,10 @@ describe('auth HTTP API', () => {
       .send({ email: 'a@b.ro', role: 'technician' })
       .expect(401);
     await request(app).post('/api/tenants').send({ name: 'X' }).expect(401);
+    await request(app)
+      .put(`/api/tenants/${clinicA}`)
+      .send({ name: 'X' })
+      .expect(401);
   });
 
   it('runs the full flow: admin → manager → technician, each with the right access', async () => {
@@ -139,6 +143,10 @@ describe('auth HTTP API', () => {
       .expect(403);
     await manager.post('/api/tenants').send({ name: 'Clinica C' }).expect(403);
     await manager
+      .put(`/api/tenants/${clinicA}`)
+      .send({ name: 'Furat' })
+      .expect(403);
+    await manager
       .post('/api/invitations')
       .send({ email: 'y@example.com', role: 'super_admin' })
       .expect(403);
@@ -152,6 +160,14 @@ describe('auth HTTP API', () => {
 
     // Super admin manages clinics.
     await admin.post('/api/tenants').send({ name: 'Clinica C' }).expect(201);
+    const renamed = await admin
+      .put(`/api/tenants/${clinicB}`)
+      .send({ name: 'Clinica B nouă' })
+      .expect(200);
+    expect(renamed.body.data).toMatchObject({
+      id: clinicB,
+      name: 'Clinica B nouă',
+    });
     const list = await admin.get('/api/tenants').expect(200);
     expect(list.body.data).toHaveLength(3);
   });

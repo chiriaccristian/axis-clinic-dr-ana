@@ -250,6 +250,31 @@ describe('AuthService', () => {
     );
   });
 
+  it('lets only a super admin rename a laboratory', async () => {
+    const [{ id: labId }] = await db
+      .insert(tenants)
+      .values({ name: 'Laborator 01' })
+      .returning();
+    const manager = await createUser(admin, 'manager.rename', 'manager', labId);
+
+    await expect(
+      auth.renameTenant(manager, labId, 'Alt nume'),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(auth.renameTenant(admin, labId, '  ')).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(
+      auth.renameTenant(admin, '00000000-0000-4000-8000-000000000000', 'X'),
+    ).rejects.toBeInstanceOf(NotFoundError);
+
+    const renamed = await auth.renameTenant(admin, labId, '  Laborator Nou ');
+    expect(renamed).toMatchObject({ id: labId, name: 'Laborator Nou' });
+    // Its people stay in it.
+    expect(
+      (await db.select().from(users).where(eq(users.tenantId, labId))).length,
+    ).toBe(1);
+  });
+
   it('deletes a laboratory with its users, invitations and services', async () => {
     const [{ id: labId }] = await db
       .insert(tenants)

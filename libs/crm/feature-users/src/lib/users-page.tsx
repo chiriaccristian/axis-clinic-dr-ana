@@ -4,6 +4,7 @@ import type { SessionUser, Tenant, UserSummary } from '@org/models';
 import { useCallback, useState } from 'react';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { InviteForm } from './invite-form';
+import { RenameTenantDialog } from './rename-tenant-dialog';
 import { Notice } from './panel';
 import { TenantsPanel } from './tenants-panel';
 import { useAsync } from './use-async';
@@ -37,6 +38,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
   }, [isSuperAdmin]);
   const [data, reload] = useAsync(load);
   const [pending, setPending] = useState<PendingDelete | null>(null);
+  const [renaming, setRenaming] = useState<Tenant | null>(null);
 
   return (
     <div className="grid gap-4 sm:gap-6">
@@ -75,6 +77,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
               <TenantsPanel
                 tenants={data.data.tenants}
                 onCreated={reload}
+                onRename={setRenaming}
                 onDelete={(tenant) =>
                   setPending({
                     kind: 'tenant',
@@ -88,6 +91,16 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
             )}
           </div>
         </>
+      )}
+      {renaming && (
+        <RenameTenantDialog
+          tenant={renaming}
+          onCancel={() => setRenaming(null)}
+          onDone={() => {
+            setRenaming(null);
+            reload();
+          }}
+        />
       )}
       {pending && (
         <ConfirmDeleteDialog
