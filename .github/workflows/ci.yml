@@ -33,5 +33,8 @@ jobs:
 
       - run: npm ci
 
+      # The Cloud Run image must list every workspace package (deploy/cloud-run/Dockerfile).
+      - run: node tools/check-dockerfile-workspaces.mjs
+
       - run: npx nx format:check --base="remotes/origin/main"
       - run: npx nx run-many -t lint test build typecheck
