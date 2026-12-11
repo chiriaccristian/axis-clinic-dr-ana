@@ -95,16 +95,17 @@ export class AuthService {
       .where(eq(users.id, user.id));
     return {
       token: await this.createSession(user.id),
-      user: toSessionUser(user),
+      user: toSessionUser(user, await this.tenantName(user.tenantId)),
     };
   }
 
   /** Resolves a session cookie to its user, or null if invalid or expired. */
   async authenticate(token: string): Promise<SessionUser | null> {
     const [row] = await this.db
-      .select({ user: users })
+      .select({ user: users, tenantName: tenants.name })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))
+      .leftJoin(tenants, eq(users.tenantId, tenants.id))
       .where(
         and(
           eq(sessions.tokenHash, hashToken(token)),
@@ -112,7 +113,7 @@ export class AuthService {
           eq(users.status, 'active'),
         ),
       );
-    return row ? toSessionUser(row.user) : null;
+    return row ? toSessionUser(row.user, row.tenantName) : null;
   }
 
   async logout(token: string): Promise<void> {
@@ -219,7 +220,7 @@ export class AuthService {
 
     return {
       token: await this.createSession(user.id),
-      user: toSessionUser(user),
+      user: toSessionUser(user, await this.tenantName(user.tenantId)),
     };
   }
 
@@ -369,6 +370,15 @@ export class AuthService {
     });
   }
 
+  private async tenantName(tenantId: string | null): Promise<string | null> {
+    if (!tenantId) return null;
+    const [row] = await this.db
+      .select({ name: tenants.name })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId));
+    return row?.name ?? null;
+  }
+
   private async createSession(userId: string): Promise<string> {
     const token = newToken();
     await this.db.insert(sessions).values({
@@ -388,10 +398,14 @@ export class AuthService {
   }
 }
 
-function toSessionUser(user: typeof users.$inferSelect): SessionUser {
+function toSessionUser(
+  user: typeof users.$inferSelect,
+  tenantName: string | null,
+): SessionUser {
   return {
     id: user.id,
     tenantId: user.tenantId,
+    tenantName,
     role: user.role,
     username: user.username,
   };

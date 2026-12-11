@@ -7,12 +7,14 @@ import { routes } from './app';
 const admin = {
   id: '00000000-0000-4000-8000-000000000001',
   tenantId: null,
+  tenantName: null,
   role: 'super_admin',
   username: 'test.admin',
 };
 const technician = {
   id: '00000000-0000-4000-8000-000000000002',
   tenantId: '00000000-0000-4000-8000-0000000000aa',
+  tenantName: 'Laborator Test',
   role: 'technician',
   username: 'test.technician',
 };
@@ -118,5 +120,11 @@ describe('CRM app', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(screen.queryByRole('link', { name: 'Utilizatori' })).toBeNull();
+  });
+
+  it('shows the laboratory name next to the app name', async () => {
+    fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
+    renderAt('/');
+    expect(await screen.findByText('Laborator Test')).toBeTruthy();
   });
 });

@@ -7,6 +7,8 @@ export const ROLES: readonly Role[] = ['super_admin', 'manager', 'technician'];
 export interface SessionUser {
   id: string;
   tenantId: string | null;
+  /** The laboratory's name, shown in the CRM header; null for a super admin. */
+  tenantName: string | null;
   role: Role;
   username: string;
 }
