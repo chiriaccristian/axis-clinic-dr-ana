@@ -5,6 +5,7 @@ export const ro = {
   'app.nav.label': 'Navigare principală',
   'app.nav.home': 'Acasă',
   'app.nav.users': 'Utilizatori',
+  'app.nav.services': 'Servicii',
   'app.logout': 'Ieșire',
   'app.home.title': 'Bine ai venit, {username}',
   'app.home.body':
@@ -87,6 +88,67 @@ export const ro = {
   'tenants.deleteBody':
     'Laboratorul {name} va fi șters definitiv, împreună cu {users} utilizatori, invitațiile și serviciile lui. Acțiunea nu poate fi anulată.',
 
+  'services.title': 'Servicii și prețuri',
+  'services.intro':
+    'Catalogul laboratorului. Prețul este pe element (dinte, model, lucrare).',
+  'services.tenant': 'Laborator',
+  'services.tenantPlaceholder': 'Alege laboratorul',
+  'services.noTenants': 'Nu există încă niciun laborator.',
+  'services.showInactive': 'Arată și serviciile inactive',
+  'services.empty':
+    'Catalogul este gol. Adaugă servicii sau importă lista de prețuri.',
+  'services.count': '{count} servicii',
+  'services.col.name': 'Serviciu',
+  'services.col.category': 'Categorie',
+  'services.col.price': 'Preț / element',
+  'services.col.status': 'Stare',
+  'services.col.actions': 'Acțiuni',
+  'services.noPrice': 'fără preț',
+  'services.active': 'Activ',
+  'services.inactive': 'Inactiv',
+  'services.edit': 'Modifică',
+  'services.editLabel': 'Modifică serviciul {name}',
+  'services.add.title': 'Adaugă un serviciu',
+  'services.form.name': 'Denumire',
+  'services.form.category': 'Categorie (opțional)',
+  'services.form.price': 'Preț pe element, lei',
+  'services.form.description': 'Descriere (opțional)',
+  'services.form.submit': 'Adaugă serviciul',
+  'services.form.save': 'Salvează',
+  'services.form.saving': 'Se salvează…',
+  'services.form.deactivate': 'Scoate din catalog',
+  'services.form.activate': 'Repune în catalog',
+  'services.form.invalidPrice':
+    'Prețul nu este valid. Exemplu: 210 sau 210,50.',
+  'services.editTitle': 'Modifică serviciul',
+  'services.added': 'Serviciul a fost adăugat.',
+
+  'priceList.title': 'Importă lista de prețuri',
+  'priceList.intro':
+    'Copiază din Excel cele două coloane (denumire și preț) și lipește-le aici. Serviciile existente cu același nume primesc prețul nou, cele noi se adaugă.',
+  'priceList.text': 'Lista de prețuri',
+  'priceList.placeholder': 'Coroană zirconiu\t250\nModel printat\t25',
+  'priceList.preview': 'Verifică lista',
+  'priceList.apply': 'Aplică importul',
+  'priceList.applying': 'Se importă…',
+  'priceList.cancel': 'Renunță',
+  'priceList.summary':
+    '{create} servicii noi, {update} cu preț schimbat, {unchanged} neschimbate.',
+  'priceList.new': 'Servicii noi',
+  'priceList.changed': 'Prețuri schimbate',
+  'priceList.reactivated': 'repus în catalog',
+  'priceList.duplicates': 'Nume repetate în listă (se păstrează ultimul preț)',
+  'priceList.duplicate':
+    'rândul {line}: {name} {price}, înlocuit de rândul {kept}',
+  'priceList.issues': 'Rânduri ignorate',
+  'priceList.issue.no_price': 'rândul {line}: lipsește prețul („{text}”)',
+  'priceList.issue.no_name': 'rândul {line}: lipsește denumirea („{text}”)',
+  'priceList.issue.name_too_long': 'rândul {line}: denumirea e prea lungă',
+  'priceList.nothing': 'Nu am găsit niciun rând cu denumire și preț.',
+  'priceList.noChanges': 'Catalogul are deja toate aceste prețuri.',
+  'priceList.done':
+    'Import reușit: {created} servicii noi, {updated} actualizate, {unchanged} neschimbate.',
+
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
     'Prea multe încercări. Așteaptă un minut și încearcă din nou.',
@@ -106,5 +168,9 @@ export const ro = {
   'error.forbidden': 'Nu ai drepturi pentru această acțiune.',
   'error.unauthenticated': 'Sesiunea a expirat. Autentifică-te din nou.',
   'error.network': 'Nu am putut contacta serverul. Verifică conexiunea.',
+  'error.duplicate_name': 'Există deja un serviciu cu această denumire.',
+  'error.invalid_price': 'Prețul nu este valid.',
+  'error.invalid_items': 'Lista de prețuri conține rânduri invalide.',
+  'error.too_many_items': 'Lista are prea multe rânduri (maximum 500).',
   'error.generic': 'A apărut o eroare. Încearcă din nou.',
 } as const;

@@ -7,6 +7,7 @@ import {
   errorHandler,
 } from '@org/api-auth';
 import { connectDb, readDbConfig } from '@org/api-data';
+import { createServicesRouter, ServiceCatalog } from '@org/api-services';
 import { ProductsService } from '@org/api-products';
 import { serveCrm } from './crm-static';
 import { describeError } from './describe-error';
@@ -152,12 +153,21 @@ async function start() {
 
     const auth = new AuthService(connection.db);
     await bootstrapSuperAdmin(auth);
+    const httpOptions = {
+      appUrl: process.env.APP_URL ?? 'http://localhost:4200',
+      secureCookies: process.env.NODE_ENV === 'production',
+    };
     app.use(
       '/api',
-      createAuthRouter(auth, createMailer(process.env), {
-        appUrl: process.env.APP_URL ?? 'http://localhost:4200',
-        secureCookies: process.env.NODE_ENV === 'production',
-      }),
+      createAuthRouter(auth, createMailer(process.env), httpOptions),
+    );
+    app.use(
+      '/api',
+      createServicesRouter(
+        auth,
+        new ServiceCatalog(connection.db),
+        httpOptions,
+      ),
     );
   }
   // In the container image the CRM build sits next to main.js.
