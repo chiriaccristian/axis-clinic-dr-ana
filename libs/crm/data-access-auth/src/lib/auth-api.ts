@@ -49,6 +49,12 @@ export const authApi = {
   createTenant: (name: string) =>
     apiRequest<Tenant>('/tenants', { method: 'POST', body: { name } }),
 
+  renameTenant: (id: string, name: string) =>
+    apiRequest<Tenant>(`/tenants/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: { name },
+    }),
+
   deleteTenant: (id: string) =>
     apiRequest<void>(`/tenants/${encodeURIComponent(id)}`, {
       method: 'DELETE',
