@@ -31,6 +31,9 @@
       "path": "./packages/api/services"
     },
     {
+      "path": "./packages/api/doctors"
+    },
+    {
       "path": "./apps/crm"
     },
     {
@@ -47,6 +50,9 @@
     },
     {
       "path": "./libs/crm/feature-services"
+    },
+    {
+      "path": "./libs/crm/feature-doctors"
     }
   ]
 }

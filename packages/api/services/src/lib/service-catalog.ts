@@ -1,9 +1,8 @@
-import { ForbiddenError, type SessionUser } from '@org/api-auth';
+import { isUuid, resolveTenantId, type SessionUser } from '@org/api-auth';
 import {
   NotFoundError,
   ServicesRepository,
   ValidationError,
-  tenants,
   type Db,
   type Service,
 } from '@org/api-data';
@@ -19,10 +18,6 @@ import {
   type PriceListItem,
   type ServiceInput,
 } from '@org/models';
-import { eq } from 'drizzle-orm';
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The laboratory's service catalog. Managers edit their own laboratory's
@@ -68,7 +63,7 @@ export class ServiceCatalog {
     body: unknown,
   ): Promise<Service> {
     const tenantId = await this.resolveTenant(actor, tenantParam, 'edit');
-    if (!UUID_PATTERN.test(id)) throw new NotFoundError('service');
+    if (!isUuid(id)) throw new NotFoundError('service');
     const patch = checked(validateServiceInput(body, { partial: true }));
     const repo = new ServicesRepository(this.db);
     if (patch.name !== undefined)
@@ -108,26 +103,12 @@ export class ServiceCatalog {
     });
   }
 
-  private async resolveTenant(
+  private resolveTenant(
     actor: SessionUser,
     tenantParam: unknown,
     access: 'read' | 'edit' = 'read',
   ): Promise<string> {
-    if (access === 'edit' && actor.role === 'technician')
-      throw new ForbiddenError();
-    if (actor.role !== 'super_admin') {
-      if (!actor.tenantId) throw new ForbiddenError();
-      return actor.tenantId;
-    }
-    if (typeof tenantParam !== 'string' || tenantParam === '')
-      throw new ValidationError('tenant_required');
-    if (!UUID_PATTERN.test(tenantParam)) throw new NotFoundError('tenant');
-    const [tenant] = await this.db
-      .select({ id: tenants.id })
-      .from(tenants)
-      .where(eq(tenants.id, tenantParam));
-    if (!tenant) throw new NotFoundError('tenant');
-    return tenant.id;
+    return resolveTenantId(this.db, actor, tenantParam, access);
   }
 
   private async assertNameFree(

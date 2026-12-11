@@ -11,6 +11,8 @@ export type {
   Service,
   ServiceUpdate,
 } from './lib/services.repository';
+export { DoctorsRepository } from './lib/doctors.repository';
+export type { Doctor, DoctorUpdate, NewDoctor } from './lib/doctors.repository';
 export { MediaRepository } from './lib/media.repository';
 export type { MediaFile, MediaKind } from './lib/media.repository';
 export { GcsMediaStorage } from './lib/media-storage';

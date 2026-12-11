@@ -1,5 +1,6 @@
 import {
   auditLog,
+  doctors,
   invitations,
   mediaFiles,
   NotFoundError,
@@ -347,6 +348,7 @@ export class AuthService {
       await tx.delete(users).where(eq(users.tenantId, tenantId));
       await tx.delete(mediaFiles).where(eq(mediaFiles.tenantId, tenantId));
       await tx.delete(services).where(eq(services.tenantId, tenantId));
+      await tx.delete(doctors).where(eq(doctors.tenantId, tenantId));
       await tx.delete(auditLog).where(eq(auditLog.tenantId, tenantId));
       await tx.delete(tenants).where(eq(tenants.id, tenantId));
     });

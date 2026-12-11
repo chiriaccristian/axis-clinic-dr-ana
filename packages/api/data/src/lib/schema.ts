@@ -48,6 +48,30 @@ export const services = pgTable(
   (t) => [index('services_tenant_idx').on(t.tenantId, t.name)],
 );
 
+/**
+ * A client of the laboratory: a dentist or a clinic that sends work.
+ * Contact details are professional, but still personal data: never log them.
+ */
+export const doctors = pgTable(
+  'doctors',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    clinic: text('clinic'),
+    city: text('city'),
+    phone: text('phone'),
+    email: text('email'),
+    notes: text('notes'),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index('doctors_tenant_idx').on(t.tenantId, t.name)],
+);
+
 export const mediaKind = pgEnum('media_kind', ['photo', 'document', 'other']);
 
 export const mediaStatus = pgEnum('media_status', [

@@ -1,4 +1,5 @@
 import {
+  doctors,
   NotFoundError,
   services,
   tenants,
@@ -250,7 +251,7 @@ describe('AuthService', () => {
     );
   });
 
-  it('deletes a laboratory with its users, invitations and services', async () => {
+  it('deletes a laboratory with its users, invitations, services and doctors', async () => {
     const [{ id: labId }] = await db
       .insert(tenants)
       .values({ name: 'Laborator de șters' })
@@ -258,6 +259,7 @@ describe('AuthService', () => {
     const manager = await createUser(admin, 'manager.lab', 'manager', labId);
     await invite(manager, 'in-asteptare@example.com', 'technician');
     await db.insert(services).values({ tenantId: labId, name: 'Coroană' });
+    await db.insert(doctors).values({ tenantId: labId, name: 'Dr. Test' });
 
     await expect(auth.deleteTenant(manager, labId)).rejects.toBeInstanceOf(
       ForbiddenError,
@@ -272,6 +274,9 @@ describe('AuthService', () => {
     ).toEqual([]);
     expect(
       await db.select().from(services).where(eq(services.tenantId, labId)),
+    ).toEqual([]);
+    expect(
+      await db.select().from(doctors).where(eq(doctors.tenantId, labId)),
     ).toEqual([]);
     await expect(auth.deleteTenant(admin, labId)).rejects.toBeInstanceOf(
       NotFoundError,

@@ -7,6 +7,7 @@ import {
   errorHandler,
 } from '@org/api-auth';
 import { connectDb, readDbConfig } from '@org/api-data';
+import { createDoctorsRouter, DoctorDirectory } from '@org/api-doctors';
 import { createServicesRouter, ServiceCatalog } from '@org/api-services';
 import { ProductsService } from '@org/api-products';
 import { serveCrm } from './crm-static';
@@ -166,6 +167,14 @@ async function start() {
       createServicesRouter(
         auth,
         new ServiceCatalog(connection.db),
+        httpOptions,
+      ),
+    );
+    app.use(
+      '/api',
+      createDoctorsRouter(
+        auth,
+        new DoctorDirectory(connection.db),
         httpOptions,
       ),
     );
