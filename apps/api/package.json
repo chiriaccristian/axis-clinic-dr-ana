@@ -145,6 +145,7 @@
     "@org/models": "*",
     "@org/api-data": "*",
     "@org/api-auth": "*",
-    "@org/api-services": "*"
+    "@org/api-services": "*",
+    "@org/api-doctors": "*"
   }
 }

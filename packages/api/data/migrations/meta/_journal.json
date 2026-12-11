@@ -29,6 +29,13 @@
       "when": 1796999164782,
       "tag": "0003_patients_to_services",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797005202479,
+      "tag": "0004_doctors",
+      "breakpoints": true
     }
   ]
 }

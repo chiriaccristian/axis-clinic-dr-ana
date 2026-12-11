@@ -4,6 +4,7 @@ import {
   LoginPage,
   RequireAuth,
 } from '@org/crm-feature-auth';
+import { DoctorsPage } from '@org/crm-feature-doctors';
 import { ServicesPage } from '@org/crm-feature-services';
 import { UsersPage } from '@org/crm-feature-users';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -22,6 +23,7 @@ export const routes = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'services', element: <ServicesPage /> },
+      { path: 'doctors', element: <DoctorsPage /> },
       {
         path: 'users',
         element: (

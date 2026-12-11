@@ -6,6 +6,7 @@ export const ro = {
   'app.nav.home': 'Acasă',
   'app.nav.users': 'Utilizatori',
   'app.nav.services': 'Servicii',
+  'app.nav.doctors': 'Medici',
   'app.logout': 'Ieșire',
   'app.home.title': 'Bine ai venit, {username}',
   'app.home.body':
@@ -91,7 +92,7 @@ export const ro = {
   'tenants.deleteLabel': 'Șterge laboratorul {name}',
   'tenants.deleteTitle': 'Ștergi laboratorul?',
   'tenants.deleteBody':
-    'Laboratorul {name} va fi șters definitiv, împreună cu {users} utilizatori, invitațiile și serviciile lui. Acțiunea nu poate fi anulată.',
+    'Laboratorul {name} va fi șters definitiv, împreună cu {users} utilizatori, invitațiile, serviciile și medicii lui. Acțiunea nu poate fi anulată.',
 
   'services.title': 'Servicii și prețuri',
   'services.intro':
@@ -154,6 +155,62 @@ export const ro = {
   'priceList.done':
     'Import reușit: {created} servicii noi, {updated} actualizate, {unchanged} neschimbate.',
 
+  'doctors.title': 'Medici',
+  'doctors.intro': 'Medicii și clinicile care trimit lucrări laboratorului.',
+  'doctors.search': 'Caută după nume, clinică sau oraș',
+  'doctors.showInactive': 'Arată și medicii inactivi',
+  'doctors.empty':
+    'Nu există încă medici. Adaugă-i unul câte unul sau importă lista din Excel.',
+  'doctors.noMatch': 'Niciun medic nu se potrivește căutării.',
+  'doctors.count': '{count} medici',
+  'doctors.col.name': 'Medic',
+  'doctors.col.clinic': 'Clinică',
+  'doctors.col.city': 'Oraș',
+  'doctors.col.contact': 'Contact',
+  'doctors.col.status': 'Stare',
+  'doctors.col.actions': 'Acțiuni',
+  'doctors.inactive': 'Inactiv',
+  'doctors.active': 'Activ',
+  'doctors.edit': 'Modifică',
+  'doctors.editLabel': 'Modifică datele pentru {name}',
+  'doctors.call': 'Sună la {phone}',
+  'doctors.add.title': 'Adaugă un medic',
+  'doctors.form.name': 'Nume (ex. Dr. Popescu)',
+  'doctors.form.clinic': 'Clinică (opțional)',
+  'doctors.form.city': 'Oraș (opțional)',
+  'doctors.form.phone': 'Telefon (opțional)',
+  'doctors.form.email': 'Email (opțional)',
+  'doctors.form.notes': 'Observații (opțional)',
+  'doctors.form.submit': 'Adaugă medicul',
+  'doctors.form.save': 'Salvează',
+  'doctors.form.saving': 'Se salvează…',
+  'doctors.form.deactivate': 'Marchează inactiv',
+  'doctors.form.activate': 'Marchează activ',
+  'doctors.editTitle': 'Modifică medicul',
+  'doctors.added': 'Medicul a fost adăugat.',
+
+  'doctorList.title': 'Importă lista de medici',
+  'doctorList.intro':
+    'Copiază din Excel coloana cu numele medicilor și lipește-o aici, câte un nume pe rând. Medicii pe care îi ai deja nu se dublează.',
+  'doctorList.text': 'Lista de medici',
+  'doctorList.placeholder': 'Dr. Popescu\nDr. Ionescu\nClinica Exemplu',
+  'doctorList.preview': 'Verifică lista',
+  'doctorList.apply': 'Adaugă medicii noi',
+  'doctorList.applying': 'Se importă…',
+  'doctorList.cancel': 'Renunță',
+  'doctorList.summary': '{create} medici noi, {existing} există deja.',
+  'doctorList.new': 'Medici noi',
+  'doctorList.existing': 'Există deja',
+  'doctorList.reactivated': 'redevine activ',
+  'doctorList.repeated': 'Nume repetate în listă',
+  'doctorList.repeatedLine': 'rândul {line}: {name}, la fel ca rândul {same}',
+  'doctorList.skipped': 'Rânduri ignorate (titluri de coloană)',
+  'doctorList.skippedLine': 'rândul {line}: {text}',
+  'doctorList.nothing': 'Nu am găsit niciun nume.',
+  'doctorList.noChanges': 'Ai deja toți acești medici.',
+  'doctorList.done':
+    'Import reușit: {created} medici noi, {existing} existau deja.',
+
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
     'Prea multe încercări. Așteaptă un minut și încearcă din nou.',
@@ -176,6 +233,10 @@ export const ro = {
   'error.duplicate_name': 'Există deja un serviciu cu această denumire.',
   'error.invalid_price': 'Prețul nu este valid.',
   'error.invalid_items': 'Lista de prețuri conține rânduri invalide.',
-  'error.too_many_items': 'Lista are prea multe rânduri (maximum 500).',
+  'error.too_many_items':
+    'Lista are prea multe rânduri. Împarte-o în mai multe importuri.',
+  'error.duplicate_doctor': 'Există deja un medic cu acest nume.',
+  'error.invalid_phone': 'Numărul de telefon nu este valid.',
+  'error.invalid_names': 'Lista de medici conține rânduri invalide.',
   'error.generic': 'A apărut o eroare. Încearcă din nou.',
 } as const;

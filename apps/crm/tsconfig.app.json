@@ -51,6 +51,9 @@
     },
     {
       "path": "../../libs/crm/feature-services/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/crm/feature-doctors/tsconfig.lib.json"
     }
   ]
 }
