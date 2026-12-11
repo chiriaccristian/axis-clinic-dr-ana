@@ -1,7 +1,7 @@
-/** Platform owner (no practice), practice manager, or doctor. */
-export type Role = 'super_admin' | 'manager' | 'doctor';
+/** Platform owner (no laboratory), laboratory manager, or dental technician. */
+export type Role = 'super_admin' | 'manager' | 'technician';
 
-export const ROLES: readonly Role[] = ['super_admin', 'manager', 'doctor'];
+export const ROLES: readonly Role[] = ['super_admin', 'manager', 'technician'];
 
 /** The logged-in user, as returned by `GET /api/auth/me` and login. */
 export interface SessionUser {
@@ -22,7 +22,7 @@ export interface UserSummary {
   lastLoginAt: string | null;
 }
 
-/** A practice (doctor or clinic). */
+/** A tenant: one dental laboratory. */
 export interface Tenant {
   id: string;
   name: string;
@@ -32,7 +32,7 @@ export interface Tenant {
 export interface CreateInvitationInput {
   email: string;
   role: Role;
-  /** Required when a super admin invites a manager or doctor. */
+  /** Required when a super admin invites a manager or technician. */
   tenantId?: string | null;
 }
 

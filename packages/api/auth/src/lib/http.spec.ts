@@ -114,28 +114,28 @@ describe('auth HTTP API', () => {
     await request(app).get('/api/users').expect(401);
     await request(app)
       .post('/api/invitations')
-      .send({ email: 'a@b.ro', role: 'doctor' })
+      .send({ email: 'a@b.ro', role: 'technician' })
       .expect(401);
     await request(app).post('/api/tenants').send({ name: 'X' }).expect(401);
   });
 
-  it('runs the full flow: admin → manager → doctor, each with the right access', async () => {
+  it('runs the full flow: admin → manager → technician, each with the right access', async () => {
     const admin = await loginAs('admin', 'parola-admin-1');
     const manager = await onboard(admin, 'manager.a', 'manager', clinicA);
-    const doctor = await onboard(manager, 'dr.ana', 'doctor');
+    const technician = await onboard(manager, 'tehnician.ana', 'technician');
 
-    const me = await doctor.get('/api/auth/me').expect(200);
+    const me = await technician.get('/api/auth/me').expect(200);
     expect(me.body.data).toMatchObject({
-      username: 'dr.ana',
-      role: 'doctor',
+      username: 'tehnician.ana',
+      role: 'technician',
       tenantId: clinicA,
     });
 
     // Wrong role.
-    await doctor.get('/api/users').expect(403);
-    await doctor
+    await technician.get('/api/users').expect(403);
+    await technician
       .post('/api/invitations')
-      .send({ email: 'x@example.com', role: 'doctor' })
+      .send({ email: 'x@example.com', role: 'technician' })
       .expect(403);
     await manager.post('/api/tenants').send({ name: 'Clinica C' }).expect(403);
     await manager
@@ -168,7 +168,7 @@ describe('auth HTTP API', () => {
     const admin = await loginAs('admin', 'parola-admin-1');
     const res = await admin
       .post('/api/invitations')
-      .send({ email: 'Nou@Example.com', role: 'doctor', tenantId: clinicA })
+      .send({ email: 'Nou@Example.com', role: 'technician', tenantId: clinicA })
       .expect(201);
     expect(res.body.data).toMatchObject({ emailed: true });
     expect(res.body.data.acceptUrl).toBeUndefined();

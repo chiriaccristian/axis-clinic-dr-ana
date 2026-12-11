@@ -17,7 +17,7 @@ import {
 const createdAt = () =>
   timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
-/** A practice (doctor or clinic). Every business row belongs to one. */
+/** A tenant (a dental laboratory). Every business row belongs to one. */
 export const tenants = pgTable('tenants', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
@@ -170,14 +170,14 @@ export const auditLog = pgTable(
 export const userRole = pgEnum('user_role', [
   'super_admin',
   'manager',
-  'doctor',
+  'technician',
 ]);
 
 export const userStatus = pgEnum('user_status', ['active', 'disabled']);
 
 /**
  * People who log in to the CRM. A super admin runs the platform and has no
- * tenant; managers and doctors belong to exactly one practice.
+ * tenant; managers and technicians belong to exactly one laboratory.
  */
 export const users = pgTable(
   'users',

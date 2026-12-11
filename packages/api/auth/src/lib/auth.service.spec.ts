@@ -96,7 +96,7 @@ describe('AuthService', () => {
   });
 
   it('locks the account for 15 minutes after 5 failed attempts', async () => {
-    await createUser(admin, 'blocat', 'doctor', clinicA);
+    await createUser(admin, 'blocat', 'technician', clinicA);
     for (let i = 0; i < 5; i++) {
       await expect(
         auth.login('blocat', 'gresit-gresit'),
@@ -119,19 +119,24 @@ describe('AuthService', () => {
 
   it('lets a manager invite only into their own clinic, and never a super admin', async () => {
     const manager = await createUser(admin, 'manager.a', 'manager', clinicA);
-    const doctor = await createUser(manager, 'dr.ana', 'doctor', clinicB);
-    expect(doctor).toMatchObject({ role: 'doctor', tenantId: clinicA });
+    const technician = await createUser(
+      manager,
+      'tehnician.ana',
+      'technician',
+      clinicB,
+    );
+    expect(technician).toMatchObject({ role: 'technician', tenantId: clinicA });
     await expect(
       invite(manager, 'boss@example.com', 'super_admin'),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(
-      invite(doctor, 'x@example.com', 'doctor'),
+      invite(technician, 'x@example.com', 'technician'),
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
-  it('requires a clinic when a super admin invites a manager or doctor', async () => {
+  it('requires a clinic when a super admin invites a manager or technician', async () => {
     await expect(
-      invite(admin, 'fara@example.com', 'doctor'),
+      invite(admin, 'fara@example.com', 'technician'),
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
@@ -139,7 +144,7 @@ describe('AuthService', () => {
     const { token } = await invite(
       admin,
       'dublu@example.com',
-      'doctor',
+      'technician',
       clinicA,
     );
     await expect(
@@ -168,7 +173,7 @@ describe('AuthService', () => {
     const { token } = await invite(
       admin,
       'expirat@example.com',
-      'doctor',
+      'technician',
       clinicA,
     );
     await expect(
@@ -195,7 +200,7 @@ describe('AuthService', () => {
     const managerB = await createUser(admin, 'manager.b', 'manager', clinicB);
     const visible = await auth.listUsers(managerB);
     expect(visible.every((u) => u.tenantId === clinicB)).toBe(true);
-    expect(visible.map((u) => u.username)).not.toContain('dr.ana');
+    expect(visible.map((u) => u.username)).not.toContain('tehnician.ana');
     expect((await auth.listUsers(admin)).length).toBeGreaterThan(
       visible.length,
     );
