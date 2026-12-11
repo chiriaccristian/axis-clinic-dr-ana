@@ -218,6 +218,33 @@ describe('UsersPage', () => {
     );
   });
 
+  it('lets a super admin rename a laboratory', async () => {
+    let sent: unknown;
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: admin }],
+      'GET /api/users': () => [200, { data: users }],
+      'GET /api/tenants': () => [200, { data: [tenant] }],
+      [`PUT /api/tenants/${tenant.id}`]: (init) => {
+        sent = JSON.parse(String(init?.body));
+        return [200, { data: { ...tenant, name: 'Laborator Redenumit' } }];
+      },
+    });
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Redenumește laboratorul Laborator Test',
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    const field = within(dialog).getByLabelText('Numele laboratorului');
+    expect((field as HTMLInputElement).value).toBe('Laborator Test');
+    fireEvent.change(field, { target: { value: 'Laborator Redenumit' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvează' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(sent).toEqual({ name: 'Laborator Redenumit' });
+  });
+
   it('shows no delete buttons to a manager', async () => {
     fakeApi({
       'GET /api/auth/me': () => [200, { data: manager }],

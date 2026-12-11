@@ -280,6 +280,21 @@ export class AuthService {
     return row;
   }
 
+  /** Renames a laboratory. Super admin only. */
+  async renameTenant(actor: SessionUser, tenantId: string, name: string) {
+    if (actor.role !== 'super_admin') throw new ForbiddenError();
+    if (!UUID_PATTERN.test(tenantId)) throw new NotFoundError('tenant');
+    const clean = name.trim();
+    if (!clean) throw new ValidationError('invalid_name');
+    const [row] = await this.db
+      .update(tenants)
+      .set({ name: clean })
+      .where(eq(tenants.id, tenantId))
+      .returning();
+    if (!row) throw new NotFoundError('tenant');
+    return row;
+  }
+
   async listTenants(actor: SessionUser) {
     if (actor.role !== 'super_admin') throw new ForbiddenError();
     return this.db.select().from(tenants).orderBy(asc(tenants.name));

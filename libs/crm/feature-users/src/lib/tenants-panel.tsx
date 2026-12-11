@@ -9,10 +9,12 @@ import { errorCode } from './use-async';
 export function TenantsPanel({
   tenants,
   onCreated,
+  onRename,
   onDelete,
 }: {
   tenants: Tenant[];
   onCreated: () => void;
+  onRename: (tenant: Tenant) => void;
   onDelete: (tenant: Tenant) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -51,14 +53,24 @@ export function TenantsPanel({
                   {t('tenants.created')} {formatDateTime(tenant.createdAt)}
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={() => onDelete(tenant)}
-                aria-label={t('tenants.deleteLabel', { name: tenant.name })}
-                className="min-h-[44px] shrink-0 cursor-pointer border border-wine bg-transparent px-4 text-[14px] text-wine sm:min-h-0 sm:border-0 sm:px-0 sm:text-[13px] sm:underline"
-              >
-                {t('tenants.delete')}
-              </button>
+              <span className="flex shrink-0 gap-2 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => onRename(tenant)}
+                  aria-label={t('tenants.renameLabel', { name: tenant.name })}
+                  className="min-h-[44px] shrink-0 cursor-pointer border border-line bg-transparent px-4 text-[14px] text-wine sm:min-h-0 sm:border-0 sm:px-0 sm:text-[13px] sm:underline"
+                >
+                  {t('tenants.rename')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(tenant)}
+                  aria-label={t('tenants.deleteLabel', { name: tenant.name })}
+                  className="min-h-[44px] shrink-0 cursor-pointer border border-wine bg-transparent px-4 text-[14px] text-wine sm:min-h-0 sm:border-0 sm:px-0 sm:text-[13px] sm:underline"
+                >
+                  {t('tenants.delete')}
+                </button>
+              </span>
             </li>
           ))}
         </ul>
