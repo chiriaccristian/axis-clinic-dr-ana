@@ -7,6 +7,8 @@
 FROM node:24-slim AS build
 WORKDIR /workspace
 ENV NX_NO_CLOUD=true NX_DAEMON=false
+# Every workspace package.json must be listed here, or npm ci does not link
+# it and the build cannot resolve its @org/... import.
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/clinic/package.json apps/clinic/
@@ -14,11 +16,15 @@ COPY apps/crm/package.json apps/crm/
 COPY libs/crm/util-i18n/package.json libs/crm/util-i18n/
 COPY libs/crm/data-access-auth/package.json libs/crm/data-access-auth/
 COPY libs/crm/feature-auth/package.json libs/crm/feature-auth/
+COPY libs/crm/feature-doctors/package.json libs/crm/feature-doctors/
+COPY libs/crm/feature-services/package.json libs/crm/feature-services/
 COPY libs/crm/feature-users/package.json libs/crm/feature-users/
 COPY libs/ui/package.json libs/ui/
 COPY packages/api/auth/package.json packages/api/auth/
 COPY packages/api/data/package.json packages/api/data/
+COPY packages/api/doctors/package.json packages/api/doctors/
 COPY packages/api/products/package.json packages/api/products/
+COPY packages/api/services/package.json packages/api/services/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY packages/shared/test-utils/package.json packages/shared/test-utils/
 RUN npm ci
