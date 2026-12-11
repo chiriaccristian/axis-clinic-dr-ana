@@ -6,7 +6,7 @@ import { UsersPage } from './users-page';
 // Fictional data only.
 const tenant = {
   id: '00000000-0000-4000-8000-0000000000aa',
-  name: 'Clinica Test',
+  name: 'Laborator Test',
   createdAt: '2026-01-01T10:00:00Z',
 };
 const admin = {
@@ -74,9 +74,9 @@ describe('UsersPage', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getByText('manager@example.test')).toBeTruthy();
-    expect(within(table).getByText('Clinica Test')).toBeTruthy();
+    expect(within(table).getByText('Laborator Test')).toBeTruthy();
     expect(within(table).getByText('Platformă')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Clinici' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Laboratoare' })).toBeTruthy();
   });
 
   it('does not ask a manager for tenants or offer the super admin role', async () => {
@@ -91,14 +91,14 @@ describe('UsersPage', () => {
       '/api/tenants',
       expect.anything(),
     );
-    expect(screen.queryByRole('heading', { name: 'Clinici' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Laboratoare' })).toBeNull();
     const roleOptions = within(screen.getByLabelText('Rol'))
       .getAllByRole('option')
       .map((option) => option.textContent);
-    expect(roleOptions).toEqual(['Manager clinică', 'Medic']);
+    expect(roleOptions).toEqual(['Manager laborator', 'Tehnician']);
   });
 
-  it('invites a doctor into a practice and shows the link when no email was sent', async () => {
+  it('invites a technician into a laboratory and shows the link when no email was sent', async () => {
     const fetchMock = fakeApi({
       'GET /api/auth/me': () => [200, { data: admin }],
       'GET /api/users': () => [200, { data: users }],
@@ -119,12 +119,12 @@ describe('UsersPage', () => {
 
     await screen.findByRole('table');
     fireEvent.change(screen.getByLabelText('Email'), {
-      target: { value: 'doctor@example.test' },
+      target: { value: 'technician@example.test' },
     });
     fireEvent.change(screen.getByLabelText('Rol'), {
-      target: { value: 'doctor' },
+      target: { value: 'technician' },
     });
-    fireEvent.change(screen.getByLabelText('Clinică'), {
+    fireEvent.change(screen.getByLabelText('Laborator'), {
       target: { value: tenant.id },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Trimite invitația' }));
@@ -138,8 +138,8 @@ describe('UsersPage', () => {
       ([url, init]) => url === '/api/invitations' && init?.method === 'POST',
     ) as unknown as [string, RequestInit];
     expect(JSON.parse(String(call[1].body))).toEqual({
-      email: 'doctor@example.test',
-      role: 'doctor',
+      email: 'technician@example.test',
+      role: 'technician',
       tenantId: tenant.id,
     });
   });

@@ -15,6 +15,20 @@
       "when": 1792590065870,
       "tag": "0001_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796998694578,
+      "tag": "0002_dental_lab_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796999164782,
+      "tag": "0003_patients_to_services",
+      "breakpoints": true
     }
   ]
 }

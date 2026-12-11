@@ -8,9 +8,9 @@ import { errorCode } from './use-async';
 
 /** Roles each role may invite; mirrors the rule enforced by the API. */
 const INVITABLE: Record<Role, readonly Role[]> = {
-  super_admin: ['manager', 'doctor', 'super_admin'],
-  manager: ['manager', 'doctor'],
-  doctor: [],
+  super_admin: ['manager', 'technician', 'super_admin'],
+  manager: ['manager', 'technician'],
+  technician: [],
 };
 
 export function InviteForm({
@@ -24,7 +24,7 @@ export function InviteForm({
   onInvited: () => void;
 }) {
   const roles = INVITABLE[actor.role];
-  const [role, setRole] = useState<Role>(roles[0] ?? 'doctor');
+  const [role, setRole] = useState<Role>(roles[0] ?? 'technician');
   const [result, setResult] = useState<InvitationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

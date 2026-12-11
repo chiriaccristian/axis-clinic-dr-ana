@@ -5,15 +5,12 @@ export type { Db, DbConfig, DbConnection, Schema } from './lib/db';
 export { NotFoundError, ValidationError } from './lib/errors';
 export { AuditRepository } from './lib/audit.repository';
 export type { AuditAction, AuditEntry } from './lib/audit.repository';
-export { PatientsRepository } from './lib/patients.repository';
-export type { NewPatient, Patient } from './lib/patients.repository';
-export { ConsentsRepository } from './lib/consents.repository';
+export { ServicesRepository } from './lib/services.repository';
 export type {
-  Consent,
-  ConsentKind,
-  ConsentTemplate,
-  NewConsent,
-} from './lib/consents.repository';
+  NewService,
+  Service,
+  ServiceUpdate,
+} from './lib/services.repository';
 export { MediaRepository } from './lib/media.repository';
 export type { MediaFile, MediaKind } from './lib/media.repository';
 export { GcsMediaStorage } from './lib/media-storage';

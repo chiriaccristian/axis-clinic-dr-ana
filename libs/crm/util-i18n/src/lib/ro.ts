@@ -7,12 +7,12 @@ export const ro = {
   'app.logout': 'Ieșire',
   'app.home.title': 'Bine ai venit, {username}',
   'app.home.body':
-    'Programările, pacienții și consultațiile vor apărea aici pe măsură ce le adăugăm.',
+    'Serviciile, comenzile și lucrările laboratorului vor apărea aici pe măsură ce le adăugăm.',
   'app.notFound': 'Pagina nu există.',
 
   'role.super_admin': 'Super admin',
-  'role.manager': 'Manager clinică',
-  'role.doctor': 'Medic',
+  'role.manager': 'Manager laborator',
+  'role.technician': 'Tehnician',
 
   'status.active': 'Activ',
   'status.disabled': 'Dezactivat',
@@ -42,7 +42,7 @@ export const ro = {
   'users.col.username': 'Utilizator',
   'users.col.email': 'Email',
   'users.col.role': 'Rol',
-  'users.col.tenant': 'Clinică',
+  'users.col.tenant': 'Laborator',
   'users.col.status': 'Stare',
   'users.col.lastLogin': 'Ultima autentificare',
   'users.never': 'Niciodată',
@@ -51,8 +51,8 @@ export const ro = {
   'invitation.title': 'Invită un utilizator',
   'invitation.email': 'Email',
   'invitation.role': 'Rol',
-  'invitation.tenant': 'Clinică',
-  'invitation.tenantPlaceholder': 'Alege clinica',
+  'invitation.tenant': 'Laborator',
+  'invitation.tenantPlaceholder': 'Alege laboratorul',
   'invitation.submit': 'Trimite invitația',
   'invitation.submitting': 'Se trimite…',
   'invitation.emailed':
@@ -62,12 +62,12 @@ export const ro = {
   'invitation.copy': 'Copiază linkul',
   'invitation.copied': 'Copiat',
 
-  'tenants.title': 'Clinici',
+  'tenants.title': 'Laboratoare',
   'tenants.empty':
-    'Nu există încă nicio clinică. Creează una ca să poți invita manageri și medici.',
-  'tenants.name': 'Numele clinicii',
-  'tenants.submit': 'Adaugă clinica',
-  'tenants.created': 'Creată',
+    'Nu există încă niciun laborator. Creează unul ca să poți invita manageri și tehnicieni.',
+  'tenants.name': 'Numele laboratorului',
+  'tenants.submit': 'Adaugă laboratorul',
+  'tenants.created': 'Creat',
 
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
@@ -78,7 +78,7 @@ export const ro = {
   'error.username_taken': 'Numele de utilizator este deja folosit.',
   'error.email_taken': 'Există deja un cont cu acest email.',
   'error.invalid_email': 'Adresa de email nu este validă.',
-  'error.tenant_required': 'Alege clinica.',
+  'error.tenant_required': 'Alege laboratorul.',
   'error.invalid_name': 'Completează numele.',
   'error.not_found':
     'Invitația nu mai este valabilă: a expirat sau a fost deja folosită.',

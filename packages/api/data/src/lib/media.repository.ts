@@ -27,9 +27,9 @@ export class MediaRepository {
     return row ?? null;
   }
 
-  async listForPatient(
+  async listForService(
     tenantId: string,
-    patientId: string,
+    serviceId: string,
     kind?: MediaKind,
   ): Promise<MediaFile[]> {
     return this.db
@@ -38,12 +38,12 @@ export class MediaRepository {
       .where(
         and(
           eq(mediaFiles.tenantId, tenantId),
-          eq(mediaFiles.patientId, patientId),
+          eq(mediaFiles.serviceId, serviceId),
           eq(mediaFiles.status, 'uploaded'),
           kind ? eq(mediaFiles.kind, kind) : undefined,
         ),
       )
-      .orderBy(desc(mediaFiles.takenOn), desc(mediaFiles.createdAt));
+      .orderBy(desc(mediaFiles.createdAt));
   }
 
   async markUploaded(

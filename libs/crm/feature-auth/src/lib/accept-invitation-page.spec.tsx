@@ -72,7 +72,7 @@ describe('AcceptInvitationPage', () => {
     const fetchMock = fakeApi(200, {});
     renderPage(`#token=${TOKEN}`);
 
-    fill('test.doctor', 'fictional-pass-1', 'fictional-pass-2');
+    fill('test.technician', 'fictional-pass-1', 'fictional-pass-2');
 
     expect(screen.getByRole('alert').textContent).toBe('Parolele nu coincid.');
     expect(fetchMock).not.toHaveBeenCalledWith(
@@ -86,13 +86,13 @@ describe('AcceptInvitationPage', () => {
       data: {
         id: 'u1',
         tenantId: 't1',
-        role: 'doctor',
-        username: 'test.doctor',
+        role: 'technician',
+        username: 'test.technician',
       },
     });
     const router = renderPage(`#token=${TOKEN}`);
 
-    fill('Test.Doctor', 'fictional-password');
+    fill('Test.Technician', 'fictional-password');
 
     expect(await screen.findByText('home')).toBeTruthy();
     expect(router.state.location.pathname).toBe('/');
@@ -101,7 +101,7 @@ describe('AcceptInvitationPage', () => {
     ) as unknown as [string, RequestInit];
     expect(JSON.parse(String(call[1].body))).toEqual({
       token: TOKEN,
-      username: 'test.doctor',
+      username: 'test.technician',
       password: 'fictional-password',
     });
   });
@@ -110,7 +110,7 @@ describe('AcceptInvitationPage', () => {
     fakeApi(404, { error: { code: 'not_found', message: 'x' } });
     renderPage(`#token=${TOKEN}`);
 
-    fill('test.doctor', 'fictional-password');
+    fill('test.technician', 'fictional-password');
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'Invitația nu mai este valabilă',

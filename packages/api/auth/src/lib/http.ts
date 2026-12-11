@@ -24,7 +24,7 @@ export interface AuthHttpOptions {
 }
 
 const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
-const ROLES: readonly Role[] = ['super_admin', 'manager', 'doctor'];
+const ROLES: readonly Role[] = ['super_admin', 'manager', 'technician'];
 
 export function sessionCookieName(secure: boolean): string {
   return secure ? '__Host-crm_session' : 'crm_session';

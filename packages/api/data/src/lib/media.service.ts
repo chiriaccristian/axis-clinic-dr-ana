@@ -8,29 +8,26 @@ import {
   type MediaKind,
 } from './media.repository';
 import type { MediaStorage } from './media-storage';
-import { PatientsRepository } from './patients.repository';
+import { ServicesRepository } from './services.repository';
 
-/** File types accepted for photos, X-rays and consent documents. */
+/** File types accepted for service photos and documents. */
 export const ALLOWED_CONTENT_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/heic',
   'application/pdf',
-  'application/dicom',
 ] as const;
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 export interface UploadRequest {
-  patientId: string;
+  serviceId: string;
   kind: MediaKind;
   contentType: string;
-  takenOn?: string | null;
-  bodyArea?: string | null;
 }
 
-/** Who is acting and for which practice; comes from the authenticated session. */
+/** Who is acting and for which laboratory; comes from the authenticated session. */
 export interface Actor {
   tenantId: string;
   userId: string;
@@ -42,7 +39,7 @@ export interface Actor {
  */
 export class MediaService {
   private readonly media: MediaRepository;
-  private readonly patients: PatientsRepository;
+  private readonly services: ServicesRepository;
   private readonly audit: AuditRepository;
 
   constructor(
@@ -50,7 +47,7 @@ export class MediaService {
     private readonly storage: MediaStorage,
   ) {
     this.media = new MediaRepository(db);
-    this.patients = new PatientsRepository(db);
+    this.services = new ServicesRepository(db);
     this.audit = new AuditRepository(db);
   }
 
@@ -63,21 +60,19 @@ export class MediaService {
     ) {
       throw new ValidationError('unsupported_content_type');
     }
-    const patient = await this.patients.findById(
+    const service = await this.services.findById(
       actor.tenantId,
-      input.patientId,
+      input.serviceId,
     );
-    if (!patient || patient.anonymizedAt) throw new NotFoundError('patient');
+    if (!service) throw new NotFoundError('service');
 
     const id = randomUUID();
     const media = await this.media.insertPending(actor.tenantId, {
       id,
-      patientId: patient.id,
+      serviceId: service.id,
       kind: input.kind,
       contentType: input.contentType,
-      objectKey: `tenants/${actor.tenantId}/patients/${patient.id}/${id}`,
-      takenOn: input.takenOn ?? null,
-      bodyArea: input.bodyArea ?? null,
+      objectKey: `tenants/${actor.tenantId}/services/${service.id}/${id}`,
       uploadedBy: actor.userId,
     });
     const uploadUrl = await this.storage.createUploadUrl(
@@ -112,12 +107,12 @@ export class MediaService {
     return { ...media, status: 'uploaded', sizeBytes: stored.sizeBytes };
   }
 
-  async listForPatient(
+  async listForService(
     actor: Actor,
-    patientId: string,
+    serviceId: string,
     kind?: MediaKind,
   ): Promise<MediaFile[]> {
-    return this.media.listForPatient(actor.tenantId, patientId, kind);
+    return this.media.listForService(actor.tenantId, serviceId, kind);
   }
 
   /** Short-lived link for viewing; every call is written to the audit log. */

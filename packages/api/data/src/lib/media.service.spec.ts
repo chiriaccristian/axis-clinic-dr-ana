@@ -3,7 +3,7 @@ import type { Db } from './db';
 import { NotFoundError, ValidationError } from './errors';
 import type { MediaStorage, StoredObject } from './media-storage';
 import { MediaService, type Actor } from './media.service';
-import { PatientsRepository } from './patients.repository';
+import { ServicesRepository } from './services.repository';
 import { auditLog } from './schema';
 import { createTenant, createTestDb } from './test-db';
 
@@ -31,30 +31,31 @@ describe('MediaService', () => {
   let service: MediaService;
   let actor: Actor;
   let otherActor: Actor;
-  let patientId: string;
+  let serviceId: string;
 
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
     storage = new FakeStorage();
     service = new MediaService(db, storage);
-    actor = { tenantId: await createTenant(db, 'A'), userId: 'doctor-a' };
-    otherActor = { tenantId: await createTenant(db, 'B'), userId: 'doctor-b' };
-    patientId = (
-      await new PatientsRepository(db).create(actor.tenantId, {
-        firstName: 'Radu',
-        lastName: 'Fictiv',
+    actor = { tenantId: await createTenant(db, 'A'), userId: 'technician-a' };
+    otherActor = {
+      tenantId: await createTenant(db, 'B'),
+      userId: 'technician-b',
+    };
+    serviceId = (
+      await new ServicesRepository(db).create(actor.tenantId, {
+        name: 'Coroană zirconiu',
       })
     ).id;
   });
 
   afterAll(() => close());
 
-  async function uploadXray() {
+  async function uploadPhoto() {
     const { media, uploadUrl } = await service.requestUpload(actor, {
-      patientId,
-      kind: 'xray',
+      serviceId,
+      kind: 'photo',
       contentType: 'image/jpeg',
-      takenOn: '2026-10-01',
     });
     storage.objects.set(media.objectKey, {
       sizeBytes: 1234,
@@ -64,32 +65,34 @@ describe('MediaService', () => {
   }
 
   it('uploads with an ID-only object key and lists the file', async () => {
-    const { media, uploadUrl } = await uploadXray();
+    const { media, uploadUrl } = await uploadPhoto();
     expect(media.objectKey).toBe(
-      `tenants/${actor.tenantId}/patients/${patientId}/${media.id}`,
+      `tenants/${actor.tenantId}/services/${serviceId}/${media.id}`,
     );
     expect(uploadUrl).toContain(media.objectKey);
     expect(media).toMatchObject({ status: 'uploaded', sizeBytes: 1234 });
     expect(
-      (await service.listForPatient(actor, patientId, 'xray')).map((m) => m.id),
+      (await service.listForService(actor, serviceId, 'photo')).map(
+        (m) => m.id,
+      ),
     ).toContain(media.id);
   });
 
   it('audits every view', async () => {
-    const { media } = await uploadXray();
+    const { media } = await uploadPhoto();
     await service.getViewUrl(actor, media.id);
     const entries = await db
       .select()
       .from(auditLog)
       .where(eq(auditLog.entityId, media.id));
     expect(entries.map((e) => e.action).sort()).toEqual(['create', 'read']);
-    expect(entries.every((e) => e.actorId === 'doctor-a')).toBe(true);
+    expect(entries.every((e) => e.actorId === 'technician-a')).toBe(true);
   });
 
   it('rejects unsupported file types', async () => {
     await expect(
       service.requestUpload(actor, {
-        patientId,
+        serviceId,
         kind: 'other',
         contentType: 'text/html',
       }),
@@ -98,8 +101,8 @@ describe('MediaService', () => {
 
   it('rejects a file whose type differs from what was announced', async () => {
     const { media } = await service.requestUpload(actor, {
-      patientId,
-      kind: 'progress_photo',
+      serviceId,
+      kind: 'photo',
       contentType: 'image/png',
     });
     storage.objects.set(media.objectKey, {
@@ -112,12 +115,12 @@ describe('MediaService', () => {
     expect(storage.objects.has(media.objectKey)).toBe(false);
   });
 
-  it('keeps files of one practice invisible to another', async () => {
-    const { media } = await uploadXray();
+  it('keeps files of one laboratory invisible to another', async () => {
+    const { media } = await uploadPhoto();
     await expect(
       service.requestUpload(otherActor, {
-        patientId,
-        kind: 'xray',
+        serviceId,
+        kind: 'photo',
         contentType: 'image/jpeg',
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -127,15 +130,15 @@ describe('MediaService', () => {
     await expect(service.remove(otherActor, media.id)).rejects.toBeInstanceOf(
       NotFoundError,
     );
-    expect(await service.listForPatient(otherActor, patientId)).toEqual([]);
+    expect(await service.listForService(otherActor, serviceId)).toEqual([]);
   });
 
   it('removes the file and hides it from lists', async () => {
-    const { media } = await uploadXray();
+    const { media } = await uploadPhoto();
     await service.remove(actor, media.id);
     expect(storage.objects.has(media.objectKey)).toBe(false);
     expect(
-      (await service.listForPatient(actor, patientId)).map((m) => m.id),
+      (await service.listForService(actor, serviceId)).map((m) => m.id),
     ).not.toContain(media.id);
     await expect(service.getViewUrl(actor, media.id)).rejects.toBeInstanceOf(
       NotFoundError,

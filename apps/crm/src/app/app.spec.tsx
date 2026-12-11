@@ -10,11 +10,11 @@ const admin = {
   role: 'super_admin',
   username: 'test.admin',
 };
-const doctor = {
+const technician = {
   id: '00000000-0000-4000-8000-000000000002',
   tenantId: '00000000-0000-4000-8000-0000000000aa',
-  role: 'doctor',
-  username: 'test.doctor',
+  role: 'technician',
+  username: 'test.technician',
 };
 
 type Handler = (init: RequestInit | undefined) => [number, unknown];
@@ -112,8 +112,8 @@ describe('CRM app', () => {
     );
   });
 
-  it('hides user management from a doctor', async () => {
-    fakeApi({ 'GET /api/auth/me': () => [200, { data: doctor }] });
+  it('hides user management from a technician', async () => {
+    fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
     const router = renderAt('/users');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));

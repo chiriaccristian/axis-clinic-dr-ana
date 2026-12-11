@@ -116,8 +116,8 @@ export class AuthService {
   }
 
   /**
-   * Super admins invite anyone (managers and doctors into a given practice);
-   * managers invite managers and doctors into their own practice.
+   * Super admins invite anyone (managers and technicians into a given laboratory);
+   * managers invite managers and technicians into their own laboratory.
    */
   async createInvitation(
     actor: SessionUser,
@@ -246,7 +246,7 @@ export class AuthService {
 
   /** Users the actor may see: all for a super admin, own practice for a manager. */
   async listUsers(actor: SessionUser) {
-    if (actor.role === 'doctor') throw new ForbiddenError();
+    if (actor.role === 'technician') throw new ForbiddenError();
     const columns = {
       id: users.id,
       tenantId: users.tenantId,
