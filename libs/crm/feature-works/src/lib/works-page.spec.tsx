@@ -6,7 +6,8 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { EditWorkPage, NewWorkPage, WorkDetailPage } from './work-pages';
 import { WorksPage } from './works-page';
 
 // Fictional data only.
@@ -74,14 +75,22 @@ function fakeApi(routes: Record<string, Route>) {
   return fetchMock;
 }
 
-function renderPage() {
-  return render(
-    <MemoryRouter>
-      <SessionProvider>
-        <WorksPage />
-      </SessionProvider>
-    </MemoryRouter>,
+function renderPage(path = '/works') {
+  const router = createMemoryRouter(
+    [
+      { path: '/works', element: <WorksPage /> },
+      { path: '/works/new', element: <NewWorkPage /> },
+      { path: '/works/:id', element: <WorkDetailPage /> },
+      { path: '/works/:id/edit', element: <EditWorkPage /> },
+    ],
+    { initialEntries: [path] },
   );
+  render(
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>,
+  );
+  return router;
 }
 
 beforeEach(() => {
@@ -144,11 +153,11 @@ describe('WorksPage', () => {
     ).toBe(false);
   });
 
-  it('records a new work with the catalog price and a live total', async () => {
+  it('records a new work, then shows its printable QR label', async () => {
     let sent: Record<string, unknown> = {};
     fakeApi({
       'GET /api/auth/me': () => [200, { data: manager }],
-      'GET /api/works?month=2026-12': () => [200, { data: [] }],
+      'GET /api/works/w1': () => [200, { data: work('w1') }],
       'GET /api/doctors?all=1': () => [
         200,
         {
@@ -201,13 +210,10 @@ describe('WorksPage', () => {
       ],
       'POST /api/works': (init) => {
         sent = JSON.parse(String(init?.body));
-        return [201, { data: work('new') }];
+        return [201, { data: work('w1') }];
       },
     });
-    renderPage();
-    fireEvent.click(
-      await screen.findByRole('button', { name: '+ Lucrare nouă' }),
-    );
+    const router = renderPage('/works/new');
     await screen.findByText('Servicii');
     fireEvent.change(screen.getByLabelText('Medic'), {
       target: { value: '00000000-0000-4000-8000-0000000000d1' },
@@ -228,7 +234,14 @@ describe('WorksPage', () => {
     fireEvent.click(screen.getByLabelText('tehnician.test'));
     fireEvent.click(screen.getByRole('button', { name: 'Salvează lucrarea' }));
 
-    await screen.findByText('Lucrarea a fost salvată.');
+    await screen.findByText(/Lucrarea a fost salvată/);
+    expect(router.state.location.pathname).toBe('/works/w1');
+    expect(
+      screen.getByRole('img', { name: 'Cod QR al lucrării W1' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Printează eticheta' }),
+    ).toBeTruthy();
     expect(sent).toMatchObject({
       doctorId: '00000000-0000-4000-8000-0000000000d1',
       receivedOn: '2026-12-11',
@@ -249,6 +262,7 @@ describe('WorksPage', () => {
     fakeApi({
       'GET /api/auth/me': () => [200, { data: technician }],
       'GET /api/works?month=2026-12': () => [200, { data: [work('w1')] }],
+      'GET /api/works/w1': () => [200, { data: work('w1') }],
       'PUT /api/works/w1/status': (init) => {
         body = JSON.parse(String(init?.body));
         return [200, { data: work('w1', { status: 'ready' }) }];
@@ -270,7 +284,25 @@ describe('WorksPage', () => {
       await screen.findByRole('button', { name: 'Mută în: Primită' }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: 'Salvează lucrarea' }),
+      screen.queryByRole('button', { name: 'Modifică lucrarea' }),
     ).toBeNull();
+    expect(
+      screen.getByRole('img', { name: 'Cod QR al lucrării W1' }),
+    ).toBeTruthy();
+  });
+
+  it('opens a work straight from its QR link', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/works/w1': () => [200, { data: work('w1') }],
+    });
+    renderPage('/works/w1');
+    expect(
+      await screen.findByRole('img', { name: 'Cod QR al lucrării W1' }),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Pacient Fictiv').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: 'Modifică lucrarea' }),
+    ).toBeTruthy();
   });
 });

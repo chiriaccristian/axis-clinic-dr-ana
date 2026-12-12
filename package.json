@@ -16,6 +16,7 @@
     "drizzle-orm": "^0.45.4",
     "express": "^4.22.3",
     "pg": "~8.23.1",
+    "qrcode-generator": "^2.0.4",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-router-dom": "6.30.6"
