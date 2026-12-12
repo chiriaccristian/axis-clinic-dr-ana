@@ -22,10 +22,16 @@ import { errorCode, useAsync } from './use-async';
 import { baniToInput, formatDay, itemsSummary } from './work-format';
 import { PaymentBadge, StatusBadge } from './works-list';
 
-const smallButton =
+export const smallButton =
   'min-h-[44px] cursor-pointer border border-line bg-transparent px-4 text-[14px] text-wine disabled:cursor-default disabled:opacity-50';
 
-function Heading({ title, onBack }: { title: string; onBack: () => void }) {
+export function Heading({
+  title,
+  onBack,
+}: {
+  title: string;
+  onBack: () => void;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-serif text-[26px] leading-tight text-wine sm:text-[30px]">
@@ -39,18 +45,16 @@ function Heading({ title, onBack }: { title: string; onBack: () => void }) {
 }
 
 /**
- * A technician's view of a work: everything, read-only, plus buttons to
- * move it to another stage.
+ * A work's details, read-only, with buttons to move it to another stage
+ * (every lab role may do that).
  */
-export function WorkView({
+export function WorkDetails({
   work,
   tenantId,
-  onBack,
   onChanged,
 }: {
   work: LabWork;
   tenantId?: string;
-  onBack: () => void;
   onChanged: (work: LabWork) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +83,7 @@ export function WorkView({
     ],
     [t('works.form.shade'), work.shade ?? '—'],
     [t('works.col.items'), itemsSummary(work)],
+    [t('works.col.total'), formatPrice(work.totalBani)],
     [
       t('works.form.technicians'),
       work.technicians.map((m) => m.username).join(', ') || '—',
@@ -88,7 +93,6 @@ export function WorkView({
 
   return (
     <section className="grid gap-4 border border-line bg-ivory p-4 sm:p-6">
-      <Heading title={t('works.form.viewTitle')} onBack={onBack} />
       <div className="flex flex-wrap items-center gap-3">
         <StatusBadge work={work} />
         <PaymentBadge work={work} />

@@ -22,3 +22,23 @@ form button[type='submit'] {
 html {
   -webkit-text-size-adjust: 100%;
 }
+
+/* Printing a work prints only its label (QR code and short details). */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  body:has([data-print-label]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-label]) [data-print-label],
+  body:has([data-print-label]) [data-print-label] * {
+    visibility: visible;
+  }
+  [data-print-label] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    print-color-adjust: exact;
+  }
+}

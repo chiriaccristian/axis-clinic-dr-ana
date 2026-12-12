@@ -1,7 +1,12 @@
 import { useSession } from '@org/crm-data-access-auth';
 import { t } from '@org/crm-util-i18n';
 import { Button } from '@org/ui';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useNavigate,
+} from 'react-router-dom';
 
 /**
  * Phones: the links form a bottom tab bar, within thumb reach.
@@ -154,6 +159,8 @@ export function CrmLayout() {
       {/* Bottom padding keeps content clear of the tab bar on phones. */}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] sm:py-8">
         <Outlet />
+        {/* Each new page (a work, its form) starts at the top. */}
+        <ScrollRestoration />
       </main>
     </div>
   );

@@ -12,10 +12,11 @@ import {
 } from '@org/models';
 import { SelectField, TextField } from '@org/ui';
 import { useCallback, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Notice } from './panel';
 import { useAsync } from './use-async';
-import { WorkEditor, WorkView } from './work-editor';
 import { formatMonth, todayIso } from './work-format';
+import { worksPath } from './work-paths';
 import { WorksList } from './works-list';
 
 /**
@@ -46,7 +47,9 @@ function PageTitle() {
 function SuperAdminWorks({ actor }: { actor: SessionUser }) {
   const loadTenants = useCallback(() => authApi.listTenants(), []);
   const [tenants] = useAsync<Tenant[]>(loadTenants);
-  const [tenantId, setTenantId] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tenantId = params.get('lab') ?? '';
+  const setTenantId = (lab: string) => setParams({ lab }, { replace: true });
 
   return (
     <div className="grid gap-4 sm:gap-6">
@@ -87,14 +90,6 @@ function SuperAdminWorks({ actor }: { actor: SessionUser }) {
   );
 }
 
-/** The list and the form are long on phones: start each at the top. */
-function scrollToTop() {
-  document.documentElement.scrollTop = 0;
-}
-
-type View =
-  { kind: 'list' } | { kind: 'new' } | { kind: 'open'; work: LabWork };
-
 function Register({
   actor,
   tenantId,
@@ -105,56 +100,24 @@ function Register({
   embedded?: boolean;
 }) {
   const canEdit = actor.role !== 'technician';
+  const navigate = useNavigate();
   const today = useMemo(() => todayIso(), []);
-  const [month, setMonth] = useState(() => today.slice(0, 7));
-  const [view, setView] = useState<View>({ kind: 'list' });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  // The month lives in the URL, so "back" from a work returns to it.
+  const month = /^\d{4}-\d{2}$/.test(params.get('month') ?? '')
+    ? (params.get('month') as string)
+    : today.slice(0, 7);
+  const setMonth = (next: string) => {
+    const copy = new URLSearchParams(params);
+    copy.set('month', next);
+    setParams(copy, { replace: true });
+  };
 
   const load = useCallback(
     () => worksApi.listMonth(month, tenantId),
     [month, tenantId],
   );
-  const [data, reload] = useAsync(load);
-
-  const backToList = (message: string | null = null) => {
-    setNotice(message);
-    setView({ kind: 'list' });
-    reload();
-    scrollToTop();
-  };
-
-  if (view.kind === 'new')
-    return (
-      <WorkEditor
-        work={null}
-        tenantId={tenantId}
-        today={today}
-        onBack={() => setView({ kind: 'list' })}
-        onSaved={(work) => {
-          setMonth(work.receivedOn.slice(0, 7));
-          backToList(t('works.form.saved'));
-        }}
-        onDeleted={() => backToList()}
-      />
-    );
-  if (view.kind === 'open')
-    return canEdit ? (
-      <WorkEditor
-        work={view.work}
-        tenantId={tenantId}
-        today={today}
-        onBack={() => setView({ kind: 'list' })}
-        onSaved={() => backToList(t('works.form.saved'))}
-        onDeleted={() => backToList()}
-      />
-    ) : (
-      <WorkView
-        work={view.work}
-        tenantId={tenantId}
-        onBack={() => backToList()}
-        onChanged={(work) => setView({ kind: 'open', work })}
-      />
-    );
+  const [data] = useAsync(load);
 
   return (
     <div className="grid gap-4 sm:gap-6">
@@ -164,7 +127,7 @@ function Register({
           <button
             type="button"
             aria-label={t('works.prevMonth')}
-            onClick={() => setMonth((m) => shiftMonth(m, -1))}
+            onClick={() => setMonth(shiftMonth(month, -1))}
             className="h-[44px] w-[44px] cursor-pointer border border-line bg-ivory text-[20px] text-wine"
           >
             ‹
@@ -178,7 +141,7 @@ function Register({
           <button
             type="button"
             aria-label={t('works.nextMonth')}
-            onClick={() => setMonth((m) => shiftMonth(m, 1))}
+            onClick={() => setMonth(shiftMonth(month, 1))}
             className="h-[44px] w-[44px] cursor-pointer border border-line bg-ivory text-[20px] text-wine"
           >
             ›
@@ -187,18 +150,13 @@ function Register({
         {canEdit && (
           <button
             type="button"
-            onClick={() => {
-              setNotice(null);
-              setView({ kind: 'new' });
-              scrollToTop();
-            }}
+            onClick={() => navigate(worksPath('/works/new', tenantId))}
             className="min-h-[48px] w-full cursor-pointer bg-wine px-5 text-[15px] text-ivory sm:w-auto sm:min-h-[44px]"
           >
             + {t('works.new')}
           </button>
         )}
       </div>
-      {notice && <Notice>{notice}</Notice>}
       {data.status === 'loading' && (
         <p role="status" className="text-muted">
           {t('app.loading')}
@@ -211,11 +169,7 @@ function Register({
         <MonthWorks
           works={data.data}
           today={today}
-          onOpen={(work) => {
-            setNotice(null);
-            setView({ kind: 'open', work });
-            scrollToTop();
-          }}
+          onOpen={(work) => navigate(worksPath(`/works/${work.id}`, tenantId))}
         />
       )}
     </div>

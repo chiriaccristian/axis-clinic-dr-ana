@@ -286,11 +286,15 @@ export const ro = {
   'works.form.deleteConfirm':
     'Ștergi definitiv această lucrare? Nu se mai poate recupera.',
   'works.form.deleteYes': 'Da, șterge',
-  'works.form.saved': 'Lucrarea a fost salvată.',
   'works.form.invalidPrice': 'Prețul de pe rândul {n} nu este valid.',
   'works.form.invalidAdjustment': 'Reducerea sau adaosul nu este valid.',
   'works.form.moveTo': 'Mută în: {status}',
-  'works.form.created': 'Înregistrată {date}',
+  'works.qr.label': 'Cod QR al lucrării {code}',
+  'works.qr.saved':
+    'Lucrarea a fost salvată. Printează eticheta și pune-o pe cutia lucrării.',
+  'works.qr.hint':
+    'Scanează codul cu telefonul ca să deschizi lucrarea în CRM (cu contul tău din laborator).',
+  'works.qr.print': 'Printează eticheta',
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
     'Prea multe încercări. Așteaptă un minut și încearcă din nou.',
