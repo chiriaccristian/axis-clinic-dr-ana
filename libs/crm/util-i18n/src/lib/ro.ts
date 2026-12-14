@@ -295,6 +295,26 @@ export const ro = {
   'works.qr.hint':
     'Scanează codul cu telefonul ca să deschizi lucrarea în CRM (cu contul tău din laborator).',
   'works.qr.print': 'Printează eticheta',
+
+  'quick.open': 'Acțiuni rapide',
+  'quick.close': 'Închide acțiunile rapide',
+  'quick.newWork': 'Adaugă lucrare',
+  'quick.scan': 'Scanează cod QR',
+  'scan.title': 'Scanează eticheta lucrării',
+  'scan.close': 'Închide',
+  'scan.starting': 'Pornesc camera…',
+  'scan.hint': 'Încadrează codul QR de pe etichetă în pătrat.',
+  'scan.notAWork':
+    'Acest cod QR nu este al unei lucrări din CRM. Încearcă eticheta lucrării.',
+  'scan.problem.insecure':
+    'Camera poate fi folosită doar când CRM-ul este deschis prin conexiune securizată (https).',
+  'scan.problem.denied': 'Nu ai permis accesul la cameră.',
+  'scan.problem.deniedHelp':
+    'Ca să scanezi, permite camera pentru acest site din setările browserului sau ale telefonului (la Safari: Setări › Safari › Cameră; la Chrome: lacătul de lângă adresă › Permisiuni), apoi încearcă din nou.',
+  'scan.problem.noCamera': 'Nu am găsit nicio cameră pe acest dispozitiv.',
+  'scan.problem.busy':
+    'Camera este folosită de altă aplicație. Închide-o și încearcă din nou.',
+  'scan.problem.generic': 'Camera nu a putut porni. Încearcă din nou.',
   'error.invalid_credentials': 'Utilizator sau parolă greșite.',
   'error.too_many_requests':
     'Prea multe încercări. Așteaptă un minut și încearcă din nou.',

@@ -1,4 +1,5 @@
 import { useSession } from '@org/crm-data-access-auth';
+import { QuickActions } from '@org/crm-feature-works';
 import { t } from '@org/crm-util-i18n';
 import { Button } from '@org/ui';
 import {
@@ -156,12 +157,13 @@ export function CrmLayout() {
           </div>
         </div>
       </header>
-      {/* Bottom padding keeps content clear of the tab bar on phones. */}
-      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] sm:py-8">
+      {/* Bottom padding keeps content clear of the tab bar and the "+" button on phones. */}
+      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-[calc(152px+env(safe-area-inset-bottom))] sm:py-8">
         <Outlet />
         {/* Each new page (a work, its form) starts at the top. */}
         <ScrollRestoration />
       </main>
+      <QuickActions />
     </div>
   );
 }
