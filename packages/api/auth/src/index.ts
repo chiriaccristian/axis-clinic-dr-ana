@@ -13,7 +13,12 @@ export {
   sessionCookieName,
 } from './lib/http';
 export type { AuthHttpOptions } from './lib/http';
-export { BrevoMailer, createMailer, NoopMailer } from './lib/mailer';
-export type { BrevoConfig, Mailer } from './lib/mailer';
+export {
+  BrevoMailer,
+  createMailer,
+  invitationMessage,
+  NoopMailer,
+} from './lib/mailer';
+export type { BrevoConfig, InvitationEmail, Mailer } from './lib/mailer';
 export { hashPassword, verifyPassword } from './lib/password';
 export { isUuid, resolveTenantId } from './lib/tenant-scope';

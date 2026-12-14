@@ -38,10 +38,14 @@ export interface CreateInvitationInput {
   tenantId?: string | null;
 }
 
-/** `acceptUrl` is present only when the email could not be sent. */
+/**
+ * `acceptUrl` is present only when the email was not sent. `emailFailed` is
+ * true when an email provider is configured but refused or failed the send.
+ */
 export interface InvitationResult {
   id: string;
   emailed: boolean;
+  emailFailed?: boolean;
   acceptUrl?: string;
 }
 

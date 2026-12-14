@@ -131,7 +131,11 @@ export class AuthService {
   async createInvitation(
     actor: SessionUser,
     input: { email: string; role: Role; tenantId?: string | null },
-  ): Promise<{ token: string; invitationId: string }> {
+  ): Promise<{
+    token: string;
+    invitationId: string;
+    tenantName: string | null;
+  }> {
     const email = normalizeEmail(input.email);
     let tenantId: string | null;
     if (actor.role === 'super_admin') {
@@ -144,12 +148,14 @@ export class AuthService {
     } else {
       throw new ForbiddenError();
     }
+    let tenantName: string | null = null;
     if (tenantId) {
       const [tenant] = await this.db
-        .select({ id: tenants.id })
+        .select({ id: tenants.id, name: tenants.name })
         .from(tenants)
         .where(eq(tenants.id, tenantId));
       if (!tenant) throw new NotFoundError('tenant');
+      tenantName = tenant.name;
     }
     await this.assertEmailFree(email);
 
@@ -165,7 +171,7 @@ export class AuthService {
         expiresAt: new Date(this.now().getTime() + INVITATION_TTL_MS),
       })
       .returning({ id: invitations.id });
-    return { token, invitationId: row.id };
+    return { token, invitationId: row.id, tenantName };
   }
 
   /** Creates the account from an invitation and logs the new user in. */

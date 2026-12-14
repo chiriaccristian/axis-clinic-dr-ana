@@ -152,6 +152,79 @@ describe('UsersPage', () => {
     });
   });
 
+  async function sendInvitation() {
+    await screen.findByRole('table');
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'technician@example.test' },
+    });
+    fireEvent.change(screen.getByLabelText('Rol'), {
+      target: { value: 'technician' },
+    });
+    fireEvent.change(screen.getByLabelText('Laborator'), {
+      target: { value: tenant.id },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Trimite invitația' }));
+  }
+
+  it('shows a success toast once the invitation email was sent', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: admin }],
+      'GET /api/users': () => [200, { data: users }],
+      'GET /api/tenants': () => [200, { data: [tenant] }],
+      'POST /api/invitations': () => [
+        201,
+        { data: { id: 'i1', emailed: true } },
+      ],
+    });
+    renderPage();
+    await sendInvitation();
+
+    expect(
+      await screen.findByText(
+        'Invitația a fost trimisă cu succes la technician@example.test.',
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Închide mesajul' }));
+    expect(
+      screen.queryByText(
+        'Invitația a fost trimisă cu succes la technician@example.test.',
+      ),
+    ).toBeNull();
+  });
+
+  it('shows an error toast and the link when the email provider failed', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: admin }],
+      'GET /api/users': () => [200, { data: users }],
+      'GET /api/tenants': () => [200, { data: [tenant] }],
+      'POST /api/invitations': () => [
+        201,
+        {
+          data: {
+            id: 'i1',
+            emailed: false,
+            emailFailed: true,
+            acceptUrl:
+              'https://crm.example.test/accept-invitation#token=fictional',
+          },
+        },
+      ],
+    });
+    renderPage();
+    await sendInvitation();
+
+    expect(
+      await screen.findByText(
+        'Emailul cu invitația nu a putut fi trimis. Copiază linkul și trimite-l manual.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'https://crm.example.test/accept-invitation#token=fictional',
+      ),
+    ).toBeTruthy();
+  });
+
   it('lets a super admin delete a manager only after confirming', async () => {
     const fetchMock = fakeApi({
       'GET /api/auth/me': () => [200, { data: admin }],

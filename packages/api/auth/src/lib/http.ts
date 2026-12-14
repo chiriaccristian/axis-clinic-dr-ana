@@ -214,7 +214,7 @@ export function createAuthRouter(
       }
       const tenantId = input['tenantId'];
       const email = stringField(input['email'], 'invalid_email');
-      const { token, invitationId } = await auth.createInvitation(
+      const { token, invitationId, tenantName } = await auth.createInvitation(
         currentUser(res),
         {
           email,
@@ -224,14 +224,26 @@ export function createAuthRouter(
       );
       // The token travels in the fragment, so it never reaches server logs.
       const acceptUrl = `${options.appUrl}/accept-invitation#token=${token}`;
-      const emailed = await mailer.sendInvitation(
-        email.trim().toLowerCase(),
-        acceptUrl,
-      );
+      let emailed = false;
+      let emailFailed = false;
+      try {
+        emailed = await mailer.sendInvitation({
+          to: email.trim().toLowerCase(),
+          acceptUrl,
+          role: role as Role,
+          labName: tenantName,
+        });
+      } catch (err) {
+        // The invitation exists: hand back the link so it can be sent by hand.
+        emailFailed = true;
+        const summary = err instanceof Error ? err.message : 'unknown';
+        console.error('[ mail ]', 'invitation', invitationId, summary);
+      }
       res.status(201).json({
         data: {
           id: invitationId,
           emailed,
+          emailFailed: emailFailed || undefined,
           acceptUrl: emailed ? undefined : acceptUrl,
         },
       });
