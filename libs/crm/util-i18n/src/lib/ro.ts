@@ -1,6 +1,10 @@
 /** Romanian UI text for the CRM. Keys are stable; only the text changes. */
 export const ro = {
-  'app.name': 'CRM',
+  'app.name': 'DentaXLab',
+  'app.theme.label': 'Aspect',
+  'app.theme.light': 'Luminos',
+  'app.theme.dark': 'Întunecat',
+  'app.theme.system': 'Automat',
   'app.loading': 'Se încarcă…',
   'app.nav.label': 'Navigare principală',
   'app.nav.home': 'Acasă',
@@ -300,7 +304,7 @@ export const ro = {
   'works.qr.saved':
     'Lucrarea a fost salvată. Printează eticheta și pune-o pe cutia lucrării.',
   'works.qr.hint':
-    'Scanează codul cu telefonul ca să deschizi lucrarea în CRM (cu contul tău din laborator).',
+    'Scanează codul cu telefonul ca să deschizi lucrarea în DentaXLab (cu contul tău din laborator).',
   'works.qr.print': 'Printează eticheta',
 
   'quick.open': 'Acțiuni rapide',
@@ -312,9 +316,9 @@ export const ro = {
   'scan.starting': 'Pornesc camera…',
   'scan.hint': 'Încadrează codul QR de pe etichetă în pătrat.',
   'scan.notAWork':
-    'Acest cod QR nu este al unei lucrări din CRM. Încearcă eticheta lucrării.',
+    'Acest cod QR nu este al unei lucrări din DentaXLab. Încearcă eticheta lucrării.',
   'scan.problem.insecure':
-    'Camera poate fi folosită doar când CRM-ul este deschis prin conexiune securizată (https).',
+    'Camera poate fi folosită doar când DentaXLab este deschis prin conexiune securizată (https).',
   'scan.problem.denied': 'Nu ai permis accesul la cameră.',
   'scan.problem.deniedHelp':
     'Ca să scanezi, permite camera pentru acest site din setările browserului sau ale telefonului (la Safari: Setări › Safari › Cameră; la Chrome: lacătul de lângă adresă › Permisiuni), apoi încearcă din nou.',

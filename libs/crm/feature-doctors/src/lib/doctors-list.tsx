@@ -34,7 +34,7 @@ export function DoctorsList({
           <tr
             key={doctor.id}
             className={[
-              'block border border-line bg-white/60 p-4',
+              'block border border-line bg-ivory p-4',
               'sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0',
               doctor.active ? '' : 'opacity-60',
             ].join(' ')}

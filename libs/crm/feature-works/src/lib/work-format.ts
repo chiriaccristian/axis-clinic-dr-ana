@@ -49,10 +49,10 @@ export function baniToInput(bani: number | null): string {
 }
 
 export const STATUS_TONE: Record<WorkStatus, string> = {
-  received: 'border-line text-ink',
-  in_progress: 'border-[#c9a227] text-[#7a5d00]',
-  ready: 'border-[#4a7c59] text-[#2f5a3b]',
-  delivered: 'border-transparent bg-line/60 text-muted',
+  received: 'bg-line text-ink',
+  in_progress: 'bg-progress-soft text-progress',
+  ready: 'bg-success-soft text-success',
+  delivered: 'bg-delivered-soft text-delivered',
 };
 
 export function isOverdue(work: LabWork, today: string): boolean {

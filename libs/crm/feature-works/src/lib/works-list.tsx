@@ -5,7 +5,7 @@ import { STATUS_TONE, formatDay, isOverdue, itemsSummary } from './work-format';
 export function StatusBadge({ work }: { work: LabWork }) {
   return (
     <span
-      className={`inline-block border px-2 py-[2px] text-[12px] whitespace-nowrap ${STATUS_TONE[work.status]}`}
+      className={`inline-block rounded-full px-[10px] py-[3px] text-[12px] font-medium whitespace-nowrap ${STATUS_TONE[work.status]}`}
     >
       {t(`works.status.${work.status}`)}
     </span>
@@ -17,8 +17,8 @@ export function PaymentBadge({ work }: { work: LabWork }) {
     <span
       className={
         work.paymentStatus === 'paid'
-          ? 'text-[12px] whitespace-nowrap text-[#2f5a3b]'
-          : 'text-[12px] font-medium whitespace-nowrap text-wine'
+          ? 'text-[12px] font-medium whitespace-nowrap text-success'
+          : 'text-[12px] font-medium whitespace-nowrap text-ink'
       }
     >
       {t(`works.payment.${work.paymentStatus}`)}
@@ -67,14 +67,14 @@ export function WorksList({
           return (
             <tr
               key={work.id}
-              className="relative block border border-line bg-white/60 p-4 sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
+              className="relative block border border-line bg-ivory p-4 sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
             >
               <td className="flex items-start justify-between gap-3 sm:table-cell sm:py-2 sm:pr-3 sm:align-top">
                 <span className="text-[13px] text-muted sm:text-[14px] sm:text-ink">
                   {formatDay(work.receivedOn, true)}
                   {work.dueOn && (
                     <span
-                      className={`block text-[12px] ${overdue ? 'font-medium text-wine' : 'text-muted'}`}
+                      className={`block text-[12px] ${overdue ? 'font-medium text-danger' : 'text-muted'}`}
                     >
                       {overdue
                         ? t('works.overdue')

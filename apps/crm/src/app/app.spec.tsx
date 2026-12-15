@@ -127,4 +127,21 @@ describe('CRM app', () => {
     renderAt('/');
     expect(await screen.findByText('Laborator Test')).toBeTruthy();
   });
+
+  it('switches to the dark theme and remembers the choice', async () => {
+    localStorage.removeItem('dentaxlab.theme');
+    fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
+    renderAt('/');
+
+    const light = await screen.findByRole('radio', { name: 'Luminos' });
+    expect((light as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Întunecat' }));
+
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe('dark'),
+    );
+    expect(localStorage.getItem('dentaxlab.theme')).toBe('dark');
+    localStorage.removeItem('dentaxlab.theme');
+    delete document.documentElement.dataset.theme;
+  });
 });

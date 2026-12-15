@@ -40,7 +40,7 @@ export function ServicesList({
           <tr
             key={service.id}
             className={[
-              'grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border border-line bg-white/60 p-4',
+              'grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border border-line bg-ivory p-4',
               'sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0',
               service.active ? '' : 'opacity-60',
             ].join(' ')}

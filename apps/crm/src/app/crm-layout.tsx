@@ -1,4 +1,5 @@
 import { useSession } from '@org/crm-data-access-auth';
+import { Wordmark } from '@org/crm-feature-auth';
 import { QuickActions } from '@org/crm-feature-works';
 import { t } from '@org/crm-util-i18n';
 import { Button } from '@org/ui';
@@ -8,6 +9,7 @@ import {
   ScrollRestoration,
   useNavigate,
 } from 'react-router-dom';
+import { THEME_CHOICES, useTheme } from './theme';
 
 /**
  * Phones: the links form a bottom tab bar, within thumb reach.
@@ -102,9 +104,7 @@ export function CrmLayout() {
           <div className="flex min-w-0 items-center gap-6">
             {/* Phones: the laboratory name sits under "CRM"; wider: beside it. */}
             <span className="flex min-w-0 flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-3">
-              <span className="font-serif text-[24px] text-wine">
-                {t('app.name')}
-              </span>
+              <Wordmark className="text-[22px] text-ink" />
               {user.tenantName && (
                 <span className="truncate text-[13px] text-muted sm:border-l sm:border-line sm:pl-3 sm:text-[15px] sm:text-ink">
                   {user.tenantName}
@@ -172,12 +172,45 @@ export function HomePage() {
   const { state } = useSession();
   if (state.status !== 'authenticated') return null;
   return (
-    <section className="border border-line bg-ivory p-5 sm:p-8">
+    <section className="rounded-2xl border border-line bg-ivory p-5 sm:p-8">
       <h1 className="font-serif text-[28px] leading-tight text-wine sm:text-[36px]">
         {t('app.home.title', { username: state.user.username })}
       </h1>
       <p className="mt-3 text-muted">{t('app.home.body')}</p>
+      <ThemeSwitch />
     </section>
+  );
+}
+
+/** Light (default), dark, or follow the device: saved on this device. */
+function ThemeSwitch() {
+  const [choice, choose] = useTheme();
+  return (
+    <fieldset className="mt-6">
+      <legend className="text-[13px] font-medium text-muted">
+        {t('app.theme.label')}
+      </legend>
+      <div className="mt-2 inline-flex rounded-xl border border-line bg-blush p-1">
+        {THEME_CHOICES.map((option) => (
+          <label
+            key={option}
+            className={`flex min-h-[44px] cursor-pointer items-center rounded-lg px-4 text-[14px] font-medium whitespace-nowrap ${
+              choice === option ? 'bg-ivory text-ink shadow-sm' : 'text-muted'
+            }`}
+          >
+            <input
+              type="radio"
+              name="theme"
+              value={option}
+              checked={choice === option}
+              onChange={() => choose(option)}
+              className="sr-only"
+            />
+            {t(`app.theme.${option}`)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

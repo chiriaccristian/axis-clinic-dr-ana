@@ -32,8 +32,8 @@ export function Toast({
       role={error ? 'alert' : 'status'}
       className={`fixed inset-x-4 bottom-[calc(144px+env(safe-area-inset-bottom))] z-[8] flex items-start gap-3 border px-4 py-3 text-[15px] shadow-lg sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-[420px] ${
         error
-          ? 'border-wine bg-wine text-ivory'
-          : 'border-line bg-ivory text-ink'
+          ? 'rounded-xl border-danger bg-ivory text-danger'
+          : 'rounded-xl border-success bg-ivory text-ink'
       }`}
     >
       <span aria-hidden="true" className="mt-[1px] font-bold">
