@@ -153,9 +153,21 @@ describe('doctors HTTP API', () => {
     expect(dup.body.error.code).toBe('duplicate_doctor');
   });
 
-  it('lets a technician read but not edit', async () => {
+  it('lets a technician read and add a doctor, not edit or import', async () => {
     await technicianA.get('/api/doctors').expect(200);
-    await technicianA.post('/api/doctors').send({ name: 'Dr. X' }).expect(403);
+    const added = await technicianA
+      .post('/api/doctors')
+      .send({ name: 'Dr. Nou Tehnician' })
+      .expect(201);
+    await technicianA
+      .put(`/api/doctors/${added.body.data.id}`)
+      .send({ active: false })
+      .expect(403);
+    const dup = await technicianA
+      .post('/api/doctors')
+      .send({ name: 'dr. nou  tehnician' })
+      .expect(400);
+    expect(dup.body.error.code).toBe('duplicate_doctor');
     await technicianA
       .post('/api/doctors/import')
       .send({ names: ['Dr. X'] })

@@ -56,9 +56,11 @@ function toJson(work: WorkRecord): LabWork {
  *   GET    /works?month=YYYY-MM[&doctorId=]  works received that month + totals
  *   GET    /works/team                       people who can be put on a work
  *   GET    /works/:id                        one work (audited)
- *   POST   /works                            record (manager, super admin)
+ *   POST   /works                            record (any lab role; technicians at catalog prices)
  *   PUT    /works/:id                        replace (manager, super admin)
  *   PUT    /works/:id/status                 `{ status }` (any lab role)
+ *   POST   /works/:id/technicians/me         put yourself on the work (lab people)
+ *   DELETE /works/:id/technicians/me         take yourself off it
  *   DELETE /works/:id                        delete (manager, super admin)
  */
 export function createWorksRouter(
@@ -109,7 +111,6 @@ export function createWorksRouter(
   router.post(
     '/works',
     requireAuth,
-    editors,
     handle(async (req, res) => {
       const work = await register.create(
         currentUser(res),
@@ -129,6 +130,32 @@ export function createWorksRouter(
         req.query['tenantId'],
         req.params['id'] ?? '',
         req.body,
+      );
+      res.json({ data: toJson(work) });
+    }),
+  );
+
+  router.post(
+    '/works/:id/technicians/me',
+    requireAuth,
+    handle(async (req, res) => {
+      const work = await register.join(
+        currentUser(res),
+        req.query['tenantId'],
+        req.params['id'] ?? '',
+      );
+      res.json({ data: toJson(work) });
+    }),
+  );
+
+  router.delete(
+    '/works/:id/technicians/me',
+    requireAuth,
+    handle(async (req, res) => {
+      const work = await register.leave(
+        currentUser(res),
+        req.query['tenantId'],
+        req.params['id'] ?? '',
       );
       res.json({ data: toJson(work) });
     }),

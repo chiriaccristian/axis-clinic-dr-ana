@@ -32,7 +32,7 @@ function toJson(doctor: Doctor): LabDoctor {
  * Routes, mounted under /api. `?tenantId=` names the laboratory and is
  * required for a super admin only.
  *   GET  /doctors                 active doctors (`?all=1` adds inactive; not for technicians)
- *   POST /doctors                 create (manager, super admin)
+ *   POST /doctors                 create (any lab role: technicians add one from the work form)
  *   PUT  /doctors/:id             edit, deactivate with `active: false`
  *   POST /doctors/import          add a list of names `{ names: string[] }`
  */
@@ -63,7 +63,6 @@ export function createDoctorsRouter(
   router.post(
     '/doctors',
     requireAuth,
-    editors,
     handle(async (req, res) => {
       const row = await directory.create(
         currentUser(res),

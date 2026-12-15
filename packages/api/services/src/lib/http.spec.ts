@@ -141,8 +141,19 @@ describe('services HTTP API', () => {
     expect(dup.body.error.code).toBe('duplicate_name');
   });
 
-  it('lets a technician read but not edit', async () => {
-    await technicianA.get('/api/services').expect(200);
+  it('lets a technician read but not add, reprice or remove', async () => {
+    const listed = await technicianA.get('/api/services').expect(200);
+    const [first] = listed.body.data as Array<{ id: string }>;
+    if (first) {
+      await technicianA
+        .put(`/api/services/${first.id}`)
+        .send({ priceBani: 1 })
+        .expect(403);
+      await technicianA
+        .put(`/api/services/${first.id}`)
+        .send({ active: false })
+        .expect(403);
+    }
     await technicianA
       .post('/api/services')
       .send({ name: 'Ceva', priceBani: 100 })

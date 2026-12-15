@@ -50,6 +50,18 @@ export const worksApi = {
       body: { status },
     }),
 
+  /** Puts the signed-in person on the work, after those already on it. */
+  join: (id: string, tenantId?: string) =>
+    apiRequest<LabWork>(path(workPath(id, '/technicians/me'), { tenantId }), {
+      method: 'POST',
+    }),
+
+  /** Takes the signed-in person off the work. */
+  leave: (id: string, tenantId?: string) =>
+    apiRequest<LabWork>(path(workPath(id, '/technicians/me'), { tenantId }), {
+      method: 'DELETE',
+    }),
+
   delete: (id: string, tenantId?: string) =>
     apiRequest<void>(path(workPath(id), { tenantId }), { method: 'DELETE' }),
 };

@@ -266,13 +266,12 @@ describe('works HTTP API', () => {
     }
   });
 
-  it('lets a technician read and move a work along, nothing else', async () => {
+  it('lets a technician read and move a work along, not edit or delete it', async () => {
     const created = await managerA.post('/api/works').send(work()).expect(201);
     const id: string = created.body.data.id;
 
     await technicianA.get('/api/works?month=2026-11').expect(200);
     await technicianA.get(`/api/works/${id}`).expect(200);
-    await technicianA.post('/api/works').send(work()).expect(403);
     await technicianA.put(`/api/works/${id}`).send(work()).expect(403);
     await technicianA.delete(`/api/works/${id}`).expect(403);
 
@@ -293,6 +292,75 @@ describe('works HTTP API', () => {
       .put(`/api/works/${id}/status`)
       .send({ status: 'lost' })
       .expect(400);
+  });
+
+  it('lets a technician record a work at catalog prices only', async () => {
+    const res = await technicianA
+      .post('/api/works')
+      .send(
+        work({
+          items: [{ serviceId: crownA, quantity: 2, unitPriceBani: 1 }],
+          adjustmentBani: -5000,
+          adjustmentReason: 'Reducere',
+          paymentStatus: 'paid',
+        }),
+      )
+      .expect(201);
+    expect(res.body.data).toMatchObject({
+      items: [{ serviceName: 'Coroană test', unitPriceBani: 30000 }],
+      adjustmentBani: 0,
+      adjustmentReason: null,
+      paymentStatus: 'unpaid',
+      totalBani: 60000,
+      technicians: [{ userId: technicianId }],
+    });
+    const unpriced = await technicianA
+      .post('/api/works')
+      .send(work({ items: [{ serviceId: unpricedA, quantity: 1 }] }))
+      .expect(400);
+    expect(unpriced.body.error.code).toBe('price_required');
+  });
+
+  it('lets lab people put themselves on a work others are on, up to three', async () => {
+    const second = await onboard('tehnician.b', 'technician', labA);
+    const third = await onboard('tehnician.c', 'technician', labA);
+    const created = await managerA.post('/api/works').send(work()).expect(201);
+    const id: string = created.body.data.id;
+    const names = (body: {
+      data: { technicians: Array<{ username: string }> };
+    }) => body.data.technicians.map((t) => t.username);
+
+    const joined = await second
+      .post(`/api/works/${id}/technicians/me`)
+      .expect(200);
+    expect(names(joined.body)).toEqual(['tehnician.a', 'tehnician.b']);
+    // Joining twice changes nothing.
+    await second.post(`/api/works/${id}/technicians/me`).expect(200);
+    await managerA.post(`/api/works/${id}/technicians/me`).expect(200);
+
+    const full = await third
+      .post(`/api/works/${id}/technicians/me`)
+      .expect(400);
+    expect(full.body.error.code).toBe('work_team_full');
+
+    const left = await second
+      .delete(`/api/works/${id}/technicians/me`)
+      .expect(200);
+    expect(names(left.body)).toEqual(['tehnician.a', 'manager.a']);
+    const rejoined = await third
+      .post(`/api/works/${id}/technicians/me`)
+      .expect(200);
+    expect(names(rejoined.body)).toEqual([
+      'tehnician.a',
+      'manager.a',
+      'tehnician.c',
+    ]);
+
+    await managerB.post(`/api/works/${id}/technicians/me`).expect(404);
+    await admin
+      .post(`/api/works/${id}/technicians/me?tenantId=${labA}`)
+      .expect(403);
+    await request(app).post(`/api/works/${id}/technicians/me`).expect(401);
   });
 
   it('keeps laboratories apart', async () => {

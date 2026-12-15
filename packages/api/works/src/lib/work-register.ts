@@ -1,4 +1,9 @@
-import { isUuid, resolveTenantId, type SessionUser } from '@org/api-auth';
+import {
+  ForbiddenError,
+  isUuid,
+  resolveTenantId,
+  type SessionUser,
+} from '@org/api-auth';
 import {
   AuditRepository,
   DoctorsRepository,
@@ -12,6 +17,7 @@ import {
   type WorkRecord,
 } from '@org/api-data';
 import {
+  WORK_MAX_TECHNICIANS,
   WORK_PRICE_MAX_BANI,
   WORK_STATUSES,
   monthRange,
@@ -26,8 +32,9 @@ import {
 
 /**
  * The laboratory's work register. Managers (and a super admin, on the
- * laboratory they name) record and edit works; technicians read them and move
- * them along (status only). Every change is written to the audit log.
+ * laboratory they name) record and edit works. Technicians read them, record
+ * new ones at catalog prices, move them along (status) and put themselves on
+ * or off a work. Every change is written to the audit log.
  */
 export class WorkRegister {
   constructor(
@@ -85,8 +92,11 @@ export class WorkRegister {
     tenantParam: unknown,
     body: unknown,
   ): Promise<WorkRecord> {
-    const tenantId = await resolveTenantId(this.db, actor, tenantParam, 'edit');
-    const input = checked(body);
+    const tenantId = await resolveTenantId(this.db, actor, tenantParam);
+    const input =
+      actor.role === 'technician'
+        ? technicianInput(checked(body))
+        : checked(body);
     const id = await this.db.transaction(async (tx) => {
       const values = await prepare(tx, tenantId, input, this.today());
       const workId = await new WorksRepository(tx).create(tenantId, values);
@@ -152,6 +162,54 @@ export class WorkRegister {
     return this.reload(tenantId, id);
   }
 
+  /**
+   * Puts the signed-in person on a work, after the people already on it,
+   * even when someone else is working on it. At most three per work.
+   */
+  async join(
+    actor: SessionUser,
+    tenantParam: unknown,
+    id: string,
+  ): Promise<WorkRecord> {
+    const tenantId = await this.teamTenant(actor, tenantParam);
+    if (!isUuid(id)) throw new NotFoundError('work');
+    await this.db.transaction(async (tx) => {
+      const repo = new WorksRepository(tx);
+      const current = await repo.lockTechnicians(tenantId, id);
+      if (!current) throw new NotFoundError('work');
+      if (current.some((t) => t.userId === actor.id)) return;
+      if (current.length >= WORK_MAX_TECHNICIANS)
+        throw new ValidationError('work_team_full');
+      const position = Math.max(-1, ...current.map((t) => t.position)) + 1;
+      await repo.addTechnician(tenantId, id, actor.id, position);
+      await new AuditRepository(tx).record(
+        auditEntry(tenantId, actor, 'update', id),
+      );
+    });
+    return this.reload(tenantId, id);
+  }
+
+  /** Takes the signed-in person off a work; the others stay. */
+  async leave(
+    actor: SessionUser,
+    tenantParam: unknown,
+    id: string,
+  ): Promise<WorkRecord> {
+    const tenantId = await this.teamTenant(actor, tenantParam);
+    if (!isUuid(id)) throw new NotFoundError('work');
+    await this.db.transaction(async (tx) => {
+      const repo = new WorksRepository(tx);
+      const current = await repo.lockTechnicians(tenantId, id);
+      if (!current) throw new NotFoundError('work');
+      if (!current.some((t) => t.userId === actor.id)) return;
+      await repo.removeTechnician(tenantId, id, actor.id);
+      await new AuditRepository(tx).record(
+        auditEntry(tenantId, actor, 'update', id),
+      );
+    });
+    return this.reload(tenantId, id);
+  }
+
   async delete(
     actor: SessionUser,
     tenantParam: unknown,
@@ -166,6 +224,15 @@ export class WorkRegister {
         auditEntry(tenantId, actor, 'delete', id),
       );
     });
+  }
+
+  /** Only people of the laboratory can be on its works, not a super admin. */
+  private async teamTenant(
+    actor: SessionUser,
+    tenantParam: unknown,
+  ): Promise<string> {
+    if (actor.role === 'super_admin') throw new ForbiddenError();
+    return resolveTenantId(this.db, actor, tenantParam);
   }
 
   private async reload(tenantId: string, id: string): Promise<WorkRecord> {
@@ -205,6 +272,20 @@ function checked(body: unknown): CleanWorkInput {
   const result = validateWorkInput(body);
   if (!result.ok) throw new ValidationError(result.error);
   return result.value;
+}
+
+/**
+ * Prices are the manager's: a work a technician records takes the catalog
+ * prices, no adjustment, and starts unpaid.
+ */
+function technicianInput(input: CleanWorkInput): CleanWorkInput {
+  return {
+    ...input,
+    items: input.items.map((item) => ({ ...item, unitPriceBani: null })),
+    adjustmentBani: 0,
+    adjustmentReason: null,
+    paymentStatus: 'unpaid',
+  };
 }
 
 /** A delivered work gets today's date unless it already has one. */
