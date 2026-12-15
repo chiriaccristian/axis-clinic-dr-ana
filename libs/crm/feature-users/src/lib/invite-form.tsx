@@ -2,8 +2,9 @@ import { authApi } from '@org/crm-data-access-auth';
 import { errorText, t } from '@org/crm-util-i18n';
 import type { InvitationResult, Role, SessionUser, Tenant } from '@org/models';
 import { Button, Form, SelectField, TextField } from '@org/ui';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Notice, Panel } from './panel';
+import { Toast, type ToastMessage } from './toast';
 import { errorCode } from './use-async';
 
 /** Roles each role may invite; mirrors the rule enforced by the API. */
@@ -29,6 +30,8 @@ export function InviteForm({
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
   const needsTenant = actor.role === 'super_admin' && role !== 'super_admin';
 
@@ -39,20 +42,32 @@ export function InviteForm({
     setError(null);
     setResult(null);
     setCopied(false);
+    setToast(null);
     setSubmitting(true);
+    const email = String(form.get('email')).trim();
     try {
       const invitation = await authApi.createInvitation({
-        email: String(form.get('email')),
+        email,
         role,
         tenantId: needsTenant
           ? String(form.get('tenantId') || '') || null
           : null,
       });
       setResult(invitation);
+      if (invitation.emailed) {
+        setToast({
+          tone: 'success',
+          text: t('invitation.sentToast', { email }),
+        });
+      } else if (invitation.emailFailed) {
+        setToast({ tone: 'error', text: t('invitation.failedToast') });
+      }
       formElement.reset();
       onInvited();
     } catch (err) {
-      setError(errorText(errorCode(err)));
+      const message = errorText(errorCode(err));
+      setError(message);
+      setToast({ tone: 'error', text: message });
     } finally {
       setSubmitting(false);
     }
@@ -114,7 +129,11 @@ export function InviteForm({
       {result?.emailed && <Notice>{t('invitation.emailed')}</Notice>}
       {result && !result.emailed && result.acceptUrl && (
         <div className="mt-3">
-          <Notice>{t('invitation.notEmailed')}</Notice>
+          <Notice tone={result.emailFailed ? 'error' : 'info'}>
+            {result.emailFailed
+              ? t('invitation.emailFailed')
+              : t('invitation.notEmailed')}
+          </Notice>
           <p className="mt-2 break-all bg-blush p-2 font-mono text-[12px]">
             {result.acceptUrl}
           </p>
@@ -127,6 +146,7 @@ export function InviteForm({
           </Button>
         </div>
       )}
+      <Toast toast={toast} onClose={closeToast} />
     </Panel>
   );
 }

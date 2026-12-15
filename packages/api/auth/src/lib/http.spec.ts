@@ -3,15 +3,21 @@ import express from 'express';
 import request from 'supertest';
 import { AuthService } from './auth.service';
 import { createAuthRouter, errorHandler } from './http';
-import type { Mailer } from './mailer';
+import type { InvitationEmail, Mailer } from './mailer';
 import { createTestDb } from './test-db';
 
 class RecordingMailer implements Mailer {
-  sent: Array<{ to: string; url: string }> = [];
+  sent: InvitationEmail[] = [];
   constructor(private readonly enabled: boolean) {}
-  async sendInvitation(to: string, url: string): Promise<boolean> {
-    if (this.enabled) this.sent.push({ to, url });
+  async sendInvitation(invitation: InvitationEmail): Promise<boolean> {
+    if (this.enabled) this.sent.push(invitation);
     return this.enabled;
+  }
+}
+
+class FailingMailer implements Mailer {
+  async sendInvitation(): Promise<boolean> {
+    throw new Error('brevo_send_failed_401');
   }
 }
 
@@ -192,9 +198,35 @@ describe('auth HTTP API', () => {
     expect(res.body.data).toMatchObject({ emailed: true });
     expect(res.body.data.acceptUrl).toBeUndefined();
     expect(sending.sent[0].to).toBe('nou@example.com');
-    expect(sending.sent[0].url).toMatch(
+    expect(sending.sent[0].acceptUrl).toMatch(
       /^https:\/\/crm\.test\/accept-invitation#token=/,
     );
+    expect(sending.sent[0].role).toBe('technician');
+    expect(sending.sent[0].labName).toEqual(expect.any(String));
+    app = buildApp(mailer);
+  });
+
+  it('keeps the invitation and returns the link when the email provider fails', async () => {
+    const errors = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    app = buildApp(new FailingMailer());
+    const admin = await loginAs('admin', 'parola-admin-1');
+    const res = await admin
+      .post('/api/invitations')
+      .send({
+        email: 'esec@example.com',
+        role: 'technician',
+        tenantId: clinicA,
+      })
+      .expect(201);
+    expect(res.body.data).toMatchObject({ emailed: false, emailFailed: true });
+    expect(res.body.data.acceptUrl).toMatch(
+      /^https:\/\/crm\.test\/accept-invitation#token=/,
+    );
+    // The log names the invitation, never the recipient.
+    expect(JSON.stringify(errors.mock.calls)).not.toContain('esec@example.com');
+    errors.mockRestore();
     app = buildApp(mailer);
   });
 

@@ -59,6 +59,8 @@ export const ro = {
   'users.deleteBody':
     'Contul {username} ({email}) va fi șters definitiv și nu se va mai putea autentifica. Acțiunea nu poate fi anulată.',
 
+  'toast.close': 'Închide mesajul',
+
   'confirm.cancel': 'Anulează',
   'confirm.close': 'Închide',
   'confirm.delete': 'Da, șterge',
@@ -74,7 +76,12 @@ export const ro = {
   'invitation.emailed':
     'Invitația a fost trimisă pe email. Linkul e valabil 7 zile.',
   'invitation.notEmailed':
-    'Emailul nu a putut fi trimis. Trimite manual linkul de mai jos (valabil 7 zile, o singură folosire):',
+    'Trimiterea pe email nu este configurată. Trimite manual linkul de mai jos (valabil 7 zile, o singură folosire):',
+  'invitation.emailFailed':
+    'Invitația a fost creată, dar emailul nu a putut fi trimis. Trimite manual linkul de mai jos (valabil 7 zile, o singură folosire):',
+  'invitation.sentToast': 'Invitația a fost trimisă cu succes la {email}.',
+  'invitation.failedToast':
+    'Emailul cu invitația nu a putut fi trimis. Copiază linkul și trimite-l manual.',
   'invitation.copy': 'Copiază linkul',
   'invitation.copied': 'Copiat',
 
