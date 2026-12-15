@@ -240,8 +240,21 @@ export const ro = {
   'works.summary.filtered': 'Totalurile țin cont de filtre.',
   'works.empty': 'Nicio lucrare în această lună.',
   'works.noMatch': 'Nicio lucrare nu se potrivește filtrelor.',
-  'works.noDoctors': 'Adaugă întâi medicii, în pagina Medici.',
+  'works.noDoctors':
+    'Nu există încă medici. Adaugă unul cu „+ Medic nou” de sub câmpul Medic.',
   'works.noServices': 'Adaugă întâi serviciile cu prețuri, în pagina Servicii.',
+  'works.noServicesTechnician':
+    'Laboratorul nu are încă servicii. Cere managerului să le adauge.',
+  'works.newDoctor.open': 'Medic nou',
+  'works.newDoctor.title': 'Adaugă un medic nou',
+  'works.newDoctor.name': 'Numele medicului',
+  'works.newDoctor.add': 'Adaugă medicul',
+  'works.newDoctor.hint':
+    'Medicul intră în lista laboratorului și e ales pe această lucrare. Detaliile (clinică, telefon) le completează managerul în pagina Medici.',
+  'works.team.join': 'Mă trec pe lucrare',
+  'works.team.leave': 'Mă scot de pe lucrare',
+  'works.team.full':
+    'Lucrarea are deja 3 tehnicieni. Managerul poate elibera un loc.',
   'works.col.received': 'Primită',
   'works.col.doctor': 'Medic',
   'works.col.patient': 'Pacient',
@@ -282,6 +295,8 @@ export const ro = {
   'works.form.removeItem': 'Scoate rândul {n}',
   'works.form.priceHint':
     'Prețul vine din catalog; îl poți schimba doar pentru această lucrare.',
+  'works.form.priceHintTechnician':
+    'Prețurile vin din catalog; doar managerul le poate schimba.',
   'works.form.technicians': 'Tehnicieni (cel mult 3)',
   'works.form.noTeam': 'Nu există încă tehnicieni în laborator.',
   'works.form.status': 'Stare',
@@ -368,6 +383,8 @@ export const ro = {
   'error.invalid_quantity': 'Numărul de elemente trebuie să fie între 1 și 99.',
   'error.price_required':
     'Un serviciu nu are preț în catalog: scrie prețul pe rând.',
+  'error.work_team_full':
+    'Lucrarea are deja 3 tehnicieni. Cere managerului să elibereze un loc.',
   'error.invalid_technicians':
     'Alege cel mult 3 tehnicieni, din laboratorul tău.',
   'error.invalid_adjustment': 'Reducerea sau adaosul nu este valid.',

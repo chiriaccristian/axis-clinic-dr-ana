@@ -99,7 +99,6 @@ function Register({
   tenantId?: string;
   embedded?: boolean;
 }) {
-  const canEdit = actor.role !== 'technician';
   const navigate = useNavigate();
   const today = useMemo(() => todayIso(), []);
   const [params, setParams] = useSearchParams();
@@ -147,15 +146,13 @@ function Register({
             ›
           </button>
         </div>
-        {canEdit && (
-          <button
-            type="button"
-            onClick={() => navigate(worksPath('/works/new', tenantId))}
-            className="min-h-[48px] w-full cursor-pointer bg-wine px-5 text-[15px] text-ivory sm:w-auto sm:min-h-[44px]"
-          >
-            + {t('works.new')}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => navigate(worksPath('/works/new', tenantId))}
+          className="min-h-[48px] w-full cursor-pointer bg-wine px-5 text-[15px] text-ivory sm:w-auto sm:min-h-[44px]"
+        >
+          + {t('works.new')}
+        </button>
       </div>
       {data.status === 'loading' && (
         <p role="status" className="text-muted">

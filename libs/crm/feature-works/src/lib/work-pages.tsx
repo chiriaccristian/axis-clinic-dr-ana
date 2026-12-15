@@ -37,20 +37,22 @@ function listPath(work: LabWork | null, tenantId?: string): string {
   return base.includes('?') ? `${base}&${month}` : `${base}?${month}`;
 }
 
-/** `/works/new`: managers record a work, then land on its label. */
+/**
+ * `/works/new`: anyone of the laboratory records a work (technicians at
+ * catalog prices), then lands on its label.
+ */
 export function NewWorkPage() {
   const scope = useScope();
   const navigate = useNavigate();
   const today = useMemo(() => todayIso(), []);
   if (!scope) return null;
   const { actor, tenantId } = scope;
-  if (actor.role === 'technician')
-    return <Notice tone="error">{errorText('forbidden')}</Notice>;
   if (actor.role === 'super_admin' && !tenantId)
     return <Notice tone="error">{errorText('tenant_required')}</Notice>;
   return (
     <WorkEditor
       work={null}
+      actor={actor}
       tenantId={tenantId}
       today={today}
       onBack={() => navigate(worksPath('/', tenantId))}
@@ -140,7 +142,12 @@ function WorkDetail({
           </button>
         </div>
       </section>
-      <WorkDetails work={work} tenantId={tenantId} onChanged={setChanged} />
+      <WorkDetails
+        work={work}
+        actor={actor}
+        tenantId={tenantId}
+        onChanged={setChanged}
+      />
       {actor.role !== 'technician' && (
         <button
           type="button"
@@ -164,10 +171,16 @@ export function EditWorkPage() {
     return <Notice tone="error">{errorText('forbidden')}</Notice>;
   if (scope.actor.role === 'super_admin' && !scope.tenantId)
     return <Notice tone="error">{errorText('tenant_required')}</Notice>;
-  return <EditWork tenantId={scope.tenantId} />;
+  return <EditWork actor={scope.actor} tenantId={scope.tenantId} />;
 }
 
-function EditWork({ tenantId }: { tenantId?: string }) {
+function EditWork({
+  actor,
+  tenantId,
+}: {
+  actor: SessionUser;
+  tenantId?: string;
+}) {
   const navigate = useNavigate();
   const today = useMemo(() => todayIso(), []);
   const [data] = useWork(tenantId);
@@ -184,6 +197,7 @@ function EditWork({ tenantId }: { tenantId?: string }) {
   return (
     <WorkEditor
       work={work}
+      actor={actor}
       tenantId={tenantId}
       today={today}
       onBack={() => navigate(detail)}

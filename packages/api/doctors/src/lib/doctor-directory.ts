@@ -19,8 +19,9 @@ import {
 
 /**
  * The laboratory's clients. Managers edit their own laboratory's list,
- * technicians only read it (they need to know who a work is for), and a
- * super admin works on the laboratory they name.
+ * technicians read it and may add a doctor (when a work comes from a new
+ * client) but not change one, and a super admin works on the laboratory
+ * they name.
  */
 export class DoctorDirectory {
   constructor(private readonly db: Db) {}
@@ -41,7 +42,7 @@ export class DoctorDirectory {
     tenantParam: unknown,
     body: unknown,
   ): Promise<Doctor> {
-    const tenantId = await resolveTenantId(this.db, actor, tenantParam, 'edit');
+    const tenantId = await resolveTenantId(this.db, actor, tenantParam);
     const input = checked(validateDoctorInput(body));
     const repo = new DoctorsRepository(this.db);
     await this.assertNameFree(repo, tenantId, input.name ?? '');

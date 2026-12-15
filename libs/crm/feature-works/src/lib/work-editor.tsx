@@ -11,12 +11,20 @@ import {
   type LabDoctor,
   type LabWork,
   type PaymentStatus,
+  type SessionUser,
   type WorkInput,
   type WorkStatus,
   type WorkTeamMember,
 } from '@org/models';
 import { Button, SelectField, TextField } from '@org/ui';
-import { useCallback, useId, useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { Notice } from './panel';
 import { errorCode, useAsync } from './use-async';
 import { baniToInput, formatDay, itemsSummary } from './work-format';
@@ -45,32 +53,41 @@ export function Heading({
 }
 
 /**
- * A work's details, read-only, with buttons to move it to another stage
- * (every lab role may do that).
+ * A work's details, read-only, with buttons to move it to another stage and
+ * for people of the laboratory to put themselves on or off it (every lab
+ * role may do that, even when someone else is working on it).
  */
 export function WorkDetails({
   work,
+  actor,
   tenantId,
   onChanged,
 }: {
   work: LabWork;
+  actor: SessionUser;
   tenantId?: string;
   onChanged: (work: LabWork) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const move = async (status: WorkStatus) => {
+  const run = async (action: () => Promise<LabWork>) => {
     setError(null);
     setBusy(true);
     try {
-      onChanged(await worksApi.setStatus(work.id, status, tenantId));
+      onChanged(await action());
     } catch (err) {
       setError(errorText(errorCode(err)));
     } finally {
       setBusy(false);
     }
   };
+  const move = (status: WorkStatus) =>
+    run(() => worksApi.setStatus(work.id, status, tenantId));
+
+  const canJoin = actor.role !== 'super_admin';
+  const onWork = work.technicians.some((m) => m.userId === actor.id);
+  const full = work.technicians.length >= WORK_MAX_TECHNICIANS;
 
   const rows: Array<[string, string]> = [
     [t('works.form.doctor'), work.doctorName],
@@ -107,6 +124,32 @@ export function WorkDetails({
           </div>
         ))}
       </dl>
+      {canJoin && (
+        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+          {onWork ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void run(() => worksApi.leave(work.id, tenantId))}
+              className={smallButton}
+            >
+              {t('works.team.leave')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy || full}
+              onClick={() => void run(() => worksApi.join(work.id, tenantId))}
+              className="min-h-[48px] cursor-pointer bg-wine px-5 text-[15px] text-ivory disabled:cursor-default disabled:opacity-50 sm:min-h-[44px]"
+            >
+              {t('works.team.join')}
+            </button>
+          )}
+          {!onWork && full && (
+            <p className="text-[13px] text-muted">{t('works.team.full')}</p>
+          )}
+        </div>
+      )}
       <div className="grid gap-2 sm:flex sm:flex-wrap">
         {WORK_STATUSES.filter((s) => s !== work.status).map((status) => (
           <button
@@ -156,7 +199,11 @@ const emptyRow = (): ItemRow => ({
   price: '',
 });
 
-function draftFrom(work: LabWork | null, today: string): Draft {
+function draftFrom(
+  work: LabWork | null,
+  today: string,
+  technicianIds: string[] = [],
+): Draft {
   if (!work)
     return {
       doctorId: '',
@@ -168,7 +215,7 @@ function draftFrom(work: LabWork | null, today: string): Draft {
       status: 'received',
       paymentStatus: 'unpaid',
       items: [emptyRow()],
-      technicianIds: [],
+      technicianIds,
       adjustment: '',
       adjustmentReason: '',
       notes: '',
@@ -214,6 +261,7 @@ interface Lists {
 /** Loads what the form chooses from, then shows it. */
 export function WorkEditor(props: {
   work: LabWork | null;
+  actor: SessionUser;
   tenantId?: string;
   today: string;
   onBack: () => void;
@@ -244,6 +292,7 @@ export function WorkEditor(props: {
 
 function WorkForm({
   work,
+  actor,
   tenantId,
   today,
   lists,
@@ -252,6 +301,7 @@ function WorkForm({
   onDeleted,
 }: {
   work: LabWork | null;
+  actor: SessionUser;
   tenantId?: string;
   today: string;
   lists: Lists;
@@ -259,7 +309,17 @@ function WorkForm({
   onSaved: (work: LabWork) => void;
   onDeleted: () => void;
 }) {
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(work, today));
+  // Prices are the manager's: a technician records a work at catalog prices.
+  const canPrice = actor.role !== 'technician';
+  // Whoever records a work is usually the one who makes it.
+  const [draft, setDraft] = useState<Draft>(() =>
+    draftFrom(
+      work,
+      today,
+      lists.team.some((m) => m.id === actor.id) ? [actor.id] : [],
+    ),
+  );
+  const [addedDoctors, setAddedDoctors] = useState<LabDoctor[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -276,7 +336,7 @@ function WorkForm({
     }));
 
   // New work gets active entries only; an edited one keeps what it had.
-  const doctors = lists.doctors.filter(
+  const doctors = [...lists.doctors, ...addedDoctors].filter(
     (d) => d.active || d.id === work?.doctorId,
   );
   const usedServices = new Set(work?.items.map((i) => i.serviceId) ?? []);
@@ -332,7 +392,7 @@ function WorkForm({
       items.push({
         serviceId: row.serviceId,
         quantity: Number(row.quantity),
-        unitPriceBani: price,
+        unitPriceBani: canPrice ? price : null,
       });
     }
     if (adjustment === null) {
@@ -385,29 +445,38 @@ function WorkForm({
         title={work ? t('works.form.editTitle') : t('works.form.newTitle')}
         onBack={onBack}
       />
-      {doctors.length === 0 && (
-        <Notice tone="error">{t('works.noDoctors')}</Notice>
-      )}
+      {doctors.length === 0 && <Notice>{t('works.noDoctors')}</Notice>}
       {services.length === 0 && (
-        <Notice tone="error">{t('works.noServices')}</Notice>
+        <Notice tone="error">
+          {canPrice ? t('works.noServices') : t('works.noServicesTechnician')}
+        </Notice>
       )}
       <form onSubmit={onSubmit} className="mt-5 grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            label={t('works.form.doctor')}
-            value={draft.doctorId}
-            onChange={(e) => set('doctorId', e.target.value)}
-            required
-          >
-            <option value="" disabled>
-              {t('works.form.doctorPlaceholder')}
-            </option>
-            {doctors.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
+          <div className="grid gap-2">
+            <SelectField
+              label={t('works.form.doctor')}
+              value={draft.doctorId}
+              onChange={(e) => set('doctorId', e.target.value)}
+              required
+            >
+              <option value="" disabled>
+                {t('works.form.doctorPlaceholder')}
               </option>
-            ))}
-          </SelectField>
+              {doctors.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </SelectField>
+            <NewDoctor
+              tenantId={tenantId}
+              onAdded={(doctor) => {
+                setAddedDoctors((list) => [...list, doctor]);
+                set('doctorId', doctor.id);
+              }}
+            />
+          </div>
           <TextField
             label={t('works.form.patient')}
             value={draft.patientName}
@@ -490,6 +559,7 @@ function WorkForm({
                 label={t('works.form.unitPrice')}
                 inputMode="decimal"
                 value={row.price}
+                readOnly={!canPrice}
                 onChange={(e) => setRow(row.key, { price: e.target.value })}
                 autoComplete="off"
               />
@@ -524,7 +594,9 @@ function WorkForm({
               + {t('works.form.addItem')}
             </button>
             <p className="text-[12px] text-muted">
-              {t('works.form.priceHint')}
+              {canPrice
+                ? t('works.form.priceHint')
+                : t('works.form.priceHintTechnician')}
             </p>
           </div>
         </fieldset>
@@ -583,35 +655,39 @@ function WorkForm({
             min={draft.receivedOn}
             onChange={(e) => set('deliveredOn', e.target.value)}
           />
-          <SelectField
-            label={t('works.form.payment')}
-            value={draft.paymentStatus}
-            onChange={(e) =>
-              set('paymentStatus', e.target.value as PaymentStatus)
-            }
-          >
-            {PAYMENT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`works.payment.${s}`)}
-              </option>
-            ))}
-          </SelectField>
-          <TextField
-            label={t('works.form.adjustment')}
-            inputMode="decimal"
-            value={draft.adjustment}
-            onChange={(e) => set('adjustment', e.target.value)}
-            autoComplete="off"
-          />
-          <div className="sm:col-span-2">
-            <TextField
-              label={t('works.form.adjustmentReason')}
-              value={draft.adjustmentReason}
-              onChange={(e) => set('adjustmentReason', e.target.value)}
-              autoComplete="off"
-              maxLength={500}
-            />
-          </div>
+          {canPrice && (
+            <>
+              <SelectField
+                label={t('works.form.payment')}
+                value={draft.paymentStatus}
+                onChange={(e) =>
+                  set('paymentStatus', e.target.value as PaymentStatus)
+                }
+              >
+                {PAYMENT_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`works.payment.${s}`)}
+                  </option>
+                ))}
+              </SelectField>
+              <TextField
+                label={t('works.form.adjustment')}
+                inputMode="decimal"
+                value={draft.adjustment}
+                onChange={(e) => set('adjustment', e.target.value)}
+                autoComplete="off"
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  label={t('works.form.adjustmentReason')}
+                  value={draft.adjustmentReason}
+                  onChange={(e) => set('adjustmentReason', e.target.value)}
+                  autoComplete="off"
+                  maxLength={500}
+                />
+              </div>
+            </>
+          )}
         </div>
 
         <div>
@@ -695,5 +771,96 @@ function WorkForm({
         )}
       </form>
     </section>
+  );
+}
+
+/**
+ * "+ New doctor" under the doctor picker: when a work comes from a client
+ * the laboratory does not have yet, add them without leaving the form. Not
+ * a nested form (the work form wraps it), so Enter is handled here.
+ */
+function NewDoctor({
+  tenantId,
+  onAdded,
+}: {
+  tenantId?: string;
+  onAdded: (doctor: LabDoctor) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const close = () => {
+    setOpen(false);
+    setName('');
+    setError(null);
+  };
+
+  const add = async () => {
+    if (name.trim() === '') {
+      setError(errorText('invalid_name'));
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    try {
+      onAdded(await doctorsApi.create({ name: name.trim() }, tenantId));
+      close();
+    } catch (err) {
+      setError(errorText(errorCode(err)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    void add();
+  };
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`${smallButton} justify-self-start`}
+      >
+        + {t('works.newDoctor.open')}
+      </button>
+    );
+
+  return (
+    <div
+      role="group"
+      aria-label={t('works.newDoctor.title')}
+      className="grid gap-3 border border-line p-3"
+    >
+      <TextField
+        label={t('works.newDoctor.name')}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={onKeyDown}
+        autoComplete="off"
+        autoFocus
+        maxLength={120}
+      />
+      {error && <Notice tone="error">{error}</Notice>}
+      <div className="grid grid-cols-2 gap-3 sm:flex">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void add()}
+          className="min-h-[44px] cursor-pointer border border-wine bg-wine px-4 text-[14px] text-ivory disabled:opacity-50"
+        >
+          {busy ? t('works.form.saving') : t('works.newDoctor.add')}
+        </button>
+        <button type="button" onClick={close} className={smallButton}>
+          {t('works.form.cancel')}
+        </button>
+      </div>
+      <p className="text-[12px] text-muted">{t('works.newDoctor.hint')}</p>
+    </div>
   );
 }

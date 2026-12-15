@@ -58,7 +58,7 @@ const actionClass =
 
 /**
  * Phones only: a round "+" button above the tab bar. It opens two shortcuts,
- * a new work (for roles that may record works) and the in-app QR scanner
+ * a new work (any lab role; a super admin once a laboratory is chosen) and the in-app QR scanner
  * that opens the work on a scanned label.
  */
 export function QuickActions() {
@@ -94,7 +94,7 @@ export function QuickActions() {
   // A super admin works on the laboratory chosen in the page (`?lab=`).
   const lab =
     role === 'super_admin' ? (params.get('lab') ?? undefined) : undefined;
-  const canAdd = role === 'manager' || (role === 'super_admin' && !!lab);
+  const canAdd = role !== 'super_admin' || !!lab;
 
   return (
     <div className="sm:hidden">

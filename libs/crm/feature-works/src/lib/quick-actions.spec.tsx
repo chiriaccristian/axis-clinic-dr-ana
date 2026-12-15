@@ -72,7 +72,7 @@ describe('QuickActions', () => {
     expect(screen.queryByRole('button', { name: 'Acțiuni rapide' })).toBeNull();
   });
 
-  it('offers a technician only the scanner', async () => {
+  it('offers a technician both a new work and the scanner', async () => {
     signedInAs({ ...manager, role: 'technician' });
     renderAt('/');
     fireEvent.click(
@@ -81,7 +81,7 @@ describe('QuickActions', () => {
     expect(
       screen.getByRole('button', { name: 'Scanează cod QR' }),
     ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Adaugă lucrare' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Adaugă lucrare' })).toBeTruthy();
   });
 
   it('lets a super admin add only inside a chosen laboratory', async () => {

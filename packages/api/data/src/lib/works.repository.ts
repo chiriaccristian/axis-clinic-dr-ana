@@ -86,6 +86,69 @@ export class WorksRepository {
     return updated.length > 0;
   }
 
+  /**
+   * Locks the work's row until the transaction ends, so two people joining
+   * at once cannot push it past its limit. Returns its technicians, in
+   * order, or null when the work is not in this tenant.
+   */
+  async lockTechnicians(
+    tenantId: string,
+    id: string,
+  ): Promise<Array<{ userId: string; position: number }> | null> {
+    const [row] = await this.db
+      .select({ id: works.id })
+      .from(works)
+      .where(and(eq(works.tenantId, tenantId), eq(works.id, id)))
+      .for('update');
+    if (!row) return null;
+    const rows = await this.db
+      .select({
+        userId: workTechnicians.userId,
+        position: workTechnicians.position,
+      })
+      .from(workTechnicians)
+      .where(eq(workTechnicians.workId, id))
+      .orderBy(asc(workTechnicians.position));
+    return rows;
+  }
+
+  /** Puts someone last on a work's team; the others stay. */
+  async addTechnician(
+    tenantId: string,
+    id: string,
+    userId: string,
+    position: number,
+  ): Promise<void> {
+    await this.db
+      .insert(workTechnicians)
+      .values({ tenantId, workId: id, userId, position });
+    await this.touch(tenantId, id);
+  }
+
+  async removeTechnician(
+    tenantId: string,
+    id: string,
+    userId: string,
+  ): Promise<void> {
+    await this.db
+      .delete(workTechnicians)
+      .where(
+        and(
+          eq(workTechnicians.tenantId, tenantId),
+          eq(workTechnicians.workId, id),
+          eq(workTechnicians.userId, userId),
+        ),
+      );
+    await this.touch(tenantId, id);
+  }
+
+  private async touch(tenantId: string, id: string): Promise<void> {
+    await this.db
+      .update(works)
+      .set({ updatedAt: new Date() })
+      .where(and(eq(works.tenantId, tenantId), eq(works.id, id)));
+  }
+
   /** Items and technicians go with it (ON DELETE CASCADE). */
   async delete(tenantId: string, id: string): Promise<boolean> {
     const deleted = await this.db

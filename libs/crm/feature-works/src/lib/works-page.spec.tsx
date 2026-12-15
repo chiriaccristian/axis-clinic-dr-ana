@@ -19,7 +19,36 @@ const manager = {
   role: 'manager',
   username: 'test.manager',
 };
-const technician = { ...manager, id: 'tech', role: 'technician' };
+const technician = {
+  ...manager,
+  id: '00000000-0000-4000-8000-0000000000e1',
+  role: 'technician',
+  username: 'tehnician.test',
+};
+const doctorRow = {
+  id: '00000000-0000-4000-8000-0000000000d1',
+  tenantId,
+  name: 'Dr. Test Unu',
+  clinic: null,
+  city: null,
+  phone: null,
+  email: null,
+  notes: null,
+  active: true,
+  createdAt: '2026-01-01T10:00:00Z',
+  updatedAt: '2026-01-01T10:00:00Z',
+};
+const serviceRow = {
+  id: '00000000-0000-4000-8000-0000000000a1',
+  tenantId,
+  name: 'Coroană test',
+  description: null,
+  category: null,
+  priceBani: 30000,
+  active: true,
+  createdAt: '2026-01-01T10:00:00Z',
+  updatedAt: '2026-01-01T10:00:00Z',
+};
 
 function work(id: string, extra: Record<string, unknown> = {}) {
   return {
@@ -270,7 +299,7 @@ describe('WorksPage', () => {
     });
     renderPage();
     await screen.findByText('Pacient Fictiv');
-    expect(screen.queryByRole('button', { name: '+ Lucrare nouă' })).toBeNull();
+    expect(screen.getByRole('button', { name: '+ Lucrare nouă' })).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Deschide lucrarea din 03.12.2026 pentru Dr. Test Unu',
@@ -289,6 +318,117 @@ describe('WorksPage', () => {
     expect(
       screen.getByRole('img', { name: 'Cod QR al lucrării W1' }),
     ).toBeTruthy();
+  });
+
+  it('lets a technician record a work for a new doctor, at catalog prices', async () => {
+    let sent: Record<string, unknown> = {};
+    let doctorSent: unknown;
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: technician }],
+      'GET /api/works/w1': () => [200, { data: work('w1') }],
+      'GET /api/doctors?all=1': () => [200, { data: [] }],
+      'GET /api/services?all=1': () => [200, { data: [serviceRow] }],
+      'GET /api/works/team': () => [
+        200,
+        {
+          data: [
+            {
+              id: technician.id,
+              username: 'tehnician.test',
+              role: 'technician',
+            },
+          ],
+        },
+      ],
+      'POST /api/doctors': (init) => {
+        doctorSent = JSON.parse(String(init?.body));
+        return [201, { data: { ...doctorRow, name: 'Dr. Test Nou' } }];
+      },
+      'POST /api/works': (init) => {
+        sent = JSON.parse(String(init?.body));
+        return [201, { data: work('w1') }];
+      },
+    });
+    renderPage('/works/new');
+    await screen.findByText(/Nu există încă medici/);
+    fireEvent.click(screen.getByRole('button', { name: '+ Medic nou' }));
+    fireEvent.change(screen.getByLabelText('Numele medicului'), {
+      target: { value: 'Dr. Test Nou' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Adaugă medicul' }));
+    await waitFor(() =>
+      expect((screen.getByLabelText('Medic') as HTMLSelectElement).value).toBe(
+        doctorRow.id,
+      ),
+    );
+    expect(doctorSent).toEqual({ name: 'Dr. Test Nou' });
+
+    fireEvent.change(screen.getByLabelText('Serviciu'), {
+      target: { value: serviceRow.id },
+    });
+    const price = screen.getByLabelText(
+      'Preț / element (lei)',
+    ) as HTMLInputElement;
+    expect(price.readOnly).toBe(true);
+    expect(price.value).toBe('300');
+    expect(screen.queryByLabelText('Plată')).toBeNull();
+    expect(screen.queryByLabelText('Reducere (−) sau adaos (lei)')).toBeNull();
+    expect(
+      (screen.getByLabelText('tehnician.test') as HTMLInputElement).checked,
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Salvează lucrarea' }));
+
+    await screen.findByText(/Lucrarea a fost salvată/);
+    expect(sent).toMatchObject({
+      doctorId: doctorRow.id,
+      items: [{ serviceId: serviceRow.id, quantity: 1, unitPriceBani: null }],
+      technicianIds: [technician.id],
+    });
+  });
+
+  it('lets a technician join a work someone else is on, then leave it', async () => {
+    const other = { userId: 'other', username: 'alt.tehnician' };
+    const me = { userId: technician.id, username: 'tehnician.test' };
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: technician }],
+      'GET /api/works/w1': () => [
+        200,
+        { data: work('w1', { technicians: [other] }) },
+      ],
+      'POST /api/works/w1/technicians/me': () => [
+        200,
+        { data: work('w1', { technicians: [other, me] }) },
+      ],
+      'DELETE /api/works/w1/technicians/me': () => [
+        200,
+        { data: work('w1', { technicians: [other] }) },
+      ],
+    });
+    renderPage('/works/w1');
+    await screen.findByText('alt.tehnician');
+    fireEvent.click(screen.getByRole('button', { name: 'Mă trec pe lucrare' }));
+    await screen.findByText('alt.tehnician, tehnician.test');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Mă scot de pe lucrare' }),
+    );
+    await screen.findByText('alt.tehnician');
+  });
+
+  it('tells a technician when a work already has three people', async () => {
+    const team = ['a', 'b', 'c'].map((u) => ({ userId: u, username: u }));
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: technician }],
+      'GET /api/works/w1': () => [
+        200,
+        { data: work('w1', { technicians: team }) },
+      ],
+    });
+    renderPage('/works/w1');
+    const join = await screen.findByRole('button', {
+      name: 'Mă trec pe lucrare',
+    });
+    expect((join as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/deja 3 tehnicieni/)).toBeTruthy();
   });
 
   it('opens a work straight from its QR link', async () => {
