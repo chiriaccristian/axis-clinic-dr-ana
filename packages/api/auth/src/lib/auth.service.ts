@@ -273,9 +273,14 @@ export class AuthService {
     };
     const query = this.db.select(columns).from(users);
     return actor.role === 'super_admin'
-      ? query.orderBy(asc(users.username))
+      ? query.where(isNull(users.deletedAt)).orderBy(asc(users.username))
       : query
-          .where(eq(users.tenantId, actor.tenantId ?? ''))
+          .where(
+            and(
+              eq(users.tenantId, actor.tenantId ?? ''),
+              isNull(users.deletedAt),
+            ),
+          )
           .orderBy(asc(users.username));
   }
 
@@ -310,8 +315,13 @@ export class AuthService {
   }
 
   /**
-   * Permanently deletes an account and its sessions. Super admin only, and
-   * never their own account, so the platform always keeps one super admin.
+   * Deletes an account and its sessions. Super admin only, and never their
+   * own account, so the platform always keeps one super admin.
+   *
+   * A user who appears on works is not removed from the database, so the work
+   * register keeps their name: the account is closed instead (cannot log in,
+   * hidden from users and technician pickers) and its email and password are
+   * wiped, which also frees the email for a new invitation.
    */
   async deleteUser(actor: SessionUser, userId: string): Promise<void> {
     if (actor.role !== 'super_admin') throw new ForbiddenError();
@@ -319,23 +329,41 @@ export class AuthService {
     if (userId === actor.id) throw new ValidationError('cannot_delete_self');
 
     await this.db.transaction(async (tx) => {
-      // The work register must keep who did each work.
+      const [user] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+      if (!user) throw new NotFoundError('user');
+
+      await tx
+        .update(invitations)
+        .set({ invitedBy: null })
+        .where(eq(invitations.invitedBy, userId));
+
       const [onWork] = await tx
         .select({ userId: workTechnicians.userId })
         .from(workTechnicians)
         .where(eq(workTechnicians.userId, userId))
         .limit(1);
-      if (onWork) throw new ValidationError('user_has_works');
+      if (!onWork) {
+        // Sessions go with the user (ON DELETE CASCADE).
+        await tx.delete(users).where(eq(users.id, userId));
+        return;
+      }
+
+      await tx.delete(sessions).where(eq(sessions.userId, userId));
       await tx
-        .update(invitations)
-        .set({ invitedBy: null })
-        .where(eq(invitations.invitedBy, userId));
-      // Sessions go with the user (ON DELETE CASCADE).
-      const deleted = await tx
-        .delete(users)
-        .where(eq(users.id, userId))
-        .returning({ id: users.id });
-      if (deleted.length === 0) throw new NotFoundError('user');
+        .update(users)
+        .set({
+          status: 'disabled',
+          deletedAt: this.now(),
+          email: `deleted-${userId}@deleted.invalid`,
+          // Not a valid hash, so no password can ever match it.
+          passwordHash: '!deleted',
+          failedLogins: 0,
+          lockedUntil: null,
+        })
+        .where(eq(users.id, userId));
     });
   }
 

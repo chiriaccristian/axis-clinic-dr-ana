@@ -43,6 +43,13 @@
       "when": 1797008922622,
       "tag": "0005_works",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797331708882,
+      "tag": "0006_deleted_users",
+      "breakpoints": true
     }
   ]
 }
