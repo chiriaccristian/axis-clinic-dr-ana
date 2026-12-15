@@ -29,7 +29,7 @@ export function Notice({
       role={tone === 'error' ? 'alert' : 'status'}
       className={
         tone === 'error'
-          ? 'mt-3 text-[13px] text-wine'
+          ? 'mt-3 text-[13px] text-danger'
           : 'mt-3 text-[13px] text-muted'
       }
     >

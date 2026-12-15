@@ -92,7 +92,7 @@ export function PriceListImport({
         rows={6}
         spellCheck={false}
         placeholder={t('priceList.placeholder')}
-        className="mt-1 block w-full resize-y border border-line bg-white/60 p-3 font-mono text-[14px] text-ink outline-wine"
+        className="mt-1 block w-full resize-y border border-line bg-ivory p-3 font-mono text-[14px] text-ink outline-wine"
       />
       {!preview && (
         <Button
@@ -219,7 +219,7 @@ function Details({
 }) {
   if (count === 0) return null;
   return (
-    <details className="border border-line bg-white/60 px-3 py-2">
+    <details className="border border-line bg-ivory px-3 py-2">
       <summary className="min-h-[32px] cursor-pointer py-1">
         {title} ({count})
       </summary>

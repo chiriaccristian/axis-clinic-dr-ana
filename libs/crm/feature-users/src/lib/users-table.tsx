@@ -48,7 +48,7 @@ export function UsersTable({
         {users.map((user) => (
           <tr
             key={user.id}
-            className="block border border-line bg-white/60 p-4 sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
+            className="block border border-line bg-ivory p-4 sm:table-row sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
           >
             <td className="block pb-2 font-serif text-[20px] text-wine sm:table-cell sm:py-2 sm:pr-4 sm:font-sans sm:text-[14px] sm:text-ink">
               {user.username}
