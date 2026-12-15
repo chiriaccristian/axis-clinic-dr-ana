@@ -253,7 +253,7 @@ describe('AuthService', () => {
     );
   });
 
-  it('refuses to delete a user who is on a work', async () => {
+  it('closes the account of a user who is on a work but keeps the name on it', async () => {
     const [{ id: labId }] = await db
       .insert(tenants)
       .values({ name: 'Laborator lucrări' })
@@ -285,9 +285,37 @@ describe('AuthService', () => {
       technicianIds: [manager.id],
     });
 
-    await expect(auth.deleteUser(admin, manager.id)).rejects.toMatchObject({
-      code: 'user_has_works',
+    const { token } = await auth.login('manager.lucrari', 'parola-sigura-1');
+    await auth.deleteUser(admin, manager.id);
+
+    // The account is closed and hidden, but the register keeps the name.
+    expect(await auth.authenticate(token)).toBeNull();
+    await expect(
+      auth.login('manager.lucrari', 'parola-sigura-1'),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError);
+    expect((await auth.listUsers(admin)).some((u) => u.id === manager.id)).toBe(
+      false,
+    );
+    const register = new WorksRepository(db);
+    expect(await register.listTeam(labId)).toEqual([]);
+    const [kept] = await register.listReceived(labId, {
+      from: '2026-12-01',
+      to: '2026-12-31',
     });
+    expect(kept.technicians).toEqual([
+      { userId: manager.id, username: 'manager.lucrari' },
+    ]);
+    const [row] = await db.select().from(users).where(eq(users.id, manager.id));
+    expect(row.email).not.toContain('@example.com');
+    expect(row.deletedAt).not.toBeNull();
+    // The email is free for a new invitation.
+    await expect(
+      invite(admin, 'manager.lucrari@example.com', 'technician', labId),
+    ).resolves.toBeTruthy();
+    // Deleting it again finds nothing.
+    await expect(auth.deleteUser(admin, manager.id)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
 
     // The laboratory itself can still go, works included.
     await auth.deleteTenant(admin, labId);

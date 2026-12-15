@@ -61,7 +61,7 @@ export const ro = {
   'users.deleteTitle': 'Ștergi utilizatorul?',
   'users.deleteTitle.manager': 'Ștergi managerul de laborator?',
   'users.deleteBody':
-    'Contul {username} ({email}) va fi șters definitiv și nu se va mai putea autentifica. Acțiunea nu poate fi anulată.',
+    'Contul {username} ({email}) va fi șters definitiv și nu se va mai putea autentifica. Dacă apare pe lucrări, numele rămâne pe ele în registru. Acțiunea nu poate fi anulată.',
 
   'toast.close': 'Închide mesajul',
 
@@ -338,8 +338,6 @@ export const ro = {
   'error.tenant_required': 'Alege laboratorul.',
   'error.invalid_name': 'Completează numele.',
   'error.cannot_delete_self': 'Nu îți poți șterge propriul cont.',
-  'error.user_has_works':
-    'Utilizatorul apare pe lucrări și nu poate fi șters, ca registrul să rămână complet.',
   'error.tenant_has_files':
     'Laboratorul are încă fișiere salvate. Șterge-le întâi, apoi încearcă din nou.',
   'error.not_found':
