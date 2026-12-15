@@ -106,6 +106,23 @@ describe('UsersPage', () => {
     expect(roleOptions).toEqual(['Manager laborator', 'Tehnician']);
   });
 
+  it('shows a manager their personalization below the users', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => [200, { data: manager }],
+      'GET /api/users': () => [200, { data: users.slice(1) }],
+    });
+    renderPage();
+
+    await screen.findByRole('table');
+    const section = screen.getByRole('region', { name: 'Personalizare' });
+    expect(
+      within(section).getByRole('radio', { name: 'Luminos' }),
+    ).toBeTruthy();
+    expect(
+      within(section).getByRole('radio', { name: 'Automat' }),
+    ).toBeTruthy();
+  });
+
   it('invites a technician into a laboratory and shows the link when no email was sent', async () => {
     const fetchMock = fakeApi({
       'GET /api/auth/me': () => [200, { data: admin }],

@@ -1,5 +1,5 @@
 // Applies the saved theme before the app renders, so a dark theme never
-// flashes light. Kept in sync with src/app/theme.ts (same key and values).
+// flashes light. Kept in sync with libs/crm/feature-users/src/lib/theme.ts (same key and values).
 (function () {
   let choice = 'light';
   try {

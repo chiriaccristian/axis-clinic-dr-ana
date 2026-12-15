@@ -63,10 +63,11 @@ describe('CRM app', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 
-  it('logs in and shows the home page with the users link for a super admin', async () => {
+  it('logs in and shows the works on the home page with the users link for a super admin', async () => {
     const fetchMock = fakeApi({
       'GET /api/auth/me': unauthenticated,
       'POST /api/auth/login': () => [200, { data: admin }],
+      'GET /api/tenants': () => [200, { data: [] }],
     });
     renderAt('/');
 
@@ -79,9 +80,10 @@ describe('CRM app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Intră în cont' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Bine ai venit, test.admin' }),
+      await screen.findByRole('heading', { name: 'Lucrări', level: 1 }),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Utilizatori' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Lucrări' })).toBeNull();
     const loginCall = fetchMock.mock.calls.find(
       ([url]) => url === '/api/auth/login',
     );
@@ -114,24 +116,40 @@ describe('CRM app', () => {
     );
   });
 
-  it('hides user management from a technician', async () => {
+  it('gives a technician only their personalization on the users page', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/auth/me': () => [200, { data: technician }],
+    });
+    renderAt('/users');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Personalizare', level: 1 }),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Personalizare' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Utilizatori' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Utilizatori' })).toBeNull();
+    // No user list is requested for a technician.
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/auth/me']);
+  });
+
+  it('sends the old works list address to the home page, keeping the month', async () => {
     fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
-    const router = renderAt('/users');
+    const router = renderAt('/works?month=2026-11');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect(screen.queryByRole('link', { name: 'Utilizatori' })).toBeNull();
+    expect(router.state.location.search).toBe('?month=2026-11');
   });
 
   it('shows the laboratory name next to the app name', async () => {
     fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
-    renderAt('/');
+    renderAt('/users');
     expect(await screen.findByText('Laborator Test')).toBeTruthy();
   });
 
-  it('switches to the dark theme and remembers the choice', async () => {
+  it('switches to the dark theme from the users page and remembers the choice', async () => {
     localStorage.removeItem('dentaxlab.theme');
     fakeApi({ 'GET /api/auth/me': () => [200, { data: technician }] });
-    renderAt('/');
+    renderAt('/users');
 
     const light = await screen.findByRole('radio', { name: 'Luminos' });
     expect((light as HTMLInputElement).checked).toBe(true);

@@ -13,8 +13,19 @@ import {
   WorkDetailPage,
   WorksPage,
 } from '@org/crm-feature-works';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { CrmLayout, HomePage, NotFoundPage } from './crm-layout';
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+  useLocation,
+} from 'react-router-dom';
+import { CrmLayout, NotFoundPage } from './crm-layout';
+
+/** The works list moved to the home page; old links keep their ?month= / ?lab=. */
+function WorksListRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/', search }} replace />;
+}
 
 export const routes = [
   { path: '/login', element: <LoginPage /> },
@@ -27,21 +38,15 @@ export const routes = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'works', element: <WorksPage /> },
+      { index: true, element: <WorksPage /> },
+      { path: 'works', element: <WorksListRedirect /> },
       { path: 'works/new', element: <NewWorkPage /> },
       { path: 'works/:id', element: <WorkDetailPage /> },
       { path: 'works/:id/edit', element: <EditWorkPage /> },
       { path: 'services', element: <ServicesPage /> },
       { path: 'doctors', element: <DoctorsPage /> },
-      {
-        path: 'users',
-        element: (
-          <RequireAuth roles={['super_admin', 'manager']}>
-            <UsersPage />
-          </RequireAuth>
-        ),
-      },
+      // Open to every role: technicians see only their personalization there.
+      { path: 'users', element: <UsersPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

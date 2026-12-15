@@ -11,11 +11,8 @@ export const ro = {
   'app.nav.users': 'Utilizatori',
   'app.nav.services': 'Servicii',
   'app.nav.doctors': 'Medici',
-  'app.nav.works': 'Lucrări',
+  'app.nav.personalization': 'Personalizare',
   'app.logout': 'Ieșire',
-  'app.home.title': 'Bine ai venit, {username}',
-  'app.home.body':
-    'Serviciile, comenzile și lucrările laboratorului vor apărea aici pe măsură ce le adăugăm.',
   'app.notFound': 'Pagina nu există.',
 
   'role.super_admin': 'Super admin',
@@ -46,6 +43,9 @@ export const ro = {
     'Linkul de invitație nu este complet. Deschide din nou linkul primit pe email.',
 
   'users.title': 'Utilizatori',
+  'personalization.title': 'Personalizare',
+  'personalization.intro':
+    'Cum arată aplicația pentru tine. Alegerea se păstrează pe acest dispozitiv.',
   'users.empty': 'Nu există încă utilizatori.',
   'users.col.username': 'Utilizator',
   'users.col.email': 'Email',

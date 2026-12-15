@@ -36,7 +36,6 @@ function renderAt(path: string) {
         ),
         children: [
           { index: true, element: <p>Acasă</p> },
-          { path: 'works', element: <p>Lista</p> },
           { path: 'works/new', element: <p>Formular nou</p> },
           { path: 'works/:id', element: <p>Detaliu lucrare</p> },
         ],
@@ -75,7 +74,7 @@ describe('QuickActions', () => {
 
   it('offers a technician only the scanner', async () => {
     signedInAs({ ...manager, role: 'technician' });
-    renderAt('/works');
+    renderAt('/');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Acțiuni rapide' }),
     );
@@ -92,7 +91,7 @@ describe('QuickActions', () => {
       tenantName: null,
       role: 'super_admin',
     });
-    const router = renderAt(`/works?lab=${tenantId}`);
+    const router = renderAt(`/?lab=${tenantId}`);
     fireEvent.click(
       await screen.findByRole('button', { name: 'Acțiuni rapide' }),
     );
