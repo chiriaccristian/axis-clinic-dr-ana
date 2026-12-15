@@ -12,7 +12,7 @@ describe('t', () => {
   });
 
   it('leaves unknown placeholders in place', () => {
-    expect(t('app.home.title')).toBe('Bine ai venit, {username}');
+    expect(t('users.deleteLabel')).toBe('Șterge utilizatorul {username}');
   });
 });
 

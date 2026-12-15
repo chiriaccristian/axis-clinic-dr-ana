@@ -6,6 +6,7 @@ import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { InviteForm } from './invite-form';
 import { RenameTenantDialog } from './rename-tenant-dialog';
 import { Notice } from './panel';
+import { PersonalizationPanel } from './personalization-panel';
 import { TenantsPanel } from './tenants-panel';
 import { useAsync } from './use-async';
 import { UsersTable } from './users-table';
@@ -20,11 +21,27 @@ type PendingDelete =
   | { kind: 'user'; user: UserSummary }
   | { kind: 'tenant'; tenant: Tenant; userCount: number };
 
-/** User management for super admins (all laboratories) and managers (own laboratory). */
+/**
+ * User management for super admins (all laboratories) and managers (own
+ * laboratory), plus everyone's own personalization. A technician manages
+ * no users, so they see only their personalization.
+ */
 export function UsersPage() {
   const { state } = useSession();
   if (state.status !== 'authenticated') return null;
+  if (state.user.role === 'technician') return <PersonalizationOnly />;
   return <UsersPageContent actor={state.user} />;
+}
+
+function PersonalizationOnly() {
+  return (
+    <div className="grid gap-4 sm:gap-6">
+      <h1 className="font-serif text-[28px] text-wine sm:text-[36px]">
+        {t('personalization.title')}
+      </h1>
+      <PersonalizationPanel showTitle={false} />
+    </div>
+  );
 }
 
 function UsersPageContent({ actor }: { actor: SessionUser }) {
@@ -92,6 +109,7 @@ function UsersPageContent({ actor }: { actor: SessionUser }) {
           </div>
         </>
       )}
+      <PersonalizationPanel />
       {renaming && (
         <RenameTenantDialog
           tenant={renaming}

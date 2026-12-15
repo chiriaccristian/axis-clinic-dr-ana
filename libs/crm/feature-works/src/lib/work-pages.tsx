@@ -31,7 +31,7 @@ function useScope(): { actor: SessionUser; tenantId?: string } | null {
 }
 
 function listPath(work: LabWork | null, tenantId?: string): string {
-  const base = worksPath('/works', tenantId);
+  const base = worksPath('/', tenantId);
   if (!work) return base;
   const month = `month=${work.receivedOn.slice(0, 7)}`;
   return base.includes('?') ? `${base}&${month}` : `${base}?${month}`;
@@ -53,13 +53,13 @@ export function NewWorkPage() {
       work={null}
       tenantId={tenantId}
       today={today}
-      onBack={() => navigate(worksPath('/works', tenantId))}
+      onBack={() => navigate(worksPath('/', tenantId))}
       onSaved={(work) =>
         navigate(worksPath(`/works/${work.id}`, tenantId), {
           state: { saved: true },
         })
       }
-      onDeleted={() => navigate(worksPath('/works', tenantId))}
+      onDeleted={() => navigate(worksPath('/', tenantId))}
     />
   );
 }
@@ -111,7 +111,7 @@ function WorkDetail({
         <Notice tone="error">{errorText(data.code)}</Notice>
         <button
           type="button"
-          onClick={() => navigate(worksPath('/works', tenantId))}
+          onClick={() => navigate(worksPath('/', tenantId))}
           className={smallButton}
         >
           ← {t('works.form.back')}

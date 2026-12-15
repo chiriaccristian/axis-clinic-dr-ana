@@ -9,7 +9,6 @@ import {
   ScrollRestoration,
   useNavigate,
 } from 'react-router-dom';
-import { THEME_CHOICES, useTheme } from './theme';
 
 /**
  * Phones: the links form a bottom tab bar, within thumb reach.
@@ -56,17 +55,6 @@ function ServicesIcon() {
       <g fill="none" stroke="currentColor" strokeWidth="1.6">
         <path d="M4 5h16M4 12h16M4 19h10" strokeLinecap="round" />
         <path d="M17.5 16.5h3M19 15v3" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-function WorksIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 sm:hidden">
-      <g fill="none" stroke="currentColor" strokeWidth="1.6">
-        <rect x="4.5" y="3.5" width="15" height="17" rx="1" />
-        <path d="M8 8.5h8M8 12.5h8M8 16.5h5" strokeLinecap="round" />
       </g>
     </svg>
   );
@@ -119,10 +107,6 @@ export function CrmLayout() {
                 <HomeIcon />
                 {t('app.nav.home')}
               </NavLink>
-              <NavLink to="/works" className={navLinkClass}>
-                <WorksIcon />
-                {t('app.nav.works')}
-              </NavLink>
               <NavLink to="/services" className={navLinkClass}>
                 <ServicesIcon />
                 {t('app.nav.services')}
@@ -131,12 +115,13 @@ export function CrmLayout() {
                 <DoctorsIcon />
                 {t('app.nav.doctors')}
               </NavLink>
-              {canManageUsers && (
-                <NavLink to="/users" className={navLinkClass}>
-                  <UsersIcon />
-                  {t('app.nav.users')}
-                </NavLink>
-              )}
+              {/* Everyone reaches their personalization here; managers also their users. */}
+              <NavLink to="/users" className={navLinkClass}>
+                <UsersIcon />
+                {canManageUsers
+                  ? t('app.nav.users')
+                  : t('app.nav.personalization')}
+              </NavLink>
             </nav>
           </div>
           <div className="flex min-w-0 items-center gap-3 text-[14px] sm:gap-4">
@@ -165,52 +150,6 @@ export function CrmLayout() {
       </main>
       <QuickActions />
     </div>
-  );
-}
-
-export function HomePage() {
-  const { state } = useSession();
-  if (state.status !== 'authenticated') return null;
-  return (
-    <section className="rounded-2xl border border-line bg-ivory p-5 sm:p-8">
-      <h1 className="font-serif text-[28px] leading-tight text-wine sm:text-[36px]">
-        {t('app.home.title', { username: state.user.username })}
-      </h1>
-      <p className="mt-3 text-muted">{t('app.home.body')}</p>
-      <ThemeSwitch />
-    </section>
-  );
-}
-
-/** Light (default), dark, or follow the device: saved on this device. */
-function ThemeSwitch() {
-  const [choice, choose] = useTheme();
-  return (
-    <fieldset className="mt-6">
-      <legend className="text-[13px] font-medium text-muted">
-        {t('app.theme.label')}
-      </legend>
-      <div className="mt-2 inline-flex rounded-xl border border-line bg-blush p-1">
-        {THEME_CHOICES.map((option) => (
-          <label
-            key={option}
-            className={`flex min-h-[44px] cursor-pointer items-center rounded-lg px-4 text-[14px] font-medium whitespace-nowrap ${
-              choice === option ? 'bg-ivory text-ink shadow-sm' : 'text-muted'
-            }`}
-          >
-            <input
-              type="radio"
-              name="theme"
-              value={option}
-              checked={choice === option}
-              onChange={() => choose(option)}
-              className="sr-only"
-            />
-            {t(`app.theme.${option}`)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

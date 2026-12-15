@@ -75,10 +75,10 @@ function fakeApi(routes: Record<string, Route>) {
   return fetchMock;
 }
 
-function renderPage(path = '/works') {
+function renderPage(path = '/') {
   const router = createMemoryRouter(
     [
-      { path: '/works', element: <WorksPage /> },
+      { path: '/', element: <WorksPage /> },
       { path: '/works/new', element: <NewWorkPage /> },
       { path: '/works/:id', element: <WorkDetailPage /> },
       { path: '/works/:id/edit', element: <EditWorkPage /> },
