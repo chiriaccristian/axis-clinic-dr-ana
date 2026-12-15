@@ -34,7 +34,7 @@ describe('mailer', () => {
       {
         apiKey: 'test-key',
         senderEmail: 'no-reply@drana.ro',
-        senderName: 'Dr. Ana',
+        senderName: 'DentaXLab',
       },
       fakeFetch as typeof fetch,
     );

@@ -211,7 +211,7 @@ Then add these **variables** to the GitHub environment:
 | -------------------------- | --------------------------- |
 | `APP_URL`                  | `https://crm-test.drana.ro` |
 | `MAIL_FROM`                | `no-reply@drana.ro`         |
-| `MAIL_FROM_NAME`           | `Dr. Ana`                   |
+| `MAIL_FROM_NAME`           | `DentaXLab`                 |
 | `BOOTSTRAP_ADMIN_USERNAME` | your username               |
 | `BOOTSTRAP_ADMIN_EMAIL`    | your email                  |
 
@@ -221,6 +221,10 @@ and the `crm-bootstrap-admin-password` secret.
 
 Without `MAIL_FROM` nothing is emailed: the invitation response contains the
 link, to send by hand.
+
+`MAIL_FROM_NAME` is the sender name people see in their inbox. Change it in the
+GitHub environment, not in the Cloud Run console: every deploy sets it again
+from the environment variable.
 
 ## After the first deploy
 
