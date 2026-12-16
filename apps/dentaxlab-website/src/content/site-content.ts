@@ -31,7 +31,11 @@ export const statusLabels: Record<WorkStatus, string> = {
 export const site = {
   name: 'DentaXLab',
   url: 'https://dentaxlab.ro/',
-  appUrl: 'https://app.dentaxlab.ro',
+  /**
+   * TEMPORARY: points to the test app until the CRM goes live in production.
+   * TODO(production): change back to 'https://app.dentaxlab.ro'.
+   */
+  appUrl: 'https://test.dentaxlab.ro',
   tagline: 'From prescription to perfection.',
   /** Shown in the demo section; set a field to null to hide it. */
   contact: {

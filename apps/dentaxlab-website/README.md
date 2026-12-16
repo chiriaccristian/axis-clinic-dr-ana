@@ -3,7 +3,9 @@
 Presentation page for DentaXLab, used when prospecting dental labs. It is a
 single static page: React + Vite + Tailwind, pre-rendered at build time so the
 HTML is complete without JavaScript. The CRM itself lives in `apps/crm` and is
-served at `app.dentaxlab.ro`.
+served at `app.dentaxlab.ro`. Until the CRM goes to production, the page's
+"Intră în aplicație" link (`site.appUrl`) points to `test.dentaxlab.ro`:
+change it back when production is live.
 
 ## Where things are
 
