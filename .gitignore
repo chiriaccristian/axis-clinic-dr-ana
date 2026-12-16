@@ -51,4 +51,7 @@ test-output
 .claude/settings.local.json
 .nx/polygraph
 .nx/self-healing
-.nx/migrate-runs
+.nx/migrate-runs.vitest
+
+# Cloudflare wrangler local state
+.wrangler

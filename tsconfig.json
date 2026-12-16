@@ -26,6 +26,9 @@
     },
     {
       "path": "./packages/api/auth"
+    },
+    {
+      "path": "./apps/dentaxlab-website"
     }
   ]
 }
