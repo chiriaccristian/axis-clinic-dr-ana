@@ -25,6 +25,18 @@ describe('App', () => {
     expect(appLink.getAttribute('href')).toBe(site.appUrl);
   });
 
+  it('shows the demo phone and e-mail as links', () => {
+    render(<App />);
+    expect(
+      screen.getByRole('link', { name: '0749 059 037' }).getAttribute('href'),
+    ).toBe('tel:+40749059037');
+    expect(
+      screen
+        .getByRole('link', { name: 'contact@dentaxlab.ro' })
+        .getAttribute('href'),
+    ).toBe('mailto:contact@dentaxlab.ro');
+  });
+
   it('renders on the server for the pre-rendered page', () => {
     expect(renderToString(<App />)).toContain(hero.title);
   });
