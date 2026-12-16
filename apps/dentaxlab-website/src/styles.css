@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+/*
+ * DentaXLab "Carbon" design tokens (same palette as the CRM's dark theme).
+ * Change the brand here; components only use these names.
+ */
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  --color-carbon: #0a0d0e;
+  --color-graphite: #1a2224;
+  --color-edge: #2a3437;
+  --color-ink: #f2f5f5;
+  --color-muted: #a3b1b3;
+  --color-teal: #1fb5a8;
+  --color-teal-deep: #0e7c74;
+  --color-on-teal: #06211f;
+  --color-on-teal-muted: #0a3b37;
+  --color-paper: #ffffff;
+  --color-paper-ink: #111111;
+  --color-phone-frame: #050707;
+  --color-glow: #123234;
+  --color-role-from: #0f3b38;
+  --color-role-to: #12201f;
+
+  /* Work status colours: text + soft background, as in the CRM. */
+  --color-received: #a3b1b3;
+  --color-received-soft: #2a3436;
+  --color-received-text: #dde5e6;
+  --color-in-progress: #f0a33a;
+  --color-in-progress-soft: #3b2a10;
+  --color-ready: #3cc37a;
+  --color-ready-soft: #123322;
+  --color-delivered: #1fb5a8;
+  --color-delivered-soft: #0f3532;
+  --color-late: #f2665b;
+
+  /* Small type used only inside the phone mock-up. */
+  --text-mock-2xs: 8.5px;
+  --text-mock-xs: 9.5px;
+  --text-mock-sm: 11px;
+  --text-mock-md: 13px;
+
+  --radius-phone: 44px;
+  --radius-screen: 34px;
+  --width-content: 1240px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-carbon font-sans text-base leading-relaxed text-ink antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.05] tracking-tight;
+  }
+  *:focus-visible {
+    @apply outline-3 outline-offset-3 outline-teal;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Full-width band with the page's side gutter. */
+  .band {
+    @apply px-[max(5vw,16px)] py-[clamp(40px,6vw,96px)];
+  }
+  .content {
+    @apply mx-auto w-full max-w-(--width-content);
+  }
+  .section-title {
+    @apply text-[clamp(30px,3.6vw,44px)] font-bold;
+  }
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl px-5.5 font-semibold no-underline;
+  }
+  .hero-glow {
+    background: radial-gradient(
+      1200px 600px at 78% 40%,
+      var(--color-glow) 0%,
+      var(--color-carbon) 62%
+    );
+  }
+  .role-highlight {
+    background: linear-gradient(
+      160deg,
+      var(--color-role-from),
+      var(--color-role-to)
+    );
+  }
+  /* Line behind the five work-flow steps, coloured like the statuses. */
+  .flow-line {
+    background: linear-gradient(
+      var(--flow-direction, 90deg),
+      var(--color-received),
+      var(--color-in-progress),
+      var(--color-ready),
+      var(--color-delivered),
+      var(--color-ready)
+    );
+  }
+}

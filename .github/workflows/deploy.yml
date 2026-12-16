@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    # dentaxlab.ro has its own workflow (deploy-dentaxlab-website.yml).
+    paths-ignore:
+      - 'apps/dentaxlab-website/**'
+      - '.github/workflows/deploy-dentaxlab-website.yml'
 
 jobs:
   build-and-deploy:

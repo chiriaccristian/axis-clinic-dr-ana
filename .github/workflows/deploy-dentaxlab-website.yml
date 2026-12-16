@@ -1,0 +1,68 @@
+name: Deploy DentaXLab website to Cloudflare
+
+# Publishes apps/dentaxlab-website on https://dentaxlab.ro (and www).
+# Production only: runs on main, and only when the website itself changes.
+# Setup steps: apps/dentaxlab-website/README.md
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/dentaxlab-website/**'
+      - '.github/workflows/deploy-dentaxlab-website.yml'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dentaxlab-website
+  cancel-in-progress: false
+
+env:
+  NX_NO_CLOUD: true
+  # Pinned so a new wrangler release cannot change a deploy unannounced.
+  WRANGLER_VERSION: 4.169.1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: dentaxlab-website-production
+      url: https://dentaxlab.ro
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare is not configured for dentaxlab-website-production yet. Skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - run: npm ci
+        if: steps.config.outputs.ready == 'true'
+
+      - name: Test and build
+        if: steps.config.outputs.ready == 'true'
+        run: npx nx run-many -t lint test build -p @org/dentaxlab-website
+
+      - name: Deploy to Cloudflare
+        if: steps.config.outputs.ready == 'true'
+        working-directory: apps/dentaxlab-website
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy
