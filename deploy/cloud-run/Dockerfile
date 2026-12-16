@@ -13,6 +13,7 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/clinic/package.json apps/clinic/
 COPY apps/crm/package.json apps/crm/
+COPY apps/dentaxlab-website/package.json apps/dentaxlab-website/
 COPY libs/crm/util-i18n/package.json libs/crm/util-i18n/
 COPY libs/crm/data-access-auth/package.json libs/crm/data-access-auth/
 COPY libs/crm/feature-auth/package.json libs/crm/feature-auth/

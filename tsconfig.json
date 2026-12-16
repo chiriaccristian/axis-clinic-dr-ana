@@ -59,6 +59,9 @@
     },
     {
       "path": "./libs/crm/feature-works"
+    },
+    {
+      "path": "./apps/dentaxlab-website"
     }
   ]
 }

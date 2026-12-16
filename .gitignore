@@ -56,3 +56,7 @@ test-output
 .env
 .env.*
 !.env.example
+.vitest
+
+# Cloudflare wrangler local state
+.wrangler
