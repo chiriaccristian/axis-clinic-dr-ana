@@ -33,13 +33,13 @@ export const site = {
   url: 'https://dentaxlab.ro/',
   appUrl: 'https://app.dentaxlab.ro',
   tagline: 'From prescription to perfection.',
-  /**
-   * Shown in the demo section only when filled in.
-   * Leave null until the real phone number and address are decided.
-   */
+  /** Shown in the demo section; set a field to null to hide it. */
   contact: {
-    phone: null as string | null,
-    email: null as string | null,
+    /** As displayed on the page. */
+    phone: '0749 059 037' as string | null,
+    /** International form for the tel: link. */
+    phoneLink: '+40749059037',
+    email: 'contact@dentaxlab.ro' as string | null,
   },
 };
 

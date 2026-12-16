@@ -17,8 +17,8 @@ served at `app.dentaxlab.ro`.
 | Cloudflare deploy configuration | `wrangler.jsonc`                                 |
 | Deploy workflow                 | `.github/workflows/deploy-dentaxlab-website.yml` |
 
-The demo phone number and e-mail are `null` in `site.contact` and are not
-shown until they are filled in.
+The demo phone number and e-mail are in `site.contact`; setting one to `null`
+hides it.
 
 ## Commands
 

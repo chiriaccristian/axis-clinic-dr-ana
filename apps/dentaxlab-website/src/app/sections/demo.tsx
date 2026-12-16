@@ -2,7 +2,7 @@ import { demo, site } from '../../content/site-content';
 
 /** Call to action. Contact lines appear only once they are set in site-content.ts. */
 export function Demo() {
-  const { phone, email } = site.contact;
+  const { phone, phoneLink, email } = site.contact;
   return (
     <section id={demo.id} className="band bg-teal text-on-teal">
       <div className="content grid items-end gap-8 md:grid-cols-[1.3fr_0.7fr]">
@@ -19,7 +19,7 @@ export function Demo() {
                     {demo.phoneLabel}
                   </dt>
                   <dd className="m-0 font-semibold">
-                    <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>
+                    <a href={`tel:${phoneLink}`}>{phone}</a>
                   </dd>
                 </div>
               )}
