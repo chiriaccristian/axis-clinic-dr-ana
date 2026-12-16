@@ -9,6 +9,7 @@ ENV NX_NO_CLOUD=true NX_DAEMON=false
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/clinic/package.json apps/clinic/
+COPY apps/dentaxlab-website/package.json apps/dentaxlab-website/
 COPY libs/ui/package.json libs/ui/
 COPY packages/api/auth/package.json packages/api/auth/
 COPY packages/api/data/package.json packages/api/data/
