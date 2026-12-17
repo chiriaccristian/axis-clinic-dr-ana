@@ -139,16 +139,6 @@ export function HomePage() {
           <p className="mx-auto mt-5 max-w-[640px] text-[16px] leading-[1.7] text-muted">
             {home.intro}
           </p>
-          <div className="mx-auto mt-7 flex max-w-[420px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-            <Action
-              link={home.primaryCta}
-              className={cn(buttonBase, buttonStyles.primary)}
-            />
-            <Action
-              link={home.secondaryCta}
-              className={cn(buttonBase, buttonStyles.outline)}
-            />
-          </div>
         </Container>
       </Section>
 
