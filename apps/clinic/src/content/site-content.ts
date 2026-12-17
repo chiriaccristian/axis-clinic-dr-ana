@@ -1051,17 +1051,77 @@ export const surgeryHub = {
 };
 
 export const contactPage = {
-  metaTitle: 'Contact și programări | Dr. Ana, Galați',
+  metaTitle: 'Contact și Programări | Facial Harmony Clinic by Dr. Ana Galați',
   metaDescription:
-    'Programări pentru estetică facială și chirurgie orală și maxilo-facială în Galați, pe WhatsApp sau telefonic. Colaborări pentru medici stomatologi.',
-  title: 'Programări',
-  intro:
-    'Spune-ne ce te interesează. Programarea se face pe WhatsApp sau telefonic.',
-  aestheticsWhatsapp:
-    'Bună ziua! Aș dori o programare pentru estetică facială.',
-  surgeryLocation: 'În clinici partenere din Galați, stabilite la programare',
-  dentistsTitle: 'Medici stomatologi',
-  dentistsText: 'Colaborări și trimiteri de pacienți',
+    'Programează o consultație cu Dr. Ana Gavrilița în Galați. Estetică facială, chirurgie maxilo-facială și colaborări medicale. Contact prin WhatsApp sau telefon.',
+  headerCta: 'Programează o consultație',
+  hero: {
+    eyebrow: `${brand.fullName} · ${brand.city}`,
+    title: 'Programări și contact',
+    tagline: 'Primul pas este o conversație.',
+    intro:
+      'Pentru consultații de estetică facială, chirurgie orală și maxilo-facială sau colaborări profesionale, alege direcția care te interesează și contactează-ne.',
+  },
+  aesthetics: {
+    eyebrow: 'Pentru pacienți',
+    title: 'Estetică facială',
+    text: 'Consultații și tratamente estetice medicale, adaptate particularităților tale.',
+    locationLabel: 'Locație',
+    mapLabel: 'Vezi locația pe hartă',
+    cta: 'Programează o consultație',
+    /** Same prepared message as the aesthetics page. */
+    whatsapp: aesthetics.whatsappMessage,
+  },
+  surgery: {
+    eyebrow: 'Pentru pacienți',
+    title: 'Chirurgie orală și maxilo-facială',
+    text: 'Consultații de specialitate, chirurgie orală, implantologie și evaluarea cazurilor complexe.',
+    locationLabel: 'Locație',
+    location: 'Clinici partenere din Galați.',
+    locationNote:
+      'Locația se confirmă la programare, în funcție de particularitățile cazului.',
+    cta: 'Programează o consultație',
+    whatsapp:
+      'Bună ziua! Doresc să programez o consultație de chirurgie orală și maxilo-facială. Îmi puteți comunica disponibilitatea dumneavoastră?',
+  },
+  professional: {
+    eyebrow: 'Pentru profesioniști',
+    title: 'Colaborări medicale',
+    text: 'Parteneriate cu medici stomatologi, cabinete și clinici medicale pentru chirurgie orală și maxilo-facială.',
+    contactLabel: 'Contact profesional',
+    cta: 'Discută o colaborare',
+    whatsapp: medicalCollaborationWhatsapp,
+    note: 'Te rog să nu trimiți date medicale identificabile ale pacienților prin acest canal.',
+  },
+  general: {
+    title: 'Suntem aici pentru tine.',
+    text: 'Pentru programări, informații suplimentare și solicitări profesionale.',
+    phoneLabel: 'Telefon',
+    emailLabel: 'E-mail',
+    scheduleLabel: 'Program',
+    schedule: 'Consultații cu programare prealabilă.',
+    socialLabel: 'Social media',
+  },
+  steps: {
+    title: 'Trei pași către consultația ta.',
+    items: [
+      {
+        title: 'Alege specializarea',
+        text: 'Estetică facială sau chirurgie orală și maxilo-facială.',
+      },
+      {
+        title: 'Contactează-ne',
+        text: 'Trimite un mesaj pe WhatsApp sau contactează-ne telefonic.',
+      },
+      {
+        title: 'Confirmă programarea',
+        text: 'Stabilim împreună data, ora și locația consultației.',
+      },
+    ],
+    note: 'Programarea este confirmată după stabilirea datei și orei. Evaluarea medicală și indicația de tratament se stabilesc în cadrul consultației.',
+    emergency:
+      'Acest canal este destinat programărilor și informațiilor generale. Pentru urgențe medicale care pun viața în pericol, apelează 112.',
+  },
 };
 
 export const procedures: Procedure[] = [
