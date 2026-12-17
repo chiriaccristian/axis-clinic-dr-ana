@@ -114,12 +114,25 @@ export function SurgeryPage() {
         </Container>
       </section>
 
+      {/* The doctor, in short (the about page has the full story), right under the hero like the photos on the other pages. */}
+      <DoctorBlock
+        spaced
+        tone="surgery"
+        id="omf-doctor-title"
+        eyebrow={surgeryHub.doctor.eyebrow}
+        title={doctor.fullName}
+        subtitle={surgeryHub.doctor.subtitle}
+        paragraphs={surgeryHub.doctor.paragraphs}
+        link={surgeryHub.doctor.link}
+        image={portraits.surgery}
+      />
+
       {/* Services: the three existing categories and their pages. */}
       <section
         aria-labelledby="omf-services-title"
-        className="bg-ivory py-12 md:py-16"
+        className="bg-ivory pb-12 md:pb-16"
       >
-        <Container>
+        <Container className="border-t border-line pt-10 md:pt-14">
           <h2 id="omf-services-title" className={surgeryTitle}>
             {services.title}
           </h2>
@@ -165,18 +178,6 @@ export function SurgeryPage() {
         items={needs.items}
         cta={needs.cta}
         onCta={() => bookConsultation('needs')}
-      />
-
-      {/* The doctor, in short (the about page has the full story). */}
-      <DoctorBlock
-        tone="surgery"
-        id="omf-doctor-title"
-        eyebrow={surgeryHub.doctor.eyebrow}
-        title={doctor.fullName}
-        subtitle={surgeryHub.doctor.subtitle}
-        paragraphs={surgeryHub.doctor.paragraphs}
-        link={surgeryHub.doctor.link}
-        image={portraits.surgery}
       />
 
       {/* Collaborations with dentists and clinics. */}
