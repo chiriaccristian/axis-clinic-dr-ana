@@ -68,7 +68,7 @@ export const brand = {
   topbarLeft: 'Facial Harmony Clinic by Dr. Ana · Galați',
   phone: '+40 756 599 985',
   whatsapp: '40756599985',
-  email: 'facial.harmony@drana.ro',
+  email: 'contact@drana.ro',
   addressName: 'ELIA Clinic',
   address: 'Strada Cosminului nr. 13',
   mapsHref:

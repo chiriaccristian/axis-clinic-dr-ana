@@ -39,8 +39,7 @@ function PrivacyContent() {
         Operatorul datelor cu caracter personal este{' '}
         <strong>AXIS CLINIC BY DR ANA SRL</strong>, cu sediul în Str. Nicolae
         Bălcescu nr. 46 Bis, Bl. B1, Sc. 1, Et. 4, Ap. 17, Galați, România, CUI
-        55372109. Ne poți contacta la facial.harmony@drana.ro sau +40 756 599
-        985.
+        55372109. Ne poți contacta la contact@drana.ro sau +40 756 599 985.
       </p>
       <p>
         În această politică, „clinica”, „noi” și „operatorul” se referă la AXIS
@@ -200,8 +199,8 @@ function PrivacyContent() {
       <p>
         Poți solicita accesul, rectificarea, ștergerea, restricționarea,
         portabilitatea, opoziția sau retragerea consimțământului, în condițiile
-        GDPR. Scrie la facial.harmony@drana.ro; putem solicita verificarea
-        identității și vom răspunde, de regulă, în termen de o lună.
+        GDPR. Scrie la contact@drana.ro; putem solicita verificarea identității
+        și vom răspunde, de regulă, în termen de o lună.
       </p>
       <h2>12. Dreptul de a depune plângere</h2>
       <p>
@@ -239,7 +238,7 @@ function PrivacyContent() {
         Str. Nicolae Bălcescu nr. 46 Bis, Bl. B1, Sc. 1, Et. 4, Ap. 17, Galați,
         România
         <br />
-        facial.harmony@drana.ro · +40 756 599 985
+        contact@drana.ro · +40 756 599 985
       </p>
     </div>
   );
@@ -261,7 +260,7 @@ function TermsContent() {
         <br />
         CUI: 55372109
         <br />
-        E-mail: facial.harmony@drana.ro
+        E-mail: contact@drana.ro
         <br />
         Telefon: +40 756 599 985
       </p>
@@ -425,7 +424,7 @@ function TermsContent() {
         Str. Nicolae Bălcescu nr. 46 Bis, Bl. B1, Sc. 1, Et. 4, Ap. 17, Galați,
         România
         <br />
-        E-mail: facial.harmony@drana.ro
+        E-mail: contact@drana.ro
         <br />
         Telefon: +40 756 599 985
       </p>
