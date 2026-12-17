@@ -50,10 +50,15 @@ oral and maxillofacial surgeon in Galați, brand "Facial Harmony Clinic by Dr. A
 - Redirects and hosting rules: `apps/clinic/public/.htaccess` (cPanel / Apache).
 - Shared header/components come from `@org/ui` (`libs/ui`), which the CRM also uses:
   don't change shared styles for the site's sake.
-- The redesign with the two directions (routes `/`, `/estetica-faciala[/slug]`,
-  `/chirurgie-maxilo-faciala[/slug]`, `/despre`, `/contact`, page list in
-  `src/prerender-pages.ts`) was opened as PR #96 to `develop`. Check whether it is
-  merged before relying on those files.
+- Routes (two-directions redesign, PR #96): `/` portal, `/estetica-faciala[/slug]`,
+  `/chirurgie-maxilo-faciala[/slug]`, `/despre`, `/contact`, legal pages. The page
+  list for pre-render and the sitemap is `src/prerender-pages.ts`; old
+  `/proceduri/*` URLs 301 in `public/.htaccess`.
+- Content objects per page in `site-content.ts`: `aesthetics`, `surgeryHub`,
+  `surgery` (service pages), `aboutPage`, `contactPage`. Shared blocks in
+  `src/app/sections/editorial-blocks.tsx`; buttons in `sections/page-action.tsx`.
+- Photos: the home portrait (`portraits.doctor`) is used wherever a doctor photo
+  is needed; the surgery hub uses `portraits.surgery`.
 
 ## How to ship
 

@@ -1,18 +1,21 @@
 ---
 paths:
-  - "**/*.{spec,test}.{ts,tsx}"
-  - "apps/*-e2e/**"
-  - "**/vitest.config.*"
-  - "**/playwright.config.*"
+  - '**/*.spec.{ts,tsx}'
+  - '**/*.test.{ts,tsx}'
+  - '**/vitest.config.*'
+  - '**/vite.config.*'
+  - 'packages/shared/test-utils/**'
 ---
 
-# Testing
+# Testing (Vitest 4, Testing Library, Supertest)
 
-- **Unit (Vitest):** business logic, utilities and validation have tests.
-- **Components (Testing Library):** test behavior visible to the user, not implementation details. Prefer `getByRole` / `getByLabelText`.
-- **API (Supertest):** every endpoint has tests for authorization cases too: unauthenticated, other tenant, wrong role.
-- **Tenant isolation:** at least one test proves a tenant cannot read or modify another tenant's data.
-- **E2E (Playwright)** for critical flows: the doctor's public page, appointment request, CRM login, creating a patient and an appointment.
+- Business logic, validation and utilities have unit tests.
+- Components: test what the user sees; prefer `getByRole` / `getByLabelText`.
+- API (Supertest on PGlite with all migrations): every endpoint covers
+  unauthenticated, wrong role and another lab's data, besides the happy path.
 - Every bug fix comes with a test that would have caught it.
-- Test data is **fictional only**; use factories/fixtures, never copies of real data.
-- Tests don't depend on run order or the current time (freeze time with fake timers).
+- Fictional data only, built in the test or a local fixture; never real patients,
+  doctors or labs.
+- No dependence on run order or the current time (fake timers).
+- Vitest in an API package that imports sibling packages needs
+  `resolve.conditions: ['@org/source']`.

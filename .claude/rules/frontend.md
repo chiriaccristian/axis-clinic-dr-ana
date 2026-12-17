@@ -1,32 +1,25 @@
 ---
 paths:
-  - "**/*.tsx"
-  - "**/*.css"
-  - "apps/*web*/**"
-  - "apps/*crm*/**"
-  - "libs/**/ui-*/**"
-  - "libs/**/feature-*/**"
-  - "libs/**/data-access-*/**"
+  - 'apps/clinic/**'
+  - 'apps/crm/**'
+  - 'apps/dentaxlab-website/**'
+  - 'libs/**'
 ---
 
 # Frontend (React 19, Vite 8, Tailwind 4)
 
-## React
-- Function components and hooks only.
-- Routing with `react-router-dom` v6 (`createBrowserRouter`, data routers). Don't migrate to v7.
-- Lazy routes for large areas: CRM code must not load on the public site.
-- Data fetching lives in `data-access-*`; `ui-*` components are purely presentational.
-- Doctor data (name, services, schedule, copy) comes from configuration/API, never hardcoded in components.
-
-## Styling
-- Tailwind 4: the theme is defined in CSS with `@theme`, not in `tailwind.config.js`.
-- Per-doctor colors and fonts are CSS variables (design tokens), so the site can be rebranded without code changes.
-- No inline styles and no repeated magic values; extract them into tokens or `ui` components.
-
-## i18n and formatting
-- All UI text goes through translation keys; default language is Romanian.
-- Text the doctor edits (bio, services) is data, not translations.
-- Dates, times and currency via `Intl`; default time zone `Europe/Bucharest`, configurable per doctor.
-
-## Accessibility
-- Follow `eslint-plugin-jsx-a11y`: a `<label>` for every field, visible focus, sufficient contrast, keyboard navigation.
+- Function components and hooks; routing with `react-router-dom` v6 (don't move to v7).
+- Tailwind 4: tokens live in CSS under `@theme`, not in a `tailwind.config.js`.
+  No inline styles or repeated magic values; use tokens or shared components.
+- `libs/ui` (`@org/ui`) is shared by drana.ro and the CRM: product-specific looks go
+  in that app's own `styles.css`.
+- Copy: the two sites keep it in `src/content/site-content.ts`; the CRM uses
+  translation keys from `libs/crm/util-i18n` (`ro.ts`). Romanian everywhere.
+- Dates, times and money via `Intl` (`ro-RO`, `Europe/Bucharest`); CRM helpers in
+  `@org/crm-util-i18n`.
+- CRM: data fetching only in `libs/crm/data-access-auth`; screens are mobile-first
+  (44–48 px targets, 16 px inputs, `sm` = 801 px).
+- Sites: pages must stay complete without JavaScript (pre-render), with their own
+  title, meta description and canonical.
+- Accessibility: a `<label>` for every field, visible focus, enough contrast,
+  keyboard navigation, `alt` on images.
