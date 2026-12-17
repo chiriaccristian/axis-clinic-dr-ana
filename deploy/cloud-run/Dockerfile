@@ -13,6 +13,7 @@ COPY package.json package-lock.json ./
 COPY apps/dentaxlab-api/package.json apps/dentaxlab-api/
 COPY apps/drana-website/package.json apps/drana-website/
 COPY apps/dentaxlab-app/package.json apps/dentaxlab-app/
+COPY apps/dentaxlab-app-e2e/package.json apps/dentaxlab-app-e2e/
 COPY apps/dentaxlab-website/package.json apps/dentaxlab-website/
 COPY libs/dentaxlab-app/util-i18n/package.json libs/dentaxlab-app/util-i18n/
 COPY libs/dentaxlab-app/data-access-auth/package.json libs/dentaxlab-app/data-access-auth/

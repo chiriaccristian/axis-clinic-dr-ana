@@ -1,0 +1,15 @@
+{
+  "name": "@org/dentaxlab-app-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@org/dentaxlab-app",
+      "@org/dentaxlab-api"
+    ],
+    "tags": [
+      "scope:dentaxlab-app",
+      "type:e2e"
+    ]
+  }
+}

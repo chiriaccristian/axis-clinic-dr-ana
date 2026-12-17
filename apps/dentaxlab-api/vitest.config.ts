@@ -11,9 +11,13 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}'],
     reporters: ['default'],
     coverage: {
+      enabled: true,
       reportsDirectory: './test-output/vitest/coverage',
-      provider: 'v8',
+      provider: 'v8' as const,
+      reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.ts'],
+      exclude: ['src/**/*.spec.ts', 'src/**/test-db.ts'],
+      // Report only: main.ts is wiring, covered by the e2e flows.
     },
   },
 });
