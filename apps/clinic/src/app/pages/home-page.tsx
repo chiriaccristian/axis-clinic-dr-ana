@@ -188,29 +188,34 @@ export function HomePage() {
         </Container>
       </Section>
 
-      <Section tone="wine" className="py-14 text-center md:py-20">
-        <Container>
-          <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-normal tracking-[-0.02em] text-[#f9efea] md:text-[46px]">
-            {closing.title}
-          </h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-[16px] leading-[1.7] text-[#f3e3dd]">
-            {closing.text}
-          </p>
-          <div className="mx-auto mt-7 flex max-w-[420px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-            <Action
-              link={closing.primary}
-              className={cn(buttonBase, buttonStyles.cream)}
-            />
-            <Action
-              link={closing.secondary}
-              className={cn(buttonBase, buttonStyles.creamOutline)}
-            />
-          </div>
-          <p className="m-0 mt-7 font-serif text-[20px] text-[#f3e3dd] italic">
-            {closing.place}
-          </p>
-        </Container>
-      </Section>
+      <section aria-labelledby="home-closing-title" className="bg-ivory">
+        <div className="mx-auto bg-wine py-14 text-center text-[#f9efea] md:py-20 lg:w-[min(1180px,calc(100%-96px))]">
+          <Container>
+            <h2
+              id="home-closing-title"
+              className="m-0 font-serif text-[34px] leading-[1.08] font-normal tracking-[-0.02em] text-[#f9efea] md:text-[46px]"
+            >
+              {closing.title}
+            </h2>
+            <p className="mx-auto mt-4 max-w-[560px] text-[16px] leading-[1.7] text-[#f3e3dd]">
+              {closing.text}
+            </p>
+            <div className="mx-auto mt-7 flex max-w-[420px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+              <Action
+                link={closing.primary}
+                className={cn(buttonBase, buttonStyles.cream)}
+              />
+              <Action
+                link={closing.secondary}
+                className={cn(buttonBase, buttonStyles.creamOutline)}
+              />
+            </div>
+            <p className="m-0 mt-7 font-serif text-[20px] text-[#f3e3dd] italic">
+              {closing.place}
+            </p>
+          </Container>
+        </div>
+      </section>
       <PageFooter />
     </PageShell>
   );
