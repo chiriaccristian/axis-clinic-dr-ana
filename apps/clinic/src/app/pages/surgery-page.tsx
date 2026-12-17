@@ -3,6 +3,7 @@ import {
   brand,
   doctor,
   paths,
+  portraits,
   surgery,
   surgeryCollaborationId,
   surgeryHub,
@@ -175,6 +176,7 @@ export function SurgeryPage() {
         subtitle={surgeryHub.doctor.subtitle}
         paragraphs={surgeryHub.doctor.paragraphs}
         link={surgeryHub.doctor.link}
+        image={portraits.surgery}
       />
 
       {/* Collaborations with dentists and clinics. */}

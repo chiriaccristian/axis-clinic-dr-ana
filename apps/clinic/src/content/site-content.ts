@@ -161,6 +161,8 @@ export interface ResponsiveImage {
   height: number;
   /** Tailwind object-position class used when the image is cropped. */
   positionClass: string;
+  /** Alternative text when it differs from the default portrait description. */
+  alt?: string;
 }
 
 export const portraits = {
@@ -179,6 +181,15 @@ export const portraits = {
     width: 768,
     height: 1159,
     positionClass: 'object-[center_12%]',
+  },
+  /** Dr. Ana during an oral surgery procedure (surgery hub doctor block). */
+  surgery: {
+    base: '/dr-ana-chirurgie',
+    widths: [480, 768, 953],
+    width: 768,
+    height: 1331,
+    positionClass: 'object-[center_15%]',
+    alt: 'Dr. Ana Gavrilița, cu lupe chirurgicale, în timpul unei intervenții de chirurgie orală',
   },
 } satisfies Record<string, ResponsiveImage>;
 

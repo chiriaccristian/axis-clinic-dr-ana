@@ -29,7 +29,10 @@ export function DoctorPhoto({
       <source type="image/webp" srcSet={srcSet('webp')} sizes={sizes} />
       <img
         src={`${image.base}.jpg`}
-        alt={`${doctor.fullName}, ${doctor.title.toLowerCase()}, ${brand.city}`}
+        alt={
+          image.alt ??
+          `${doctor.fullName}, ${doctor.title.toLowerCase()}, ${brand.city}`
+        }
         width={image.width}
         height={image.height}
         fetchPriority={priority ? 'high' : 'auto'}
