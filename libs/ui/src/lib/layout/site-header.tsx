@@ -6,6 +6,10 @@ import { Container } from './container';
 export interface NavLink {
   id: string;
   label: string;
+  /** Full link target (e.g. `/despre`). Without it the link is `#id` on the current page. */
+  href?: string;
+  /** Marks the link of the page or section being viewed. */
+  current?: boolean;
 }
 
 export interface SiteHeaderProps {
@@ -83,12 +87,16 @@ export function SiteHeader({
             menuOpen ? 'flex' : 'hidden',
           )}
         >
-          {links.map(({ id, label }) => (
+          {links.map(({ id, label, href, current }) => (
             <a
               key={id}
-              href={`${linkHrefBase}#${id}`}
+              href={href ?? `${linkHrefBase}#${id}`}
+              aria-current={current ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}
-              className="whitespace-nowrap hover:text-wine"
+              className={cn(
+                'whitespace-nowrap hover:text-wine',
+                current && 'text-wine underline underline-offset-8',
+              )}
             >
               {label}
             </a>

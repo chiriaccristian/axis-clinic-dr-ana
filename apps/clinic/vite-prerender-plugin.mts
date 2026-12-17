@@ -4,30 +4,18 @@ import { pathToFileURL } from 'node:url';
 import type { Plugin } from 'vite';
 
 const SSG_FLAG = 'CLINIC_SSG';
-const SITE_URL = 'https://drana.ro';
-const CLINIC_NAME = 'Facial Harmony Clinic by Dr. Ana';
-const CLINIC_ADDRESS = {
-  '@type': 'PostalAddress',
-  streetAddress: 'Strada Cosminului nr. 13',
-  addressLocality: 'Galați',
-  addressRegion: 'Galați',
-  addressCountry: 'RO',
-};
 
-interface PrerenderProcedure {
-  slug: string;
+interface PrerenderPage {
+  path: string;
   title: string;
-  metaTitle: string;
-  metaDescription: string;
-  intro: string;
-  details: string[];
-  alternateNames?: string[];
-  faq?: { question: string; answer: string }[];
+  description: string;
+  schemas: object[];
 }
 
 interface ServerEntry {
   render: (url: string) => string;
-  procedures: PrerenderProcedure[];
+  prerenderPages: () => PrerenderPage[];
+  siteUrl: string;
 }
 
 function replaceTag(html: string, pattern: RegExp, replacement: string) {
@@ -42,86 +30,57 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;');
 }
 
-function buildProcedureHead(html: string, procedure: PrerenderProcedure) {
-  const url = `${SITE_URL}/proceduri/${procedure.slug}`;
-  const title = escapeHtml(procedure.metaTitle);
-  const description = escapeHtml(procedure.metaDescription);
+function canonicalUrl(siteUrl: string, path: string) {
+  return path === '/' ? `${siteUrl}/` : `${siteUrl}${path}`;
+}
 
-  let head = replaceTag(
-    html,
-    /<title>[\s\S]*?<\/title>/,
-    `<title>${title}</title>`,
-  );
-  head = replaceTag(
-    head,
-    /<meta name="description" content="[^"]*" \/>/,
-    `<meta name="description" content="${description}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${url}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<meta property="og:url" content="[^"]*" \/>/,
-    `<meta property="og:url" content="${url}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<meta property="og:title" content="[^"]*" \/>/,
-    `<meta property="og:title" content="${title}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<meta property="og:description" content="[^"]*" \/>/,
-    `<meta property="og:description" content="${description}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<meta name="twitter:title" content="[^"]*" \/>/,
-    `<meta name="twitter:title" content="${title}" />`,
-  );
-  head = replaceTag(
-    head,
-    /<meta name="twitter:description" content="[^"]*" \/>/,
-    `<meta name="twitter:description" content="${description}" />`,
-  );
-
-  const schemas: object[] = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'MedicalProcedure',
-      name: `${procedure.title} în Galați`,
-      ...(procedure.alternateNames?.length
-        ? { alternateName: procedure.alternateNames }
-        : {}),
-      description: procedure.metaDescription,
-      url,
-      howPerformed: procedure.intro,
-      provider: {
-        '@type': 'MedicalClinic',
-        name: CLINIC_NAME,
-        url: `${SITE_URL}/`,
-        telephone: '+40 756 599 985',
-        address: CLINIC_ADDRESS,
-      },
-    },
+/** Sets title, description, canonical and social tags, and appends the page's JSON-LD. */
+function buildHead(html: string, page: PrerenderPage, siteUrl: string) {
+  const url = canonicalUrl(siteUrl, page.path);
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const tags: [RegExp, string][] = [
+    [/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`],
+    [
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${description}" />`,
+    ],
+    [
+      /<link rel="canonical" href="[^"]*" \/>/,
+      `<link rel="canonical" href="${url}" />`,
+    ],
+    [
+      /<meta property="og:url" content="[^"]*" \/>/,
+      `<meta property="og:url" content="${url}" />`,
+    ],
+    [
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:title" content="${title}" />`,
+    ],
+    [
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:description" content="${description}" />`,
+    ],
+    [
+      /<meta name="twitter:title" content="[^"]*" \/>/,
+      `<meta name="twitter:title" content="${title}" />`,
+    ],
+    [
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:description" content="${description}" />`,
+    ],
   ];
+  const withTags = tags.reduce(
+    (current, [pattern, replacement]) =>
+      replaceTag(current, pattern, replacement),
+    html,
+  );
 
-  if (procedure.faq?.length) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: procedure.faq.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: { '@type': 'Answer', text: item.answer },
-      })),
-    });
+  if (!page.schemas.length) {
+    return withTags;
   }
 
-  const scripts = schemas
+  const scripts = page.schemas
     .map(
       (schema) =>
         `  <script type="application/ld+json">\n${JSON.stringify(
@@ -132,7 +91,7 @@ function buildProcedureHead(html: string, procedure: PrerenderProcedure) {
     )
     .join('\n');
 
-  return head.replace('</head>', `${scripts}\n  </head>`);
+  return withTags.replace('</head>', `${scripts}\n  </head>`);
 }
 
 function injectAppHtml(html: string, appHtml: string) {
@@ -142,16 +101,18 @@ function injectAppHtml(html: string, appHtml: string) {
   );
 }
 
-function buildLegalHead(html: string, title: string, url: string) {
-  return replaceTag(
-    replaceTag(
-      html,
-      /<title>[\s\S]*?<\/title>/,
-      `<title>${title} | ${CLINIC_NAME}</title>`,
-    ),
-    /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${SITE_URL}${url}" />`,
-  );
+function buildSitemap(
+  pages: PrerenderPage[],
+  siteUrl: string,
+  lastmod: string,
+) {
+  const urls = pages
+    .map(
+      (page) =>
+        `  <url>\n    <loc>${canonicalUrl(siteUrl, page.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+    )
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 export function prerenderPlugin(): Plugin {
@@ -192,47 +153,30 @@ export function prerenderPlugin(): Plugin {
           readFile(join(distDir, 'index.html'), 'utf8'),
         ]);
 
-        const { procedures } = entry;
+        const pages = entry.prerenderPages();
 
+        for (const page of pages) {
+          const html = buildHead(
+            injectAppHtml(template, entry.render(page.path)),
+            page,
+            entry.siteUrl,
+          );
+          const file =
+            page.path === '/'
+              ? join(distDir, 'index.html')
+              : join(distDir, page.path.slice(1), 'index.html');
+
+          await mkdir(dirname(file), { recursive: true });
+          await writeFile(file, html);
+        }
+
+        const lastmod = new Date().toISOString().slice(0, 10);
         await writeFile(
-          join(distDir, 'index.html'),
-          injectAppHtml(template, entry.render('/')),
+          join(distDir, 'sitemap.xml'),
+          buildSitemap(pages, entry.siteUrl, lastmod),
         );
 
-        let pages = 1;
-
-        for (const procedure of procedures) {
-          const html = buildProcedureHead(
-            injectAppHtml(
-              template,
-              entry.render(`/proceduri/${procedure.slug}`),
-            ),
-            procedure,
-          );
-          const file = join(distDir, 'proceduri', procedure.slug, 'index.html');
-
-          await mkdir(dirname(file), { recursive: true });
-          await writeFile(file, html);
-          pages += 1;
-        }
-
-        for (const legalPage of [
-          ['politica-de-confidentialitate', 'Politica de confidențialitate'],
-          ['termeni-si-conditii', 'Termeni și condiții'],
-        ] as const) {
-          const [slug, title] = legalPage;
-          const html = buildLegalHead(
-            injectAppHtml(template, entry.render(`/${slug}`)),
-            title,
-            `/${slug}`,
-          );
-          const file = join(distDir, slug, 'index.html');
-          await mkdir(dirname(file), { recursive: true });
-          await writeFile(file, html);
-          pages += 1;
-        }
-
-        this.info(`pre-randate ${pages} pagini`);
+        this.info(`pre-randate ${pages.length} pagini`);
       } finally {
         delete process.env[SSG_FLAG];
       }

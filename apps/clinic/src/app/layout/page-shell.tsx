@@ -1,0 +1,130 @@
+import { ReactNode } from 'react';
+import { Container, SiteFooter, SiteHeader, TopBar } from '@org/ui';
+import {
+  brand,
+  footer,
+  NavKey,
+  navLinks,
+  whatsappHref,
+} from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
+
+const DEFAULT_WHATSAPP_MESSAGE =
+  'Bună ziua! Aș dori să programez o consultație.';
+
+/** Opens WhatsApp with a prepared message and records the booking conversion. */
+export function openWhatsApp(message: string = DEFAULT_WHATSAPP_MESSAGE) {
+  const href = whatsappHref(message);
+  trackBookingConversion('whatsapp', () => {
+    window.location.href = href;
+  });
+}
+
+const socialLinkClass =
+  'inline-flex items-center text-rose transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose';
+
+function SocialLinks() {
+  return (
+    <>
+      <a
+        href={brand.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Vezi ${brand.fullName} pe Instagram`}
+        className={socialLinkClass}
+      >
+        <svg
+          aria-hidden="true"
+          className="h-7 w-7 text-topbar md:h-6 md:w-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </a>
+      <a
+        href={brand.facebook}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Vezi ${brand.fullName} pe Facebook`}
+        className={`ml-3 ${socialLinkClass}`}
+      >
+        <svg
+          aria-hidden="true"
+          className="h-7 w-7 text-topbar md:h-6 md:w-6"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M13.5 21v-8h2.75l.42-3h-3.17V8.08c0-.87.24-1.46 1.5-1.46h1.8V3.94c-.31-.04-1.38-.14-2.63-.14-2.6 0-4.38 1.59-4.38 4.51V10H7v3h2.79v8h3.71Z" />
+        </svg>
+      </a>
+    </>
+  );
+}
+
+export interface PageShellProps {
+  /** Navigation entry of the page being viewed. */
+  current?: NavKey;
+  /** Message prefilled when the header button opens WhatsApp. */
+  whatsappMessage?: string;
+  children: ReactNode;
+}
+
+/** Top bar, header and main area shared by every page of the site. */
+export function PageShell({
+  current,
+  whatsappMessage,
+  children,
+}: PageShellProps) {
+  return (
+    <div className="overflow-hidden">
+      <TopBar
+        left={
+          <>
+            <span className="block md:inline">{brand.name}</span>{' '}
+            <span className="block md:inline">
+              {brand.subtitle} · {brand.city}
+            </span>
+          </>
+        }
+        right={<SocialLinks />}
+      />
+      <SiteHeader
+        logoSrc={brand.logoSrc}
+        name={brand.name}
+        subtitle={brand.subtitle}
+        links={navLinks.map((link) => ({
+          ...link,
+          current: link.id === current,
+        }))}
+        ctaLabel="Contactează-mă"
+        onCtaClick={() => openWhatsApp(whatsappMessage)}
+        homeHref="/"
+      />
+      <main id="top">{children}</main>
+    </div>
+  );
+}
+
+/** Site footer on its own band, for pages that do not end with the contact section. */
+export function PageFooter() {
+  return (
+    <div className="bg-ivory">
+      <Container>
+        <SiteFooter
+          copyright={footer.copyright}
+          backToTopLabel={footer.backToTopLabel}
+          instagramHref={brand.instagram}
+          facebookHref={brand.facebook}
+          legalName={footer.legalName}
+          vatId={footer.vatId}
+          location={footer.location}
+        />
+      </Container>
+    </div>
+  );
+}

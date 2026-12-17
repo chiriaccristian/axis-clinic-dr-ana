@@ -119,13 +119,319 @@ export const promo = {
     'Bună ziua! Am văzut ofertele lunii decembrie și aș dori să fac o programare / să pun câteva întrebări.',
 };
 
-export const navLinks = [
-  { id: 'despre', label: 'Despre Dr. Ana' },
-  { id: 'servicii', label: 'Proceduri' },
-  { id: 'filozofie', label: 'Abordare' },
-  { id: 'recenzii', label: 'Recenzii' },
-  { id: 'contact', label: 'Contact' },
+/** Site paths. Every page links through these, so a path changes in one place. */
+export const paths = {
+  home: '/',
+  about: '/despre',
+  contact: '/contact',
+  aesthetics: '/estetica-faciala',
+  surgery: '/chirurgie-maxilo-faciala',
+} as const;
+
+export function aestheticsProcedurePath(slug: string) {
+  return `${paths.aesthetics}/${slug}`;
+}
+
+export function surgeryServicePath(slug: string) {
+  return `${paths.surgery}/${slug}`;
+}
+
+export type NavKey = 'about' | 'aesthetics' | 'surgery' | 'contact';
+
+export const navLinks: { id: NavKey; label: string; href: string }[] = [
+  { id: 'about', label: 'Despre Dr. Ana', href: paths.about },
+  { id: 'aesthetics', label: 'Estetică facială', href: paths.aesthetics },
+  { id: 'surgery', label: 'Chirurgie maxilo-facială', href: paths.surgery },
+  { id: 'contact', label: 'Contact', href: paths.contact },
 ];
+
+export const doctor = {
+  name: 'Dr. Ana',
+  fullName: 'Dr. Ana Gavrilița',
+  title: 'Medic specialist chirurgie orală și maxilo-facială',
+  training:
+    'Experiență clinică și chirurgicală formată în spitalele universitare din Chişinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+};
+
+/** Colour family of a direction; `sage` is kept for a future dental direction. */
+export type DirectionTone = 'beige' | 'slate' | 'sage';
+
+export interface Direction {
+  id: 'aesthetics' | 'surgery';
+  href: string;
+  tone: DirectionTone;
+  kicker: string;
+  title: string;
+  titleEm: string;
+  highlights: string[];
+  cta: string;
+}
+
+/** The doors on the home page, one per line of work. */
+export const directions: Direction[] = [
+  {
+    id: 'aesthetics',
+    href: paths.aesthetics,
+    tone: 'beige',
+    kicker: 'Facial Harmony by Dr. Ana',
+    title: 'Estetică',
+    titleEm: 'facială',
+    highlights: [
+      'Toxină botulinică (Botox)',
+      'Augmentarea buzelor',
+      'Sculptra, mezoterapie, biorevitalizare',
+      'Remodelare facială, hiperhidroză',
+    ],
+    cta: 'Descoperă procedurile',
+  },
+  {
+    id: 'surgery',
+    href: paths.surgery,
+    tone: 'slate',
+    kicker: 'Pentru pacienți și pentru medici stomatologi',
+    title: 'Chirurgie orală',
+    titleEm: 'și maxilo-facială',
+    highlights: [
+      'Extracții și chirurgie dento-alveolară',
+      'Implantologie și chirurgie preimplantară',
+      'Patologie orală și maxilo-facială',
+    ],
+    cta: 'Descoperă serviciile',
+  },
+];
+
+export const home = {
+  metaTitle: 'Dr. Ana | Estetică facială și chirurgie maxilo-facială în Galați',
+  metaDescription:
+    'Dr. Ana, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială (botox, buze, Sculptra, biorevitalizare) și chirurgie orală (extracții, molari de minte, implanturi, sinus lift).',
+  title: 'Precizie medicală.',
+  titleEm: 'Respect pentru fiecare pacient.',
+  intro: `${doctor.name}, medic specialist în chirurgie orală și maxilo-facială, Galați. Alege direcția care te interesează.`,
+  facts: [
+    { title: 'Formare', text: doctor.training },
+    {
+      title: 'Consultație',
+      text: 'Fiecare tratament pornește de la o consultație și un plan explicat pe înțeles.',
+    },
+    {
+      title: 'Galați',
+      text: 'Consultații cu programare. Estetica, la cabinetul actual. Chirurgia, în clinici partenere.',
+    },
+  ],
+};
+
+export const aesthetics = {
+  metaTitle: 'Facial Harmony Clinic by Dr. Ana | Medicină estetică în Galați',
+  metaDescription:
+    'Medicină estetică în Galați: botox (toxină botulinică), augmentarea buzelor cu acid hialuronic, Sculptra și biorevitalizare, cu rezultate naturale. Consultație gratuită la Dr. Ana.',
+};
+
+export interface SurgeryService {
+  slug: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  summary: string;
+  intro: string;
+  items: string[];
+  indications: string[];
+  consultation: string;
+  recovery: string;
+  faq: ProcedureFaq[];
+}
+
+/**
+ * Oral and maxillofacial surgery. No prices: the interventions take place in
+ * partner clinics and the cost is set after the consultation.
+ */
+export const surgery = {
+  metaTitle: 'Chirurg maxilo-facial în Galați | Chirurgie orală | Dr. Ana',
+  metaDescription:
+    'Chirurgie orală și maxilo-facială în Galați: extracții dentare și molari de minte incluși, chisturi, rezecții apicale, implanturi dentare, sinus lift și augmentări osoase.',
+  title: 'Chirurgie orală și',
+  titleEm: 'maxilo-facială în Galați',
+  intro:
+    'Evaluare și tratament chirurgical pentru dinți, maxilare și sinus, cu legătură directă cu medicul tău stomatolog.',
+  facts: [
+    'Consultație și plan explicat înainte de orice intervenție',
+    'Intervenții în clinici partenere din Galați, stabilite la programare',
+    'Costul se stabilește după consultație, în funcție de caz',
+  ],
+  whatsappMessage:
+    'Bună ziua! Aș dori o consultație de chirurgie orală și maxilo-facială.',
+  dentistsLabel: 'Ești medic stomatolog?',
+  collaboration: {
+    kicker: 'Pentru medici stomatologi și clinici',
+    title: 'Colaborare între specialități',
+    text: 'Pentru cabinetele care au nevoie de chirurgie orală și maxilo-facială pentru pacienții lor. Pacientul revine la tine pentru continuarea tratamentului.',
+    cta: 'Să discutăm o colaborare',
+    steps: [
+      {
+        title: 'Evaluarea cazului',
+        text: 'Consultație de specialitate și stabilirea indicației chirurgicale, după particularitățile fiecărui caz.',
+      },
+      {
+        title: 'Planificarea intervenției',
+        text: 'Planul chirurgical se coordonează cu medicul curant, cu etapele de tratament stabilite clar.',
+      },
+      {
+        title: 'Continuitatea tratamentului',
+        text: 'Pacientul revine la medicul curant pentru continuarea tratamentului stomatologic, după caz.',
+      },
+    ],
+  },
+  howItWorks: [
+    {
+      title: 'Scrie-ne pe WhatsApp',
+      text: 'Stabilim data consultației. Nu evaluez cazuri prin mesaje sau fotografii.',
+    },
+    {
+      title: 'Consultația',
+      text: 'Examinare, radiografie panoramică sau CBCT, indicație și plan.',
+    },
+    {
+      title: 'Intervenția și controlul',
+      text: 'Instrucțiuni scrise pentru acasă și programare de control.',
+    },
+  ],
+  services: [
+    {
+      slug: 'extractii',
+      title: 'Extracții și chirurgie dento-alveolară',
+      metaTitle:
+        'Extracții dentare și molari de minte în Galați | Chirurgie orală',
+      metaDescription:
+        'Extracții dentare simple și complexe, odontectomii (molari de minte incluși), chistectomii și rezecții apicale în Galați, cu medic specialist în chirurgie orală și maxilo-facială.',
+      summary:
+        'Extracții simple și complexe, molari de minte incluși, chisturi și rezecții apicale.',
+      intro:
+        'Intervenții pentru dinții care nu mai pot fi păstrați, pentru molarii de minte rămași în os și pentru leziunile de la rădăcina dinților. Se fac de obicei cu anestezie locală.',
+      items: [
+        'Extracții dentare simple și complexe',
+        'Odontectomii simple și complexe (inclusiv molarii de minte incluși)',
+        'Chistectomii',
+        'Rezecții apicale',
+      ],
+      indications: [
+        'Molar de minte inclus sau parțial erupt, cu inflamații repetate',
+        'Dinte sau rădăcină care nu mai poate fi tratată',
+        'Chist vizibil pe radiografie',
+        'Infecție care persistă la vârful rădăcinii după tratamentul de canal',
+      ],
+      consultation:
+        'Examinez zona, evaluăm împreună radiografia panoramică sau CBCT-ul și îți explic indicația, riscurile și pașii. Dacă te-a trimis medicul tău stomatolog, planul îl stabilim împreună cu el.',
+      recovery:
+        'Primele zile pot aduce umflătură și disconfort, diferit de la caz la caz. Primești instrucțiuni scrise pentru acasă și o programare de control.',
+      faq: [
+        {
+          question: 'Am nevoie de radiografie înainte?',
+          answer:
+            'Da. Pentru majoritatea intervențiilor e nevoie de o radiografie panoramică, iar pentru molarii de minte incluși uneori de un CBCT.',
+        },
+        {
+          question: 'Revin apoi la medicul meu stomatolog?',
+          answer:
+            'Da. După intervenție îți continui tratamentul la medicul tău, cu care comunic direct.',
+        },
+      ],
+    },
+    {
+      slug: 'implantologie',
+      title: 'Implantologie și chirurgie preimplantară',
+      metaTitle: 'Implant dentar, sinus lift și adiție osoasă în Galați',
+      metaDescription:
+        'Inserare de implanturi dentare, sinus lift intern și extern și augmentări osoase în Galați, planificate pe CBCT împreună cu medicul tău stomatolog.',
+      summary:
+        'Implanturi dentare, sinus lift intern și extern, augmentări osoase.',
+      intro:
+        'Înlocuirea dinților lipsă cu implanturi și pregătirea osului atunci când nu este suficient pentru un implant.',
+      items: [
+        'Inserare de implanturi dentare',
+        'Sinus lift intern și extern',
+        'Augmentări osoase',
+      ],
+      indications: [
+        'Unul sau mai mulți dinți lipsă',
+        'Os insuficient în înălțime sau grosime',
+        'Sinus maxilar coborât în zona dinților laterali de sus',
+      ],
+      consultation:
+        'Evaluăm osul pe CBCT și stabilim, împreună cu medicul care va face lucrarea protetică, dacă implantul se poate pune direct sau e nevoie mai întâi de augmentare ori sinus lift.',
+      recovery:
+        'Implantul are nevoie de o perioadă de vindecare înainte de lucrarea finală. Durata se stabilește individual, după tipul intervenției și calitatea osului.',
+      faq: [
+        {
+          question: 'Cine face coroana pe implant?',
+          answer:
+            'De obicei medicul tău stomatolog. Eu mă ocup de partea chirurgicală și țin legătura cu el pe tot parcursul.',
+        },
+        {
+          question: 'Când e nevoie de sinus lift?',
+          answer:
+            'Când între creasta osoasă și sinusul maxilar nu există destul os pentru un implant în zona dinților laterali de sus.',
+        },
+      ],
+    },
+    {
+      slug: 'patologie-orala',
+      title: 'Patologie orală și maxilo-facială',
+      metaTitle:
+        'Patologie orală și sinuzită maxilară de cauză dentară | Galați',
+      metaDescription:
+        'Evaluarea și tratamentul chirurgical al patologiei orale și faciale și al sinuzitelor maxilare în Galați, cu medic specialist în chirurgie orală și maxilo-facială.',
+      summary:
+        'Tratamentul chirurgical al sinuzitelor maxilare și al altor afecțiuni orale și faciale.',
+      intro:
+        'Evaluarea și tratamentul chirurgical al afecțiunilor care pornesc de la dinți și maxilare și pot ajunge la sinus sau la țesuturile feței.',
+      items: [
+        'Tratamentul chirurgical al sinuzitelor maxilare',
+        'Evaluarea și tratamentul chirurgical al patologiei orale și faciale',
+      ],
+      indications: [
+        'Sinuzită maxilară legată de un dinte sau de o intervenție dentară',
+        'Leziune a mucoasei bucale care nu se vindecă',
+        'Umflătură sau formațiune la nivelul maxilarelor',
+      ],
+      consultation:
+        'Stabilim cauza pe baza examinării și a imagisticii. Unele cazuri cer investigații suplimentare sau colaborarea cu alte specialități, de exemplu ORL.',
+      recovery:
+        'Recuperarea depinde de tipul intervenției. Îți explic dinainte ce urmează și rămânem în legătură la controalele post-operatorii.',
+      faq: [
+        {
+          question: 'Pot veni fără trimitere?',
+          answer:
+            'Da. Poți cere direct o consultație, iar dacă ai un medic stomatolog curant, îl implicăm în plan.',
+        },
+      ],
+    },
+  ] satisfies SurgeryService[],
+};
+
+export const aboutPage = {
+  metaTitle:
+    'Despre Dr. Ana | Medic specialist chirurgie orală și maxilo-facială',
+  metaDescription:
+    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială la Facial Harmony by Dr. Ana și chirurgie orală în clinici partenere.',
+  paragraphs: [
+    `Medic specialist în chirurgie orală și maxilo-facială. ${doctor.training}`,
+    'Lucrez pe două direcții: estetică facială, la Facial Harmony by Dr. Ana, și chirurgie orală și maxilo-facială, în colaborare cu clinici din Galați.',
+    'Îmi place să explic cu răbdare, să ascult cu atenție și să construiesc împreună cu fiecare pacient un plan potrivit pentru el.',
+  ],
+};
+
+export const contactPage = {
+  metaTitle: 'Contact și programări | Dr. Ana, Galați',
+  metaDescription:
+    'Programări pentru estetică facială și chirurgie orală și maxilo-facială în Galați, pe WhatsApp sau telefonic. Colaborări pentru medici stomatologi.',
+  title: 'Programări',
+  intro:
+    'Spune-ne ce te interesează. Programarea se face pe WhatsApp sau telefonic.',
+  aestheticsWhatsapp:
+    'Bună ziua! Aș dori o programare pentru estetică facială.',
+  surgeryLocation: 'În clinici partenere din Galați, stabilite la programare',
+  dentistsTitle: 'Medici stomatologi',
+  dentistsText: 'Colaborări și trimiteri de pacienți',
+};
 
 export const procedures: Procedure[] = [
   {

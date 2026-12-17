@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { AppRoutes } from './app/app';
 
-export { procedures } from './content/site-content';
+export { prerenderPages, siteUrl } from './prerender-pages';
 
 export function render(url: string): string {
   return renderToString(

@@ -5,14 +5,17 @@ import {
   SectionHeading,
   SectionLabel,
 } from '@org/ui';
-import { Procedure, priceFrom } from '../../content/site-content';
+import {
+  Procedure,
+  aestheticsProcedurePath,
+  priceFrom,
+} from '../../content/site-content';
 
 export interface ServicesSectionProps {
   procedures: Procedure[];
 }
 
 export function ServicesSection({ procedures }: ServicesSectionProps) {
-
   return (
     <Section
       id="servicii"
@@ -42,7 +45,7 @@ export function ServicesSection({ procedures }: ServicesSectionProps) {
               description={procedure.description}
               price={priceFrom(procedure)}
               action="Detalii procedură"
-              href={`/proceduri/${procedure.slug}`}
+              href={aestheticsProcedurePath(procedure.slug)}
               featured={index % 2 !== 0}
             />
           ))}

@@ -1,0 +1,125 @@
+import { ReactNode } from 'react';
+import { Container, cn } from '@org/ui';
+import { paths, surgery } from '../../content/site-content';
+import { openWhatsApp } from '../layout/page-shell';
+
+export const surgeryButtonClass =
+  'inline-flex cursor-pointer items-center border-0 bg-slate px-[22px] py-[15px] text-[12px] text-white no-underline transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
+
+const outlineButtonClass =
+  'inline-flex items-center border border-slate px-[22px] py-[14px] text-[12px] text-slate no-underline hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+export interface SurgeryHeroProps {
+  crumbs: Crumb[];
+  title: ReactNode;
+  intro: string;
+  whatsappMessage: string;
+}
+
+/** Light blue-grey hero shared by the surgery hub and its service pages. */
+export function SurgeryHero({
+  crumbs,
+  title,
+  intro,
+  whatsappMessage,
+}: SurgeryHeroProps) {
+  return (
+    <section className="bg-slate-soft py-12 text-[#2c3743] md:py-20">
+      <Container className="grid items-end gap-10 md:grid-cols-[1.2fr_0.8fr]">
+        <div>
+          <nav
+            aria-label="Navigare secundară"
+            className="mb-5 text-[13px] text-slate-muted"
+          >
+            {crumbs.map((crumb, index) => (
+              <span key={crumb.label}>
+                {index > 0 ? ' / ' : null}
+                {crumb.href ? (
+                  <a href={crumb.href} className="text-[#2c3743] underline">
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span aria-current="page">{crumb.label}</span>
+                )}
+              </span>
+            ))}
+          </nav>
+          <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-normal tracking-[-0.03em] md:text-[56px]">
+            {title}
+          </h1>
+          <p className="mt-5 max-w-[60ch] text-[17px] leading-[1.6] text-slate-text">
+            {intro}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={surgeryButtonClass}
+              onClick={() => openWhatsApp(whatsappMessage)}
+            >
+              Programează o consultație
+            </button>
+            <a
+              href={`${paths.surgery}#colaborare`}
+              className={outlineButtonClass}
+            >
+              {surgery.dentistsLabel}
+            </a>
+          </div>
+        </div>
+        <ul className="m-0 grid list-none gap-2.5 p-0 text-[14px] text-slate">
+          {surgery.facts.map((fact) => (
+            <li key={fact} className="border-t border-[#c3cdd7] pt-2.5">
+              {fact}
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  );
+}
+
+export interface StepListProps {
+  steps: { title: string; text: string }[];
+  className?: string;
+}
+
+export function StepList({ steps, className }: StepListProps) {
+  return (
+    <ol className={cn('m-0 grid list-none gap-6 p-0', className)}>
+      {steps.map((step) => (
+        <li key={step.title} className="border-t-2 border-slate-muted pt-4">
+          <h3 className="m-0 mb-1.5 text-[17px] font-semibold text-slate">
+            {step.title}
+          </h3>
+          <p className="m-0 text-[15px] leading-[1.7] text-slate-text">
+            {step.text}
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function SurgeryHeading({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <h2
+      className={cn(
+        'm-0 font-serif text-[34px] leading-[1.05] font-normal tracking-[-0.02em] text-ink md:text-[44px]',
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
+}

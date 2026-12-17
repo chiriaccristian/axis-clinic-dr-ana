@@ -4,3 +4,16 @@
 
 /* Tailwind scans the shared UI library for class names as well. */
 @source '../../../libs/ui/src';
+
+/* Colours of the two lines of work on the home page and the surgery pages.
+   Aesthetics keeps the clinic palette; surgery uses a light blue-grey family. */
+@theme {
+  --color-beige: #ede3d7;
+  --color-slate-soft: #e2e7ec;
+  --color-slate-pale: #eef1f4;
+  --color-slate-line: #d5dce3;
+  --color-slate: #3e4c5a;
+  --color-slate-muted: #56677a;
+  --color-slate-text: #4a5866;
+  --color-sage: #e3e8e1;
+}
