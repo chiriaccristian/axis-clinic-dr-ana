@@ -589,7 +589,7 @@ export const surgery = {
       consultation:
         'Examinez zona, evaluăm împreună radiografia panoramică sau CBCT-ul și îți explic indicația, riscurile și pașii. Dacă te-a trimis medicul tău stomatolog, planul îl stabilim împreună cu el.',
       recovery:
-        'Primele zile pot aduce umflătură și disconfort, diferit de la caz la caz. Primești instrucțiuni scrise pentru acasă și o programare de control.',
+        'Primele zile pot aduce edem și disconfort, diferit de la caz la caz. Primești instrucțiuni scrise pentru acasă și o programare de control.',
       faq: [
         {
           question: 'Am nevoie de radiografie înainte?',
@@ -658,7 +658,7 @@ export const surgery = {
       indications: [
         'Sinuzită maxilară legată de un dinte sau de o intervenție dentară',
         'Leziune a mucoasei bucale care nu se vindecă',
-        'Umflătură sau formațiune la nivelul maxilarelor',
+        'Edem sau formațiune la nivelul maxilarelor',
       ],
       consultation:
         'Stabilim cauza pe baza examinării și a imagisticii. Unele cazuri cer investigații suplimentare sau colaborarea cu alte specialități, de exemplu ORL.',
@@ -1217,9 +1217,9 @@ export const procedures: Procedure[] = [
           'Acidul hialuronic se resoarbe treptat, iar rezultatul durează, de regulă, între 6 și 12 luni, în funcție de produs, de cantitate și de metabolismul fiecărei persoane.',
       },
       {
-        question: 'Cât timp sunt umflate buzele după procedură?',
+        question: 'Cât timp durează edemul buzelor după procedură?',
         answer:
-          'Umflarea și eventualele vânătăi sunt temporare și se reduc, de obicei, în câteva zile. Forma finală se apreciază după aproximativ două săptămâni.',
+          'Edemul și eventualele vânătăi sunt temporare și se reduc, de obicei, în câteva zile. Forma finală se apreciază după aproximativ două săptămâni.',
       },
       {
         question: 'Rezultatul arată natural?',
@@ -1244,7 +1244,7 @@ export const procedures: Procedure[] = [
       'Rezultatele se dezvoltă treptat, pe parcursul săptămânilor și lunilor; aspectul imediat după injectare nu reprezintă rezultatul final.',
       'Numărul de ședințe și cantitatea de produs se stabilesc individual, în funcție de zonele tratate și răspunsul la tratament.',
       'Rezultatele pot persista până la aproximativ 2 ani, cu variații de la o persoană la alta.',
-      'Pot apărea umflare, vânătăi, sensibilitate sau noduli; riscurile, contraindicațiile și recomandările post-procedură sunt discutate la consultație.',
+      'Pot apărea edem, vânătăi, sensibilitate sau noduli; riscurile, contraindicațiile și recomandările post-procedură sunt discutate la consultație.',
     ],
     pricing: [
       {
@@ -1303,7 +1303,7 @@ export const procedures: Procedure[] = [
       {
         question: 'Este nevoie de recuperare după ședință?',
         answer:
-          'Pot apărea umflare ușoară sau sensibilitate locală, care trec de obicei în câteva zile. Activitățile obișnuite pot fi reluate rapid.',
+          'Pot apărea edem ușor sau sensibilitate locală, care trec de obicei în câteva zile. Activitățile obișnuite pot fi reluate rapid.',
       },
     ],
   },
