@@ -67,75 +67,70 @@ export function SurgeryPage() {
       ctaLabel={surgeryHub.headerCta}
       whatsappMessage={surgery.whatsappMessage}
     >
-      {/* Hero: text left, the doctor's surgery photo right (first on phones). */}
+      {/* Hero: text left, the doctor's surgery photo right; on phones the
+          photo follows the text, as on the aesthetics page. */}
       <section className={cn('bg-slate-soft py-10 md:py-14', ink)}>
-        <Container>
-          <Breadcrumbs
-            crumbs={[
-              { label: 'Acasă', href: paths.home },
-              { label: 'Chirurgie maxilo-facială' },
-            ]}
-          />
-          <div className="grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
-            <div>
-              <Kicker tone={kickerTone}>{hero.eyebrow}</Kicker>
-              <h1 className="m-0 font-serif text-[38px] leading-[1.05] font-normal tracking-[-0.03em] md:text-[54px]">
-                {hero.title} <em>{hero.titleEm}</em>
-              </h1>
-              <p className="m-0 mt-5 max-w-[60ch] text-[16px] leading-[1.7] text-slate-text md:text-[17px]">
-                {hero.intro}
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  className={cn(buttonBase, surgeryButtons.solid)}
-                  onClick={() => bookConsultation('hero')}
-                >
-                  {hero.primary}
-                </button>
-                <a
-                  href={collaborationHref}
-                  className={cn(buttonBase, surgeryButtons.outline)}
-                  onClick={track('omf_collaboration_click', {
-                    section: 'hero',
-                    method: 'anchor',
-                  })}
-                >
-                  {hero.secondary}
-                </a>
-              </div>
-              <ul className="m-0 mt-8 grid list-none gap-2.5 p-0 text-[14px] leading-[1.5] text-slate">
-                {hero.facts.map((fact) => (
-                  <li key={fact} className="border-t border-[#c3cdd7] pt-2.5">
-                    {fact}
-                  </li>
-                ))}
-              </ul>
+        <Container className="grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
+          <div>
+            <Breadcrumbs
+              crumbs={[
+                { label: 'Acasă', href: paths.home },
+                { label: 'Chirurgie maxilo-facială' },
+              ]}
+            />
+            <Kicker tone={kickerTone}>{hero.eyebrow}</Kicker>
+            <h1 className="m-0 font-serif text-[38px] leading-[1.05] font-normal tracking-[-0.03em] md:text-[54px]">
+              {hero.title} <em>{hero.titleEm}</em>
+            </h1>
+            <p className="m-0 mt-5 max-w-[60ch] text-[16px] leading-[1.7] text-slate-text md:text-[17px]">
+              {hero.intro}
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                className={cn(buttonBase, surgeryButtons.solid)}
+                onClick={() => bookConsultation('hero')}
+              >
+                {hero.primary}
+              </button>
+              <a
+                href={collaborationHref}
+                className={cn(buttonBase, surgeryButtons.outline)}
+                onClick={track('omf_collaboration_click', {
+                  section: 'hero',
+                  method: 'anchor',
+                })}
+              >
+                {hero.secondary}
+              </a>
             </div>
-            <figure className="order-first m-0 md:order-none">
-              <div className="mx-auto aspect-[4/5] w-full max-w-[460px] bg-slate-pale md:max-w-none">
-                <DoctorPhoto
-                  image={portraits.surgery}
-                  sizes="(max-width: 800px) 100vw, 40vw"
-                  priority
-                />
-              </div>
-              <figcaption className="mx-auto mt-3 max-w-[460px] md:max-w-none">
-                <strong className="block font-serif text-[20px] font-normal">
-                  {doctor.fullName}
-                </strong>
-                <span className="block text-[14px] text-slate-muted">
-                  {surgeryHub.doctor.subtitle}
-                </span>
-                <a
-                  href={surgeryHub.doctor.link.href}
-                  className={cn(textLink, 'font-semibold')}
-                >
-                  {surgeryHub.doctor.link.label}&nbsp;
-                  <span aria-hidden="true">→</span>
-                </a>
-              </figcaption>
-            </figure>
+            <ul className="m-0 mt-8 grid list-none gap-2.5 p-0 text-[14px] leading-[1.5] text-slate">
+              {hero.facts.map((fact) => (
+                <li key={fact} className="border-t border-[#c3cdd7] pt-2.5">
+                  {fact}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 border-t border-[#c3cdd7] pt-4 text-[14px] leading-[1.5] text-slate-muted">
+              <strong className="block font-serif text-[19px] font-normal text-slate">
+                {doctor.fullName}
+              </strong>
+              <span className="block">{surgeryHub.doctor.subtitle}</span>
+              <a
+                href={surgeryHub.doctor.link.href}
+                className={cn(textLink, 'font-semibold')}
+              >
+                {surgeryHub.doctor.link.label}&nbsp;
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+          <div className="mx-auto aspect-[2/3] w-full max-w-[380px] bg-slate-pale md:max-w-[420px]">
+            <DoctorPhoto
+              image={portraits.surgery}
+              sizes="(max-width: 800px) 100vw, 40vw"
+              priority
+            />
           </div>
         </Container>
       </section>
