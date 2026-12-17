@@ -137,7 +137,7 @@ export function HomePage() {
 
       <section
         aria-label="Specializări"
-        className="grid md:grid-cols-2 lg:min-h-[540px] lg:grid-cols-[1fr_0.9fr_1fr]"
+        className="mx-auto grid md:grid-cols-2 lg:min-h-[640px] lg:w-[min(1180px,calc(100%-96px))] lg:grid-cols-[1fr_0.9fr_1fr]"
       >
         {first ? <Door direction={first} /> : null}
         <figure className="relative order-first m-0 flex h-[480px] flex-col bg-blush md:col-span-2 md:h-[600px] lg:order-none lg:col-span-1 lg:h-auto">
