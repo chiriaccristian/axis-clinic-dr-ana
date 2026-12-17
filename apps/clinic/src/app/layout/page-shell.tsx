@@ -71,6 +71,8 @@ export interface PageShellProps {
   current?: NavKey;
   /** Message prefilled when the header button opens WhatsApp. */
   whatsappMessage?: string;
+  /** Header button text; defaults to the label used across the site. */
+  ctaLabel?: string;
   children: ReactNode;
 }
 
@@ -78,6 +80,7 @@ export interface PageShellProps {
 export function PageShell({
   current,
   whatsappMessage,
+  ctaLabel = 'Contactează-mă',
   children,
 }: PageShellProps) {
   return (
@@ -101,7 +104,7 @@ export function PageShell({
           ...link,
           current: link.id === current,
         }))}
-        ctaLabel="Contactează-mă"
+        ctaLabel={ctaLabel}
         onCtaClick={() => openWhatsApp(whatsappMessage)}
         homeHref="/"
       />

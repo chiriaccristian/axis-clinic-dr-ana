@@ -192,6 +192,7 @@ export interface Direction {
   kicker: string;
   title: string;
   titleEm: string;
+  description: string;
   highlights: string[];
   cta: string;
 }
@@ -205,11 +206,14 @@ export const directions: Direction[] = [
     kicker: 'Facial Harmony by Dr. Ana',
     title: 'Estetică',
     titleEm: 'facială',
+    description:
+      'Tratamente medicale pentru frumusețea și naturalețea chipului.',
     highlights: [
-      'Toxină botulinică (Botox)',
+      'Toxină botulinică',
       'Augmentarea buzelor',
-      'Sculptra, mezoterapie, biorevitalizare',
-      'Remodelare facială, hiperhidroză',
+      'Remodelare facială',
+      'Biostimulare și biorevitalizare',
+      'Tratamentul hiperhidrozei',
     ],
     cta: 'Descoperă procedurile',
   },
@@ -217,46 +221,84 @@ export const directions: Direction[] = [
     id: 'surgery',
     href: paths.surgery,
     tone: 'slate',
-    kicker: 'Pentru pacienți și pentru medici stomatologi',
+    kicker: 'Pentru pacienți și parteneri medicali',
     title: 'Chirurgie orală',
     titleEm: 'și maxilo-facială',
+    description:
+      'Expertiză chirurgicală pentru sănătatea orală și maxilo-facială.',
     highlights: [
-      'Extracții și chirurgie dento-alveolară',
-      'Implantologie și chirurgie preimplantară',
+      'Extracții chirurgicale',
+      'Chirurgie dento-alveolară',
+      'Implantologie',
+      'Chirurgie preimplantară',
       'Patologie orală și maxilo-facială',
     ],
     cta: 'Descoperă serviciile',
   },
 ];
 
+export interface HomeLink {
+  label: string;
+  /** A page or anchor; without it the link opens WhatsApp with `whatsapp`. */
+  href?: string;
+  whatsapp?: string;
+}
+
+const bookingWhatsapp = 'Bună ziua! Aș dori să programez o consultație.';
+const collaborationWhatsapp =
+  'Bună ziua! Sunt medic stomatolog și aș dori să discutăm o colaborare.';
+
+/** Id of the collaboration column on the home page, target of the collaboration buttons. */
+export const homeCollaborationId = 'colaborari';
+
 export const home = {
-  metaTitle: 'Dr. Ana | Estetică facială și chirurgie maxilo-facială în Galați',
+  metaTitle: 'Dr. Ana Gavrilița | Chirurgie OMF și Estetică Facială Galați',
   metaDescription:
-    'Dr. Ana, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială (botox, buze, Sculptra, biorevitalizare) și chirurgie orală (extracții, molari de minte, implanturi, sinus lift).',
+    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Implantologie, estetică facială și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  bookingWhatsapp,
+  eyebrow: `${doctor.fullName} · ${brand.city}`,
   title: 'Precizie medicală.',
   titleEm: 'Încredere. Continuitate.',
   intro:
-    'De la sănătatea orală la armonia facială, construim soluții medicale prin experiență, precizie și colaborare interdisciplinară.',
+    'Chirurgie orală și maxilo-facială, implantologie și estetică facială. Experiență medicală, tratamente personalizate și colaborare interdisciplinară.',
+  primaryCta: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+  secondaryCta: {
+    label: 'Colaborări medicale',
+    href: `#${homeCollaborationId}`,
+  },
+  photoCaption: {
+    name: doctor.fullName,
+    title: 'Medic specialist în chirurgie orală și maxilo-facială',
+  },
   facts: [
     {
-      title: 'Experiență și precizie',
-      text: 'Medic specialist în chirurgie orală și maxilo-facială, cu experiență clinică și chirurgicală în centre universitare din Chișinău, Galați și Iași.',
+      title: 'Experiență medicală',
+      text: 'Experiență clinică și chirurgicală dobândită în centre universitare din Chișinău, Galați și Iași, precum și în practica privată.',
+      link: { label: 'Despre Dr. Ana', href: paths.about },
     },
     {
-      title: 'Îngrijire personalizată',
-      text: 'De la estetica facială la intervenții chirurgicale complexe. Soluții medicale adaptate nevoilor fiecărui pacient.',
-      link: { label: 'Programează o consultație', href: paths.contact },
+      title: 'Pentru pacienți',
+      text: 'Consultații de specialitate și tratamente adaptate nevoilor tale. O abordare medicală bazată pe precizie, transparență și încredere.',
+      link: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
     },
     {
-      title: 'Parteneriate medicale',
-      text: 'Colaborez cu medici stomatologi și clinici pentru gestionarea cazurilor chirurgicale și dezvoltarea unor planuri de tratament multidisciplinare.',
-      link: { label: 'Hai să colaborăm', href: `${paths.surgery}#colaborare` },
+      id: homeCollaborationId,
+      title: 'Pentru medici și clinici',
+      text: 'Colaborări în chirurgie orală și maxilo-facială, implantologie și gestionarea cazurilor complexe. Suport chirurgical pentru practica dumneavoastră.',
+      link: { label: 'Discută o colaborare', whatsapp: collaborationWhatsapp },
     },
-  ] as {
-    title: string;
-    text: string;
-    link?: { label: string; href: string };
-  }[],
+  ] as { id?: string; title: string; text: string; link: HomeLink }[],
+  closing: {
+    title: 'Primul pas este o conversație.',
+    text: 'Fie că ai nevoie de o consultație sau cauți un partener medical, sunt aici pentru a discuta.',
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Discută o colaborare',
+      whatsapp: collaborationWhatsapp,
+    },
+    place: 'Galați, România',
+  },
 };
 
 export const aesthetics = {
