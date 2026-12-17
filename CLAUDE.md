@@ -1,59 +1,125 @@
 # CLAUDE.md
 
-Instructions for AI agents writing code in this repository.
+Instructions for AI agents working in this repository.
 Detailed rules per area: `.claude/rules/` (backend, frontend, testing, GDPR).
+Specialised subagents, one per product: `.claude/agents/` (see "Subagents" below).
 
-## Project
+## What this repository holds
 
-- **Today:** a presentation website for a single doctor.
-- **Direction:** a platform that, alongside the presentation site, offers a **CRM for any doctor** (patients, appointments, consultations, documents, notifications).
-- **Nothing is hardcoded for a single doctor.** Name, specialty, services, prices, schedule, colors and copy come from configuration/data.
+One Nx monorepo, two businesses, three products. The owner (Cristian) talks in
+**Romanian**; answer him in Romanian, keep code and code comments in English.
+
+| Product                                   | Folder                                                 | Nx project                | Domain                                            | Deploy                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------ | ------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **drana.ro** – Facial Harmony Clinic site | `apps/clinic`                                          | `@org/clinic`             | drana.ro                                          | `deploy.yml` → cPanel (FTP), on `main`                                                                         |
+| **DentaXLab website** – presentation page | `apps/dentaxlab-website`                               | `@org/dentaxlab-website`  | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                            |
+| **DentaXLab app** – CRM for dental labs   | `apps/crm`, `libs/crm/*`, `apps/api`, `packages/api/*` | `@org/crm`, `@org/api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-cloud-run.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
+
+Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
+`packages/shared/models` (`@org/models`, types + validation shared by CRM and API),
+`packages/shared/test-utils`.
+
+### 1. drana.ro – "Facial Harmony Clinic by Dr. Ana"
+
+- Presentation site of **Dr. Ana Gavrilița**, oral and maxillofacial surgeon, Galați.
+  Legal entity: AXIS CLINIC BY DR ANA SRL.
+- Two directions on one domain: **estetică facială** (Facial Harmony, with prices)
+  and **chirurgie maxilo-facială** (no prices: she operates in partner clinics).
+  Long term: umbrella "Harmony Clinic by Dr. Ana" (Dental / Surgical / Facial Harmony).
+- Booking is via **WhatsApp** on the single brand number (plus phone and e-mail);
+  there is no online booking backend. Contact e-mail: `contact@drana.ro`.
+- All copy, prices, contact data, tracking IDs and the seasonal promo live in
+  `apps/clinic/src/content/site-content.ts`. Pages are pre-rendered at build.
+- Romanian medical advertising rules (CMR code of ethics) apply: informative tone,
+  no promised results or guarantees, no before/after or patient photos without
+  written consent, the doctor's image not tied to discounts, no medical advice or
+  consultations over WhatsApp.
+- Tracking (GTM, GA4, Google Ads) loads only after cookie consent (Consent Mode v2).
+
+### 2. DentaXLab website – dentaxlab.ro
+
+- One static, pre-rendered page that presents the DentaXLab app to dental labs.
+  Copy and contact in `apps/dentaxlab-website/src/content/site-content.ts`.
+- Production only (no test environment). Details: `apps/dentaxlab-website/README.md`.
+
+### 3. DentaXLab app – CRM for dental technician laboratories
+
+- Replaces a lab's monthly Excel work register: works (orders) per doctor-client,
+  work items priced from the lab's services catalog, technicians per work, QR labels,
+  payment status. Planned next: payments, monthly reports, Excel history import.
+- **Tenant = one laboratory.** Roles (`Role` in `packages/shared/models`):
+  `super_admin` (platform owner, no tenant), `manager` (lab manager), `technician`.
+- **Mobile-first**: it is used mostly on phones.
+- The Express API (`apps/api`) also serves the CRM build in the container image.
 
 ## Stack and limits
 
-Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React 19 + react-router-dom 6 + Vite 8 + Tailwind 4 · Express 4 + esbuild · Vitest 4, Supertest, Playwright · ESLint 9 flat config, Prettier.
+Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React 19 + react-router-dom 6 + Vite 8 + Tailwind 4 · Express 4 + esbuild · PostgreSQL (Cloud SQL) + Drizzle ORM / drizzle-kit · Google Cloud Storage for files · Brevo for transactional e-mail · Vitest 4 (PGlite for DB tests), Supertest, Playwright · ESLint 9 flat config, Prettier.
 
 - **No major version upgrades** (React Router 7, Express 5, etc.) and no new dependencies without explaining why and getting approval.
-- The database, ORM, authentication and email/SMS providers are **not chosen yet**. Propose options with trade-offs and wait for a decision; until then, domain code depends on repository interfaces.
+- Authentication is in-house (`packages/api/auth`, httpOnly cookie sessions). Don't swap providers without a decision.
+
+## Branches, PRs and releases
+
+- Feature PRs target **`develop`**. `develop` deploys the API + CRM to the test environment.
+- `main` is production for all three products. Because `develop` carries unreleased
+  CRM work, a **site-only release** (drana.ro or dentaxlab.ro) is a branch from `main`
+  with cherry-picks, PR'd to `main`, plus the same change to `develop`.
+- `deploy.yml` and `deploy-cloud-run.yml` ignore `apps/dentaxlab-website/**`;
+  the website workflow runs only for its own folder.
+- Cristian is the PR author on GitHub: assign him, don't request his review (it fails).
+- CI (`ci.yml`): `nx format:check`, `tools/check-dockerfile-workspaces.mjs`,
+  `nx run-many -t lint test build typecheck`. A new workspace package must also be
+  added to `deploy/cloud-run/Dockerfile`.
 
 ## Monorepo organization
 
-- Run `npx nx show projects` and `npx nx graph` before writing code; don't assume project names.
-- `apps/` contain only composition (routing, bootstrap, config). Logic lives in `libs/` or `packages/`.
+- Run `npx nx show projects` before writing code; don't assume project names (they carry the `@org/` prefix).
+- Naming rule for new apps: `apps/<product>-<role>` (role: website/app/api/admin/mobile), workflow `deploy-<same-name>.yml`, own libs under `libs/<app-name>/*`. Existing `clinic`, `crm`, `api` keep their names until a rename is decided.
+- `apps/` contain only composition (routing, bootstrap, config). Logic lives in `libs/` or `packages/` (the two presentation sites keep their sections inside the app).
 - Library types and what they may import:
   - `feature-*` → `ui`, `data-access`, `util`
   - `ui-*` → only `util` (no data fetching)
   - `data-access-*` → `util` and shared types
   - `util-*` → nothing internal
 - Types and validation schemas shared by frontend and backend live in `packages/shared/*` (single source of truth).
-- Boundaries are enforced with Nx tags (`scope:public-site`, `scope:crm`, `scope:api`, `scope:shared`, `type:*`) and `@nx/enforce-module-boundaries`.
+- Boundaries are enforced with Nx tags (`scope:*`, `type:*`) and `@nx/enforce-module-boundaries`.
 - Cross-project imports only via the package name (`@org/...`), never via relative paths that leave the project.
 - New projects only through Nx generators (`npx nx g @nx/react:lib ...`, `npx nx g @nx/node:lib ...`).
+- Don't restyle `@org/ui` for one product: it is shared by drana.ro and the CRM.
 
 ## Commands
 
 ```bash
-npx nx serve <project>
-npx nx test <project>
-npx nx lint <project>
-npx nx e2e <project-e2e>
-npx nx affected -t lint test build     # must pass before calling a task done
+npx nx serve @org/clinic                 # drana.ro, http://localhost:4200
+npx nx serve @org/crm                    # CRM, http://localhost:4300
+npx nx serve @org/dentaxlab-website      # dentaxlab.ro, http://localhost:4400
+npx nx serve @org/api
+npx nx run-many -t lint test build typecheck -p <project>
+npx nx affected -t lint test build typecheck   # must pass before calling a task done
 npx nx format:write
 ```
 
-## Target architecture: multi-doctor CRM
+Set `NX_NO_CLOUD=true` in the sandbox. The pinned Playwright needs
+`executablePath: '/opt/pw-browsers/chromium'` there. drana.ro and dentaxlab.ro
+can't be reached from the sandbox: the owner checks the live sites.
 
-1. **Multi-tenancy:** each doctor/practice is a tenant. Every business entity has a `tenantId`, and tenant filtering happens in the repository, not the controller.
-2. **Two surfaces:** a public site per doctor (no authentication) and the CRM app (authenticated, roles `owner` / `doctor` / `assistant`).
-3. **CRM domains**, each as a `feature` / `data-access` / API set: patients, appointments and calendar, consultations/medical records, documents, services and pricing, notifications, practice settings.
-4. **Authorization is checked on the server** at every endpoint (role + tenant). The frontend only hides UI.
+## Subagents
+
+| Agent               | Use it for                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `drana-website`     | anything in `apps/clinic` (drana.ro)                                                 |
+| `dentaxlab-website` | anything in `apps/dentaxlab-website` (dentaxlab.ro)                                  |
+| `dentaxlab-app`     | the CRM: `apps/crm`, `libs/crm/*`, `apps/api`, `packages/api/*`, `packages/shared/*` |
 
 ## General conventions
 
 - No `any` (use `unknown` + narrowing), no `@ts-ignore`.
-- Code in **English**; user-facing text in **Romanian**, through translation keys.
+- Code in **English**; user-facing text in **Romanian** (CRM through translation keys in `libs/crm/util-i18n`; the sites keep copy in their `site-content.ts`).
 - Files `kebab-case`, components `PascalCase`, hooks `useCamelCase`.
 - No leftover `console.log`.
+- Business data (names, prices, contacts, copy, colours) comes from content/config files or the database, not from components.
+- Test data and examples are always fictional; never put real patient or real lab-client names in the repo.
 
 ## How to work
 
