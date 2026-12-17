@@ -82,9 +82,9 @@ export function AboutPage() {
               {hero.subtitle}
             </p>
           </div>
-          <div className="mx-auto aspect-[3/4] w-full max-w-[440px] bg-blush md:col-start-2 md:row-span-4 md:row-start-1 md:max-w-none">
+          <div className="mx-auto aspect-[2/3] w-full max-w-[420px] bg-blush md:col-start-2 md:row-span-4 md:row-start-1 md:max-w-none">
             <DoctorPhoto
-              image={portraits.aesthetics}
+              image={portraits.doctor}
               sizes="(max-width: 800px) 100vw, 45vw"
               priority
             />
