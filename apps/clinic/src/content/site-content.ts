@@ -68,7 +68,7 @@ export const brand = {
   topbarLeft: 'Facial Harmony Clinic by Dr. Ana · Galați',
   phone: '+40 756 599 985',
   whatsapp: '40756599985',
-  email: 'facial.harmony@drana.ro',
+  email: 'contact@drana.ro',
   addressName: 'ELIA Clinic',
   address: 'Strada Cosminului nr. 13',
   mapsHref:
@@ -119,13 +119,1021 @@ export const promo = {
     'Bună ziua! Am văzut ofertele lunii decembrie și aș dori să fac o programare / să pun câteva întrebări.',
 };
 
-export const navLinks = [
-  { id: 'despre', label: 'Despre Dr. Ana' },
-  { id: 'servicii', label: 'Proceduri' },
-  { id: 'filozofie', label: 'Abordare' },
-  { id: 'recenzii', label: 'Recenzii' },
-  { id: 'contact', label: 'Contact' },
+/** Site paths. Every page links through these, so a path changes in one place. */
+export const paths = {
+  home: '/',
+  about: '/despre',
+  contact: '/contact',
+  aesthetics: '/estetica-faciala',
+  surgery: '/chirurgie-maxilo-faciala',
+} as const;
+
+export function aestheticsProcedurePath(slug: string) {
+  return `${paths.aesthetics}/${slug}`;
+}
+
+export function surgeryServicePath(slug: string) {
+  return `${paths.surgery}/${slug}`;
+}
+
+export type NavKey = 'about' | 'aesthetics' | 'surgery' | 'contact';
+
+export const navLinks: { id: NavKey; label: string; href: string }[] = [
+  { id: 'about', label: 'Despre Dr. Ana', href: paths.about },
+  { id: 'aesthetics', label: 'Estetică facială', href: paths.aesthetics },
+  { id: 'surgery', label: 'Chirurgie maxilo-facială', href: paths.surgery },
+  { id: 'contact', label: 'Contact', href: paths.contact },
 ];
+
+export const doctor = {
+  name: 'Dr. Ana',
+  fullName: 'Dr. Ana Gavrilița',
+  title: 'Medic specialist chirurgie orală și maxilo-facială',
+  training:
+    'Experiență clinică și chirurgicală formată în spitalele universitare din Chişinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+};
+
+export interface ResponsiveImage {
+  /** Path prefix; files are `<base>-<width>.avif|webp` and `<base>.jpg`. */
+  base: string;
+  widths: number[];
+  width: number;
+  height: number;
+  /** Tailwind object-position class used when the image is cropped. */
+  positionClass: string;
+  /** Alternative text when it differs from the default portrait description. */
+  alt?: string;
+}
+
+export const portraits = {
+  /** Portrait on the aesthetics page hero. */
+  aesthetics: {
+    base: '/profil',
+    widths: [480, 768, 1024],
+    width: 768,
+    height: 1024,
+    positionClass: 'object-[center_18%]',
+  },
+  /** Portrait on the home page and the about page. */
+  doctor: {
+    base: '/dr-ana-portret',
+    widths: [480, 768, 1020],
+    width: 768,
+    height: 1159,
+    positionClass: 'object-[center_12%]',
+  },
+  /** Dr. Ana during an oral surgery procedure (surgery hub doctor block). */
+  surgery: {
+    base: '/dr-ana-chirurgie',
+    widths: [480, 768, 953],
+    width: 768,
+    height: 1331,
+    positionClass: 'object-[center_15%]',
+    alt: 'Dr. Ana Gavrilița, cu lupe chirurgicale, în timpul unei intervenții de chirurgie orală',
+  },
+} satisfies Record<string, ResponsiveImage>;
+
+/** Colour family of a direction; `sage` is kept for a future dental direction. */
+export type DirectionTone = 'beige' | 'slate' | 'sage';
+
+export interface Direction {
+  id: 'aesthetics' | 'surgery';
+  href: string;
+  tone: DirectionTone;
+  kicker: string;
+  title: string;
+  titleEm: string;
+  description: string;
+  highlights: string[];
+  cta: string;
+}
+
+/** The doors on the home page, one per line of work. */
+export const directions: Direction[] = [
+  {
+    id: 'aesthetics',
+    href: paths.aesthetics,
+    tone: 'beige',
+    kicker: 'Facial Harmony by Dr. Ana',
+    title: 'Estetică',
+    titleEm: 'facială',
+    description:
+      'Tratamente medicale pentru frumusețea și naturalețea chipului.',
+    highlights: [
+      'Toxină botulinică',
+      'Augmentarea buzelor',
+      'Remodelare facială',
+      'Biostimulare și biorevitalizare',
+      'Tratamentul hiperhidrozei',
+    ],
+    cta: 'Descoperă procedurile',
+  },
+  {
+    id: 'surgery',
+    href: paths.surgery,
+    tone: 'slate',
+    kicker: 'Pentru pacienți și parteneri medicali',
+    title: 'Chirurgie orală',
+    titleEm: 'și maxilo-facială',
+    description:
+      'Expertiză chirurgicală pentru sănătatea orală și maxilo-facială.',
+    highlights: [
+      'Extracții chirurgicale',
+      'Chirurgie dento-alveolară',
+      'Implantologie',
+      'Chirurgie preimplantară',
+      'Patologie orală și maxilo-facială',
+    ],
+    cta: 'Descoperă serviciile',
+  },
+];
+
+export interface HomeLink {
+  label: string;
+  /** A page or anchor; without it the link opens WhatsApp with `whatsapp`. */
+  href?: string;
+  whatsapp?: string;
+}
+
+const bookingWhatsapp = 'Bună ziua! Aș dori să programez o consultație.';
+const collaborationWhatsapp =
+  'Bună ziua! Sunt medic stomatolog și aș dori să discutăm o colaborare.';
+
+/** Id of the collaboration column on the home page, target of the collaboration buttons. */
+export const homeCollaborationId = 'colaborari';
+
+export const home = {
+  metaTitle: 'Dr. Ana Gavrilița | Chirurgie OMF și Estetică Facială Galați',
+  metaDescription:
+    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Implantologie, estetică facială și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  bookingWhatsapp,
+  title: 'Precizie medicală.',
+  titleEm: 'Încredere. Continuitate.',
+  intro:
+    'Chirurgie orală și maxilo-facială, implantologie și estetică facială. Experiență medicală, tratamente personalizate și colaborare interdisciplinară.',
+  photoCaption: {
+    name: doctor.fullName,
+    title: 'Medic specialist în chirurgie orală și maxilo-facială',
+  },
+  facts: [
+    {
+      title: 'Experiență medicală',
+      text: 'Experiență clinică și chirurgicală dobândită în centre universitare din Chișinău, Galați și Iași, precum și în practica privată.',
+      link: { label: 'Despre Dr. Ana', href: paths.about },
+    },
+    {
+      title: 'Pentru pacienți',
+      text: 'Consultații de specialitate și tratamente adaptate nevoilor tale. O abordare medicală bazată pe precizie, transparență și încredere.',
+      link: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    },
+    {
+      id: homeCollaborationId,
+      title: 'Pentru medici și clinici',
+      text: 'Colaborări în chirurgie orală și maxilo-facială, implantologie și gestionarea cazurilor complexe. Suport chirurgical pentru practica dumneavoastră.',
+      link: { label: 'Discută o colaborare', whatsapp: collaborationWhatsapp },
+    },
+  ] as { id?: string; title: string; text: string; link: HomeLink }[],
+  closing: {
+    title: 'Primul pas este o conversație.',
+    text: 'Fie că ai nevoie de o consultație sau cauți un partener medical, sunt aici pentru a discuta.',
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Discută o colaborare',
+      whatsapp: collaborationWhatsapp,
+    },
+    place: 'Galați, România',
+  },
+};
+
+/** Anchor of the procedures grid on the aesthetics page. */
+export const aestheticsProceduresId = 'proceduri-estetice';
+
+/**
+ * Aesthetics page (/estetica-faciala). Prices, slugs and procedure pages come
+ * from `procedures`; `cards` only adjusts the short copy shown on this page.
+ */
+export const aesthetics = {
+  metaTitle: 'Estetică Facială Galați | Facial Harmony by Dr. Ana',
+  metaDescription:
+    'Estetică facială în Galați cu Dr. Ana Gavrilița. Augmentarea buzelor, biorevitalizare, remodelare facială și tratamente personalizate.',
+  headerCta: 'Programează o consultație',
+  whatsappMessage:
+    'Bună ziua! Doresc să programez o consultație de estetică facială. Îmi puteți comunica disponibilitatea dumneavoastră?',
+  hero: {
+    eyebrow: 'Facial Harmony by Dr. Ana',
+    title: 'Estetică facială în Galați',
+    tagline: 'Chipul tău, cu grijă.',
+    intro:
+      'Tratamente estetice medicale, adaptate anatomiei și proporțiilor fiecărui chip. O abordare personalizată, cu respect pentru naturalețe și expresivitate.',
+    doctorName: doctor.fullName,
+    doctorTitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    primary: 'Programează o consultație',
+    secondary: 'Descoperă procedurile',
+  },
+  procedures: {
+    eyebrow: 'Proceduri estetice medicale',
+    title: 'Un plan pentru fiecare chip.',
+    intro:
+      'Descoperă tratamentele disponibile. Indicația și planul de tratament se stabilesc în urma consultației medicale.',
+    cta: 'Detalii procedură',
+    note: 'Prețul final se stabilește în funcție de indicația medicală, produsul utilizat și planul individual de tratament.',
+    cards: {
+      'toxina-botulinica': {
+        description:
+          'Tratamentul ridurilor de expresie, adaptat anatomiei și particularităților individuale.',
+      },
+      'augmentarea-buzelor': {
+        description:
+          'Contur, volum și echilibru, în armonie cu proporțiile feței.',
+      },
+      sculptra: {
+        title: 'Sculptra – Biostimulare',
+        description:
+          'Tratament medical destinat stimulării producției de colagen.',
+      },
+      'remodelare-faciala': {
+        description:
+          'Tratamente adaptate volumelor, conturului și proporțiilor faciale.',
+      },
+      mezoterapie: {
+        description: 'Tratamente destinate hidratării și revitalizării pielii.',
+      },
+      biorevitalizare: {
+        description:
+          'Tratamente pentru îmbunătățirea calității și hidratării pielii.',
+      },
+      hiperhidroza: {
+        description:
+          'Evaluarea și tratamentul medical al transpirației excesive.',
+      },
+    } as Record<string, { title?: string; description: string }>,
+  },
+  concerns: {
+    eyebrow: 'O abordare personalizată',
+    title: 'Ce îți dorești să îmbunătățești?',
+    intro:
+      'Fiecare chip are particularități proprii. Alegerea unei proceduri începe cu înțelegerea obiectivelor tale și evaluarea medicală.',
+    items: [
+      {
+        title: 'Riduri de expresie',
+        text: 'Evaluarea liniilor de expresie și a opțiunilor terapeutice.',
+      },
+      {
+        title: 'Volumul și conturul buzelor',
+        text: 'Echilibru între formă, volum și proporțiile feței.',
+      },
+      {
+        title: 'Fermitatea pielii',
+        text: 'Evaluarea pierderii de elasticitate și a calității pielii.',
+      },
+      {
+        title: 'Conturul facial',
+        text: 'Evaluarea proporțiilor și a volumelor faciale.',
+      },
+      {
+        title: 'Piele deshidratată',
+        text: 'Opțiuni medicale pentru hidratarea și revitalizarea pielii.',
+      },
+      {
+        title: 'Transpirație excesivă',
+        text: 'Evaluarea și tratamentul hiperhidrozei localizate.',
+      },
+    ],
+    cta: 'Solicită o consultație personalizată',
+  },
+  doctor: {
+    eyebrow: 'Expertiză medicală',
+    title: 'Frumusețe privită prin anatomie.',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    paragraphs: [
+      'Abordarea mea în estetica facială pornește de la cunoașterea anatomiei, evaluarea proporțiilor și respectul pentru particularitățile individuale.',
+      'Fiecare tratament este planificat în urma unei consultații medicale, cu atenție la indicații, beneficii și riscuri.',
+    ],
+    link: {
+      label: 'Descoperă experiența mea profesională',
+      href: paths.about,
+    },
+  },
+  steps: {
+    eyebrow: 'Experiența pacientului',
+    title: 'De la consultație la îngrijirea de după.',
+    items: [
+      {
+        title: 'Consultația',
+        text: 'Discutăm despre ceea ce îți dorești și evaluăm particularitățile anatomice.',
+      },
+      {
+        title: 'Planul personalizat',
+        text: 'Stabilim indicațiile medicale, opțiunile de tratament, beneficiile, riscurile și costurile.',
+      },
+      {
+        title: 'Procedura',
+        text: 'Tratamentul se realizează conform planului medical stabilit împreună.',
+      },
+      {
+        title: 'Monitorizarea',
+        text: 'Primești recomandări postprocedură și, atunci când este indicat, o consultație de control.',
+      },
+    ],
+  },
+  reviews: {
+    /**
+     * Reviews stay hidden until their source and the right to publish them are
+     * confirmed (two have no author, three name Facebook without a link).
+     */
+    confirmed: false,
+    eyebrow: 'Experiențele pacienților',
+    title: 'Încredere construită în timp.',
+    max: 3,
+  },
+  faq: {
+    title: 'Întrebări frecvente',
+    intro:
+      'Informații utile înainte de programarea unei proceduri de estetică facială.',
+    items: [
+      {
+        question: 'Cum aleg procedura potrivită?',
+        answer:
+          'În cadrul consultației evaluăm anatomia facială, particularitățile pielii și obiectivele tale, înainte de a stabili indicația medicală.',
+      },
+      {
+        question: 'Cât costă o procedură estetică?',
+        answer:
+          'Prețurile orientative sunt afișate în secțiunea de proceduri. Costul final depinde de indicația medicală și planul individual de tratament.',
+      },
+      {
+        question: 'Procedurile sunt dureroase?',
+        answer:
+          'Disconfortul diferă în funcție de procedură și sensibilitatea individuală. Opțiunile de reducere a disconfortului se discută înaintea tratamentului.',
+      },
+      {
+        question: 'Când sunt vizibile rezultatele?',
+        answer:
+          'Rezultatele și momentul apariției acestora diferă în funcție de procedură, produsul utilizat și răspunsul individual.',
+      },
+      {
+        question: 'Există contraindicații sau riscuri?',
+        answer:
+          'Da. Fiecare procedură are indicații, contraindicații și riscuri specifice, discutate în cadrul evaluării medicale.',
+      },
+      {
+        question: 'Este necesară o consultație înainte de procedură?',
+        answer:
+          'Evaluarea medicală este necesară pentru stabilirea indicației și a planului de tratament.',
+      },
+      {
+        question: 'Unde se desfășoară procedurile?',
+        answer: `Procedurile estetice se desfășoară la ${brand.addressName}, ${brand.address}, ${brand.city}, cu programare confirmată în prealabil.`,
+      },
+      {
+        question: 'Cum mă pot programa?',
+        answer:
+          'Poți solicita o programare prin WhatsApp sau telefon, în funcție de disponibilitate.',
+      },
+    ] as ProcedureFaq[],
+  },
+  location: {
+    eyebrow: 'Locația procedurilor estetice',
+    title: 'Consultații în Galați',
+    note: 'Consultații și proceduri cu programare.',
+    cta: 'Vezi informațiile de contact',
+  },
+  closing: {
+    eyebrow: 'Facial Harmony by Dr. Ana',
+    title: 'Frumusețea începe cu o consultație.',
+    text: 'Descoperă opțiunile de tratament potrivite particularităților tale, printr-o evaluare medicală personalizată.',
+    primary: 'Programează o consultație',
+    place: `${doctor.fullName} · Galați, România`,
+  },
+};
+
+export interface SurgeryService {
+  slug: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  summary: string;
+  intro: string;
+  items: string[];
+  indications: string[];
+  consultation: string;
+  recovery: string;
+  faq: ProcedureFaq[];
+}
+
+/**
+ * Oral and maxillofacial surgery. No prices: the interventions take place in
+ * partner clinics and the cost is set after the consultation.
+ */
+export const surgery = {
+  title: 'Chirurgie orală și',
+  titleEm: 'maxilo-facială în Galați',
+  intro:
+    'Evaluare și tratament chirurgical pentru dinți, maxilare și sinus, cu legătură directă cu medicul tău stomatolog.',
+  facts: [
+    'Consultație și plan explicat înainte de orice intervenție',
+    'Intervenții în clinici partenere din Galați, stabilite la programare',
+    'Costul se stabilește după consultație, în funcție de caz',
+  ],
+  whatsappMessage:
+    'Bună ziua! Aș dori o consultație de chirurgie orală și maxilo-facială.',
+  dentistsLabel: 'Ești medic stomatolog?',
+  collaboration: {
+    kicker: 'Pentru medici stomatologi și clinici',
+    title: 'Colaborare între specialități',
+    text: 'Pentru cabinetele care au nevoie de chirurgie orală și maxilo-facială pentru pacienții lor. Pacientul revine la tine pentru continuarea tratamentului.',
+    cta: 'Să discutăm o colaborare',
+    steps: [
+      {
+        title: 'Evaluarea cazului',
+        text: 'Consultație de specialitate și stabilirea indicației chirurgicale, după particularitățile fiecărui caz.',
+      },
+      {
+        title: 'Planificarea intervenției',
+        text: 'Planul chirurgical se coordonează cu medicul curant, cu etapele de tratament stabilite clar.',
+      },
+      {
+        title: 'Continuitatea tratamentului',
+        text: 'Pacientul revine la medicul curant pentru continuarea tratamentului stomatologic, după caz.',
+      },
+    ],
+  },
+  howItWorks: [
+    {
+      title: 'Scrie-ne pe WhatsApp',
+      text: 'Stabilim data consultației. Nu evaluez cazuri prin mesaje sau fotografii.',
+    },
+    {
+      title: 'Consultația',
+      text: 'Examinare, radiografie panoramică sau CBCT, indicație și plan.',
+    },
+    {
+      title: 'Intervenția și controlul',
+      text: 'Instrucțiuni scrise pentru acasă și programare de control.',
+    },
+  ],
+  services: [
+    {
+      slug: 'extractii',
+      title: 'Extracții și chirurgie dento-alveolară',
+      metaTitle:
+        'Extracții dentare și molari de minte în Galați | Chirurgie orală',
+      metaDescription:
+        'Extracții dentare simple și complexe, odontectomii (molari de minte incluși), chistectomii și rezecții apicale în Galați, cu medic specialist în chirurgie orală și maxilo-facială.',
+      summary:
+        'Extracții simple și complexe, molari de minte incluși, chisturi și rezecții apicale.',
+      intro:
+        'Intervenții pentru dinții care nu mai pot fi păstrați, pentru molarii de minte rămași în os și pentru leziunile de la rădăcina dinților. Se fac de obicei cu anestezie locală.',
+      items: [
+        'Extracții dentare simple și complexe',
+        'Odontectomii simple și complexe (inclusiv molarii de minte incluși)',
+        'Chistectomii',
+        'Rezecții apicale',
+      ],
+      indications: [
+        'Molar de minte inclus sau parțial erupt, cu inflamații repetate',
+        'Dinte sau rădăcină care nu mai poate fi tratată',
+        'Chist vizibil pe radiografie',
+        'Infecție care persistă la vârful rădăcinii după tratamentul de canal',
+      ],
+      consultation:
+        'Examinez zona, evaluăm împreună radiografia panoramică sau CBCT-ul și îți explic indicația, riscurile și pașii. Dacă te-a trimis medicul tău stomatolog, planul îl stabilim împreună cu el.',
+      recovery:
+        'Primele zile pot aduce edem și disconfort, diferit de la caz la caz. Primești instrucțiuni scrise pentru acasă și o programare de control.',
+      faq: [
+        {
+          question: 'Am nevoie de radiografie înainte?',
+          answer:
+            'Da. Pentru majoritatea intervențiilor e nevoie de o radiografie panoramică, iar pentru molarii de minte incluși uneori de un CBCT.',
+        },
+        {
+          question: 'Revin apoi la medicul meu stomatolog?',
+          answer:
+            'Da. După intervenție îți continui tratamentul la medicul tău, cu care comunic direct.',
+        },
+      ],
+    },
+    {
+      slug: 'implantologie',
+      title: 'Implantologie și chirurgie preimplantară',
+      metaTitle: 'Implant dentar, sinus lift și adiție osoasă în Galați',
+      metaDescription:
+        'Inserare de implanturi dentare, sinus lift intern și extern și augmentări osoase în Galați, planificate pe CBCT împreună cu medicul tău stomatolog.',
+      summary:
+        'Implanturi dentare, sinus lift intern și extern, augmentări osoase.',
+      intro:
+        'Înlocuirea dinților lipsă cu implanturi și pregătirea osului atunci când nu este suficient pentru un implant.',
+      items: [
+        'Inserare de implanturi dentare',
+        'Sinus lift intern și extern',
+        'Augmentări osoase',
+      ],
+      indications: [
+        'Unul sau mai mulți dinți lipsă',
+        'Os insuficient în înălțime sau grosime',
+        'Sinus maxilar coborât în zona dinților laterali de sus',
+      ],
+      consultation:
+        'Evaluăm osul pe CBCT și stabilim, împreună cu medicul care va face lucrarea protetică, dacă implantul se poate pune direct sau e nevoie mai întâi de augmentare ori sinus lift.',
+      recovery:
+        'Implantul are nevoie de o perioadă de vindecare înainte de lucrarea finală. Durata se stabilește individual, după tipul intervenției și calitatea osului.',
+      faq: [
+        {
+          question: 'Cine face coroana pe implant?',
+          answer:
+            'De obicei medicul tău stomatolog. Eu mă ocup de partea chirurgicală și țin legătura cu el pe tot parcursul.',
+        },
+        {
+          question: 'Când e nevoie de sinus lift?',
+          answer:
+            'Când între creasta osoasă și sinusul maxilar nu există destul os pentru un implant în zona dinților laterali de sus.',
+        },
+      ],
+    },
+    {
+      slug: 'patologie-orala',
+      title: 'Patologie orală și maxilo-facială',
+      metaTitle:
+        'Patologie orală și sinuzită maxilară de cauză dentară | Galați',
+      metaDescription:
+        'Evaluarea și tratamentul chirurgical al patologiei orale și faciale și al sinuzitelor maxilare în Galați, cu medic specialist în chirurgie orală și maxilo-facială.',
+      summary:
+        'Tratamentul chirurgical al sinuzitelor maxilare și al altor afecțiuni orale și faciale.',
+      intro:
+        'Evaluarea și tratamentul chirurgical al afecțiunilor care pornesc de la dinți și maxilare și pot ajunge la sinus sau la țesuturile feței.',
+      items: [
+        'Tratamentul chirurgical al sinuzitelor maxilare',
+        'Evaluarea și tratamentul chirurgical al patologiei orale și faciale',
+      ],
+      indications: [
+        'Sinuzită maxilară legată de un dinte sau de o intervenție dentară',
+        'Leziune a mucoasei bucale care nu se vindecă',
+        'Edem sau formațiune la nivelul maxilarelor',
+      ],
+      consultation:
+        'Stabilim cauza pe baza examinării și a imagisticii. Unele cazuri cer investigații suplimentare sau colaborarea cu alte specialități, de exemplu ORL.',
+      recovery:
+        'Recuperarea depinde de tipul intervenției. Îți explic dinainte ce urmează și rămânem în legătură la controalele post-operatorii.',
+      faq: [
+        {
+          question: 'Pot veni fără trimitere?',
+          answer:
+            'Da. Poți cere direct o consultație, iar dacă ai un medic stomatolog curant, îl implicăm în plan.',
+        },
+      ],
+    },
+  ] satisfies SurgeryService[],
+};
+
+/** Id of the collaboration section on the about page, target of its hero button. */
+export const aboutCollaborationId = 'colaborari-medicale';
+
+/** Prepared WhatsApp message for dentists and clinics (about page, surgery hub). */
+const medicalCollaborationWhatsapp =
+  'Bună ziua! Sunt interesat(ă) de o posibilă colaborare profesională în domeniul chirurgiei orale și maxilo-faciale. Aș dori să discutăm mai multe detalii.';
+
+export const aboutPage = {
+  metaTitle: 'Dr. Ana Gavrilița | Medic Specialist Chirurgie OMF Galați',
+  metaDescription:
+    'Descoperă experiența Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Implantologie, estetică facială și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  bookingWhatsapp,
+  hero: {
+    eyebrow: 'Experiență · Precizie · Dedicare',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    tagline: 'Medicina începe cu înțelegerea pacientului.',
+    paragraphs: [
+      'Experiența mea clinică și chirurgicală s-a format în spitalele universitare din Chișinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+      'Activitatea mea îmbină expertiza chirurgicală cu estetica facială medicală, având la bază cunoașterea anatomiei, precizia și respectul pentru particularitățile fiecărui pacient.',
+      'Cred într-o medicină practicată cu responsabilitate, comunicare deschisă și colaborare interdisciplinară.',
+    ],
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Colaborări medicale',
+      href: `${paths.about}#${aboutCollaborationId}`,
+    },
+  },
+  experience: {
+    eyebrow: 'Parcurs profesional',
+    title: 'Formare și experiență',
+    intro:
+      'Experiență medicală construită în mediul universitar și în practica clinică, cu accent pe chirurgie orală, implantologie și chirurgie maxilo-facială.',
+    items: [
+      {
+        place: 'Chișinău',
+        text: 'Formare și experiență medicală în mediul universitar.',
+      },
+      { place: 'Galați', text: 'Experiență clinică și chirurgicală.' },
+      { place: 'Iași', text: 'Experiență în mediul medical universitar.' },
+      {
+        place: 'Practică medicală privată',
+        text: 'Chirurgie orală și implantologie.',
+      },
+      {
+        place: 'Facial Harmony by Dr. Ana',
+        text: 'Activitate dedicată esteticii faciale medicale și tratamentelor personalizate.',
+      },
+    ],
+  },
+  expertise: {
+    title: 'Domenii de expertiză',
+    areas: [
+      {
+        tone: 'slate',
+        title: 'Chirurgie orală și maxilo-facială',
+        text: 'Evaluarea și tratamentul afecțiunilor orale și maxilo-faciale, printr-o abordare bazată pe precizie chirurgicală și planificare individualizată.',
+        items: [
+          'Chirurgie dento-alveolară',
+          'Implantologie',
+          'Chirurgie preimplantară',
+          'Patologie orală și maxilo-facială',
+          'Gestionarea cazurilor chirurgicale complexe',
+        ],
+        link: {
+          label: 'Descoperă serviciile chirurgicale',
+          href: paths.surgery,
+        },
+      },
+      {
+        tone: 'beige',
+        title: 'Estetică facială medicală',
+        text: 'Tratamente estetice bazate pe cunoașterea anatomiei faciale, echilibru și respect pentru naturalețea fiecărui chip.',
+        items: [
+          'Armonizare facială',
+          'Tratamente injectabile',
+          'Remodelare facială',
+          'Biostimulare și biorevitalizare',
+          'Planificarea individualizată a tratamentelor',
+        ],
+        link: {
+          label: 'Descoperă procedurile estetice',
+          href: paths.aesthetics,
+        },
+      },
+    ] as {
+      tone: DirectionTone;
+      title: string;
+      text: string;
+      items: string[];
+      link: HomeLink;
+    }[],
+  },
+  principles: {
+    eyebrow: 'Abordarea mea',
+    title: 'Principiile care îmi definesc practica',
+    items: [
+      {
+        title: 'Respect pentru anatomie',
+        text: 'Fiecare decizie medicală pornește de la înțelegerea anatomiei și a particularităților individuale.',
+      },
+      {
+        title: 'Precizie medicală',
+        text: 'Evaluare atentă, planificare riguroasă și responsabilitate în fiecare etapă a tratamentului.',
+      },
+      {
+        title: 'Comunicare și transparență',
+        text: 'Pacientul trebuie să înțeleagă opțiunile, beneficiile și riscurile tratamentului propus.',
+      },
+      {
+        title: 'Colaborare interdisciplinară',
+        text: 'Cooperarea dintre specialiști pentru un plan de tratament coerent și continuitatea îngrijirii.',
+      },
+    ],
+  },
+  collaboration: {
+    eyebrow: 'Parteneriate medicale',
+    title: 'Expertiză chirurgicală pentru practica dumneavoastră.',
+    paragraphs: [
+      'Sunt deschisă colaborărilor cu medici stomatologi și clinici medicale care au nevoie de expertiză specializată în chirurgie orală și maxilo-facială.',
+      'Îmi propun să construiesc parteneriate profesionale bazate pe comunicare, responsabilitate medicală și continuitatea tratamentului pacientului.',
+    ],
+    listTitle: 'Direcții de colaborare',
+    items: [
+      'Evaluarea cazurilor chirurgicale complexe.',
+      'Chirurgie orală și implantologie.',
+      'Chirurgie preimplantară.',
+      'Planificarea interdisciplinară a tratamentelor.',
+      'Comunicarea profesională între medici.',
+      'Continuitatea îngrijirii pacientului.',
+    ],
+    link: {
+      label: 'Discută o colaborare medicală',
+      whatsapp: medicalCollaborationWhatsapp,
+    },
+  },
+  closing: {
+    title: 'Încrederea începe cu o consultație.',
+    text: 'Pentru consultații de specialitate, tratamente personalizate sau colaborări profesionale, te invit să discutăm.',
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Discută o colaborare',
+      whatsapp: medicalCollaborationWhatsapp,
+    },
+    place: 'Galați, România',
+  },
+};
+
+/** Id of the collaboration section on the surgery hub (target of its hero button). */
+export const surgeryCollaborationId = 'colaborari-medicale';
+
+/** Content of the surgery hub page only; service pages keep using `surgery`. */
+export const surgeryHub = {
+  metaTitle: 'Chirurgie Orală și Maxilo-Facială Galați | Dr. Ana Gavrilița',
+  metaDescription:
+    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Extracții complexe, implantologie și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  hero: {
+    eyebrow: `${doctor.fullName} · Medic specialist`,
+    title: 'Chirurgie orală și',
+    titleEm: 'maxilo-facială în Galați',
+    intro:
+      'De la extracții dentare la intervenții chirurgicale complexe. Evaluare de specialitate, planificare individualizată și colaborare cu medicul tău stomatolog.',
+    primary: 'Programează o consultație',
+    secondary: 'Colaborări medicale',
+    facts: [
+      'Consultație de specialitate și plan de tratament individualizat.',
+      'Intervenții chirurgicale în clinici partenere.',
+      'Comunicare și continuitate pe parcursul tratamentului.',
+    ],
+  },
+  services: {
+    title: 'Servicii de chirurgie orală și maxilo-facială',
+    intro:
+      'Evaluare și tratament chirurgical adaptat particularităților fiecărui caz.',
+    cta: 'Descoperă intervențiile',
+    cards: [
+      {
+        slug: 'extractii',
+        title: 'Chirurgie dento-alveolară',
+        items: [
+          'Extracții dentare simple și complexe.',
+          'Extracția molarilor de minte incluși.',
+          'Odontectomii simple și complexe.',
+          'Chistectomii.',
+          'Rezecții apicale.',
+        ],
+      },
+      {
+        slug: 'implantologie',
+        title: 'Implantologie și chirurgie preimplantară',
+        items: [
+          'Inserare de implanturi dentare.',
+          'Sinus lift intern și extern.',
+          'Augmentări osoase.',
+        ],
+      },
+      {
+        slug: 'patologie-orala',
+        title: 'Patologie orală și maxilo-facială',
+        items: [
+          'Tratamentul chirurgical al sinuzitelor maxilare, atunci când este indicat.',
+          'Evaluarea patologiei orale și maxilo-faciale.',
+          'Tratamentul chirurgical al afecțiunilor diagnosticate, în limita serviciilor disponibile.',
+        ],
+      },
+    ],
+  },
+  needs: {
+    eyebrow: 'Informații pentru pacienți',
+    title: 'Când ai nevoie de o consultație de chirurgie OMF?',
+    items: [
+      {
+        title: 'Molari de minte',
+        text: 'Durere, inflamație sau dificultăți asociate erupției măselelor de minte.',
+      },
+      {
+        title: 'Extracții dentare complexe',
+        text: 'Dinți incluși, rădăcini restante sau extracții care necesită evaluare chirurgicală.',
+      },
+      {
+        title: 'Implanturi dentare',
+        text: 'Evaluarea posibilității de implantare și a necesității reconstrucției osoase.',
+      },
+      {
+        title: 'Afecțiuni orale și maxilo-faciale',
+        text: 'Leziuni, formațiuni sau modificări la nivelul cavității orale și maxilarelor.',
+      },
+      {
+        title: 'Afecțiuni ale sinusului maxilar',
+        text: 'Probleme sinusale pentru care medicul recomandă o evaluare chirurgicală OMF.',
+      },
+      {
+        title: 'Recomandare de la medicul stomatolog',
+        text: 'Evaluarea unui caz care necesită tratament chirurgical de specialitate.',
+      },
+    ],
+    cta: 'Solicită o consultație de specialitate',
+  },
+  doctor: {
+    eyebrow: 'Medic specialist',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    paragraphs: [
+      'Experiență clinică și chirurgicală dobândită în spitalele universitare din Chișinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+      'Activitatea mea se bazează pe evaluare medicală atentă, precizie chirurgicală și colaborare interdisciplinară.',
+    ],
+    link: {
+      label: 'Descoperă experiența mea profesională',
+      href: paths.about,
+    },
+  },
+  collaboration: {
+    eyebrow: 'Pentru medici stomatologi și clinici',
+    title: 'Expertiză chirurgicală pentru practica dumneavoastră.',
+    paragraphs: [
+      'Colaborări profesionale în chirurgie orală și maxilo-facială, dedicate cabinetelor stomatologice și clinicilor care doresc să ofere pacienților acces la tratamente chirurgicale de specialitate.',
+      'Parteneriate bazate pe comunicare profesională, planificare interdisciplinară și respectarea relației dintre medicul curant și pacient.',
+    ],
+    benefitsTitle: 'Beneficiile colaborării',
+    benefits: [
+      {
+        title: 'Suport chirurgical specializat',
+        text: 'Evaluarea și gestionarea cazurilor care necesită intervenții chirurgicale de specialitate.',
+      },
+      {
+        title: 'Planificare interdisciplinară',
+        text: 'Coordonarea etapelor chirurgicale cu planul de tratament al medicului curant.',
+      },
+      {
+        title: 'Flexibilitate în colaborare',
+        text: 'Discutarea unui model de colaborare adaptat nevoilor și infrastructurii clinicii partenere.',
+      },
+      {
+        title: 'Continuitatea tratamentului',
+        text: 'Pacientul revine la medicul curant pentru continuarea tratamentului stomatologic, după caz.',
+      },
+    ],
+    /**
+     * Collaboration models, shown only once Dr. Ana confirms they are offered
+     * (set `modelsConfirmed` to true).
+     */
+    modelsConfirmed: false,
+    modelsTitle: 'Modele de colaborare',
+    models: [
+      {
+        title: 'Trimitere de pacienți',
+        text: 'Evaluarea și tratamentul chirurgical al pacienților îndrumați de medicul stomatolog curant.',
+      },
+      {
+        title: 'Colaborare periodică',
+        text: 'Intervenții chirurgicale în cadrul clinicii partenere, conform unui program stabilit de comun acord și în condițiile autorizărilor necesare.',
+      },
+      {
+        title: 'Colaborare pentru cazuri complexe',
+        text: 'Planificare interdisciplinară și coordonarea etapelor chirurgicale în cadrul unui tratament multidisciplinar.',
+      },
+    ],
+    primary: 'Discută o colaborare medicală',
+    secondary: 'Contact prin e-mail',
+    whatsapp: medicalCollaborationWhatsapp,
+    note: 'Te rog să nu trimiți date medicale identificabile ale pacienților prin e-mail sau WhatsApp; le discutăm în cadrul consultației.',
+  },
+  steps: {
+    title: 'De la consultație la recuperare',
+    items: [
+      {
+        title: 'Programarea',
+        text: 'Contactează-mă prin WhatsApp sau telefon pentru a stabili o consultație de specialitate. Evaluarea medicală se realizează în cadrul consultației.',
+      },
+      {
+        title: 'Evaluarea medicală',
+        text: 'Examinare clinică și analiza investigațiilor imagistice, atunci când acestea sunt necesare.',
+      },
+      {
+        title: 'Planificarea tratamentului',
+        text: 'Discutăm opțiunile terapeutice, etapele intervenției, riscurile și costurile estimate.',
+      },
+      {
+        title: 'Intervenția chirurgicală',
+        text: 'Tratamentul se desfășoară în locația medicală stabilită în funcție de particularitățile cazului.',
+      },
+      {
+        title: 'Recuperare și monitorizare',
+        text: 'Recomandări postoperatorii, consultații de control și coordonare cu medicul curant, atunci când este necesar.',
+      },
+    ],
+  },
+  faq: {
+    title: 'Întrebări frecvente',
+    intro:
+      'Informații utile înainte de programarea unei consultații de chirurgie orală și maxilo-facială.',
+    items: [
+      {
+        question: 'Am nevoie de o trimitere de la medicul stomatolog?',
+        answer:
+          'Pentru consultațiile private poți solicita direct o programare. Dacă ai fost îndrumat de medicul stomatolog, informațiile și investigațiile existente pot fi utile pentru evaluare.',
+      },
+      {
+        question: 'Ce investigații sunt necesare?',
+        answer:
+          'În funcție de particularitățile cazului, medicul poate recomanda o radiografie panoramică, CBCT sau alte investigații necesare planificării tratamentului.',
+      },
+      {
+        question: 'Cât costă o intervenție chirurgicală?',
+        answer:
+          'Costul depinde de complexitatea cazului și de tratamentul indicat. Acesta se discută după evaluarea medicală și înainte de intervenție.',
+      },
+      {
+        question: 'Unde se desfășoară intervențiile chirurgicale?',
+        answer:
+          'Intervențiile se desfășoară în clinici partenere. Locația este comunicată în funcție de tratamentul planificat și disponibilitatea unității medicale.',
+      },
+      {
+        question:
+          'Pot beneficia de tratament dacă am deja un medic stomatolog?',
+        answer:
+          'Da. Tratamentul chirurgical poate fi coordonat cu medicul stomatolog curant, pentru continuitatea planului de tratament.',
+      },
+      {
+        question: 'Cum pot propune o colaborare medicală?',
+        answer:
+          'Poți transmite o solicitare prin WhatsApp sau e-mail pentru a discuta particularitățile unei posibile colaborări profesionale.',
+      },
+    ] as ProcedureFaq[],
+  },
+  closing: {
+    eyebrow: 'Chirurgie orală și maxilo-facială',
+    title: 'Fiecare tratament începe cu o evaluare.',
+    text: 'Ai nevoie de o consultație chirurgicală sau cauți un partener medical pentru clinica ta?',
+    primary: 'Programează o consultație',
+    secondary: 'Discută o colaborare',
+    place: `${doctor.fullName} · Galați, România`,
+  },
+};
+
+export const contactPage = {
+  metaTitle: 'Contact și Programări | Facial Harmony Clinic by Dr. Ana Galați',
+  metaDescription:
+    'Programează o consultație cu Dr. Ana Gavrilița în Galați. Estetică facială, chirurgie maxilo-facială și colaborări medicale. Contact prin WhatsApp sau telefon.',
+  headerCta: 'Programează o consultație',
+  hero: {
+    eyebrow: `${brand.fullName} · ${brand.city}`,
+    title: 'Programări și contact',
+    tagline: 'Primul pas este o conversație.',
+    intro:
+      'Pentru consultații de estetică facială, chirurgie orală și maxilo-facială sau colaborări profesionale, alege direcția care te interesează și contactează-ne.',
+  },
+  aesthetics: {
+    eyebrow: 'Pentru pacienți',
+    title: 'Estetică facială',
+    text: 'Consultații și tratamente estetice medicale, adaptate particularităților tale.',
+    locationLabel: 'Locație',
+    mapLabel: 'Vezi locația pe hartă',
+    cta: 'Programează o consultație',
+    /** Same prepared message as the aesthetics page. */
+    whatsapp: aesthetics.whatsappMessage,
+  },
+  surgery: {
+    eyebrow: 'Pentru pacienți',
+    title: 'Chirurgie orală și maxilo-facială',
+    text: 'Consultații de specialitate, chirurgie orală, implantologie și evaluarea cazurilor complexe.',
+    locationLabel: 'Locație',
+    location: 'Clinici partenere din Galați.',
+    locationNote:
+      'Locația se confirmă la programare, în funcție de particularitățile cazului.',
+    cta: 'Programează o consultație',
+    whatsapp:
+      'Bună ziua! Doresc să programez o consultație de chirurgie orală și maxilo-facială. Îmi puteți comunica disponibilitatea dumneavoastră?',
+  },
+  professional: {
+    eyebrow: 'Pentru profesioniști',
+    title: 'Colaborări medicale',
+    text: 'Parteneriate cu medici stomatologi, cabinete și clinici medicale pentru chirurgie orală și maxilo-facială.',
+    contactLabel: 'Contact profesional',
+    cta: 'Discută o colaborare',
+    whatsapp: medicalCollaborationWhatsapp,
+    note: 'Te rog să nu trimiți date medicale identificabile ale pacienților prin acest canal.',
+  },
+  general: {
+    title: 'Suntem aici pentru tine.',
+    text: 'Pentru programări, informații suplimentare și solicitări profesionale.',
+    phoneLabel: 'Telefon',
+    emailLabel: 'E-mail',
+    scheduleLabel: 'Program',
+    schedule: 'Consultații cu programare prealabilă.',
+    socialLabel: 'Social media',
+  },
+  steps: {
+    title: 'Trei pași către consultația ta.',
+    items: [
+      {
+        title: 'Alege specializarea',
+        text: 'Estetică facială sau chirurgie orală și maxilo-facială.',
+      },
+      {
+        title: 'Contactează-ne',
+        text: 'Trimite un mesaj pe WhatsApp sau contactează-ne telefonic.',
+      },
+      {
+        title: 'Confirmă programarea',
+        text: 'Stabilim împreună data, ora și locația consultației.',
+      },
+    ],
+    note: 'Programarea este confirmată după stabilirea datei și orei. Evaluarea medicală și indicația de tratament se stabilesc în cadrul consultației.',
+    emergency:
+      'Acest canal este destinat programărilor și informațiilor generale. Pentru urgențe medicale care pun viața în pericol, apelează 112.',
+  },
+};
 
 export const procedures: Procedure[] = [
   {
@@ -220,9 +1228,9 @@ export const procedures: Procedure[] = [
           'Acidul hialuronic se resoarbe treptat, iar rezultatul durează, de regulă, între 6 și 12 luni, în funcție de produs, de cantitate și de metabolismul fiecărei persoane.',
       },
       {
-        question: 'Cât timp sunt umflate buzele după procedură?',
+        question: 'Cât timp durează edemul buzelor după procedură?',
         answer:
-          'Umflarea și eventualele vânătăi sunt temporare și se reduc, de obicei, în câteva zile. Forma finală se apreciază după aproximativ două săptămâni.',
+          'Edemul și eventualele vânătăi sunt temporare și se reduc, de obicei, în câteva zile. Forma finală se apreciază după aproximativ două săptămâni.',
       },
       {
         question: 'Rezultatul arată natural?',
@@ -247,7 +1255,7 @@ export const procedures: Procedure[] = [
       'Rezultatele se dezvoltă treptat, pe parcursul săptămânilor și lunilor; aspectul imediat după injectare nu reprezintă rezultatul final.',
       'Numărul de ședințe și cantitatea de produs se stabilesc individual, în funcție de zonele tratate și răspunsul la tratament.',
       'Rezultatele pot persista până la aproximativ 2 ani, cu variații de la o persoană la alta.',
-      'Pot apărea umflare, vânătăi, sensibilitate sau noduli; riscurile, contraindicațiile și recomandările post-procedură sunt discutate la consultație.',
+      'Pot apărea edem, vânătăi, sensibilitate sau noduli; riscurile, contraindicațiile și recomandările post-procedură sunt discutate la consultație.',
     ],
     pricing: [
       {
@@ -306,7 +1314,7 @@ export const procedures: Procedure[] = [
       {
         question: 'Este nevoie de recuperare după ședință?',
         answer:
-          'Pot apărea umflare ușoară sau sensibilitate locală, care trec de obicei în câteva zile. Activitățile obișnuite pot fi reluate rapid.',
+          'Pot apărea edem ușor sau sensibilitate locală, care trec de obicei în câteva zile. Activitățile obișnuite pot fi reluate rapid.',
       },
     ],
   },

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Modal } from '@org/ui';
-import { promo, whatsappHref } from '../content/site-content';
+import { paths, promo, whatsappHref } from '../content/site-content';
 import { trackBookingConversion } from './google-tags';
 
 const SEEN_KEY_PREFIX = 'fh-promo-seen:';
@@ -32,16 +33,19 @@ export interface PromoModalProps {
 /** Auto-opening promotional dialog, shown once per browser session until `promo.endsAt`. */
 export function PromoModal({ ready }: PromoModalProps) {
   const [open, setOpen] = useState(false);
+  // The aesthetics offers stay off the surgery pages.
+  const onSurgeryPage = useLocation().pathname.startsWith(paths.surgery);
 
   useEffect(() => {
     if (
       ready &&
+      !onSurgeryPage &&
       isPromoActive(new Date(), promo.endsAt) &&
       claimSessionView(promo.id)
     ) {
       setOpen(true);
     }
-  }, [ready]);
+  }, [ready, onSurgeryPage]);
 
   if (!open) {
     return null;

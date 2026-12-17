@@ -14,8 +14,13 @@ ErrorDocument 404 /404.html
   RewriteRule ^$ index.html [L]
   RewriteRule ^index\.html$ - [L]
   RewriteRule ^404\.html$ - [L]
-  RewriteRule ^proceduri/(biorevitalizare|augmentarea-buzelor|toxina-botulinica|sculptra|mezoterapie|hiperhidroza|remodelare-faciala)/?$ proceduri/$1/index.html [L]
-  RewriteRule ^(politica-de-confidentialitate|termeni-si-conditii)/?$ $1/index.html [L]
+  # Aesthetic procedures moved from /proceduri/<slug> to /estetica-faciala/<slug>.
+  RewriteRule ^proceduri/?$ https://drana.ro/estetica-faciala [R=301,L]
+  RewriteRule ^proceduri/([a-z0-9-]+)/?$ https://drana.ro/estetica-faciala/$1 [R=301,L,NE]
+
+  # Pre-rendered pages: /<page> and /<section>/<page> are served from <path>/index.html
+  # (a missing file ends in the 404 rule below on the next pass).
+  RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)?)/?$ $1/index.html [L]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -l
