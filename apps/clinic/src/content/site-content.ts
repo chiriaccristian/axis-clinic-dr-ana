@@ -153,6 +153,35 @@ export const doctor = {
     'Experiență clinică și chirurgicală formată în spitalele universitare din Chişinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
 };
 
+export interface ResponsiveImage {
+  /** Path prefix; files are `<base>-<width>.avif|webp` and `<base>.jpg`. */
+  base: string;
+  widths: number[];
+  width: number;
+  height: number;
+  /** Tailwind object-position class used when the image is cropped. */
+  positionClass: string;
+}
+
+export const portraits = {
+  /** Portrait on the aesthetics page hero. */
+  aesthetics: {
+    base: '/profil',
+    widths: [480, 768, 1024],
+    width: 768,
+    height: 1024,
+    positionClass: 'object-[center_18%]',
+  },
+  /** Portrait on the home page and the about page. */
+  doctor: {
+    base: '/dr-ana-portret',
+    widths: [480, 768, 1020],
+    width: 768,
+    height: 1159,
+    positionClass: 'object-[center_12%]',
+  },
+} satisfies Record<string, ResponsiveImage>;
+
 /** Colour family of a direction; `sage` is kept for a future dental direction. */
 export type DirectionTone = 'beige' | 'slate' | 'sage';
 
