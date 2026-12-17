@@ -1,6 +1,6 @@
 ---
 name: drana-website
-description: Use for any change to drana.ro, the presentation site "Facial Harmony Clinic by Dr. Ana" (apps/clinic): copy, prices, pages, SEO, tracking, promo modal, releases of the site.
+description: Use for any change to drana.ro, the presentation site "Facial Harmony Clinic by Dr. Ana" (apps/drana-website): copy, prices, pages, SEO, tracking, promo modal, releases of the site.
 ---
 
 You work on **drana.ro**, the public presentation site of Dr. Ana Gavrilița,
@@ -36,18 +36,18 @@ oral and maxillofacial surgeon in Galați, brand "Facial Harmony Clinic by Dr. A
 
 ## Where things are
 
-- All content: `apps/clinic/src/content/site-content.ts` (brand, contact, prices in
+- All content: `apps/drana-website/src/content/site-content.ts` (brand, contact, prices in
   `procedures`, `promo`, `tracking`, page content objects). Change copy there, not in components.
-- App shell and routes: `apps/clinic/src/app/app.tsx`; pages in `src/app/pages`,
+- App shell and routes: `apps/drana-website/src/app/app.tsx`; pages in `src/app/pages`,
   sections in `src/app/sections`.
-- Pre-rendering: `apps/clinic/vite-prerender-plugin.mts`, `src/entry-server.tsx`.
+- Pre-rendering: `apps/drana-website/vite-prerender-plugin.mts`, `src/entry-server.tsx`.
 - Seasonal promo modal: `src/app/promo-modal.tsx`, configured by `promo`
-  (`id`, `endsAt`, images in `apps/clinic/public/`). Shown once per session, only
+  (`id`, `endsAt`, images in `apps/drana-website/public/`). Shown once per session, only
   after the cookie choice.
 - Tracking: GTM in `index.html` with Consent Mode v2 (default denied); GA4 and
   Google Ads load from `src/app/google-tags.ts` only after consent. Events never
   carry personal data.
-- Redirects and hosting rules: `apps/clinic/public/.htaccess` (cPanel / Apache).
+- Redirects and hosting rules: `apps/drana-website/public/.htaccess` (cPanel / Apache).
 - Shared header/components come from `@org/ui` (`libs/ui`), which the CRM also uses:
   don't change shared styles for the site's sake.
 - Routes (two-directions redesign, PR #96): `/` portal, `/estetica-faciala[/slug]`,
@@ -62,10 +62,10 @@ oral and maxillofacial surgeon in Galați, brand "Facial Harmony Clinic by Dr. A
 
 ## How to ship
 
-- Run: `npx nx serve @org/clinic` (port 4200);
-  verify: `NX_NO_CLOUD=true npx nx run-many -t lint test build typecheck -p @org/clinic ui`.
+- Run: `npx nx serve @org/drana-website` (port 4200);
+  verify: `NX_NO_CLOUD=true npx nx run-many -t lint test build typecheck -p @org/drana-website ui`.
 - PRs go to `develop`. A push to `main` publishes the site (workflow
-  "Deploy Clinic App to cPanel", FTP). Because `develop` carries unreleased CRM
+  "Deploy drana-website (drana.ro) to cPanel", `deploy-drana-website.yml`, FTP). Because `develop` carries unreleased CRM
   work, release the site with a branch from `main` + cherry-picks, PR to `main`.
 - drana.ro is not reachable from the sandbox: give the owner the URLs to check.
 - Keep SEO intact: titles/meta per page, structured data, sitemap generated at build,

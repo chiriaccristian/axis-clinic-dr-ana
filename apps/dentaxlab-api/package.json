@@ -1,0 +1,152 @@
+{
+  "name": "@org/dentaxlab-api",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "projectType": "application",
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/dentaxlab-api/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": true,
+          "main": "apps/dentaxlab-api/src/main.ts",
+          "tsConfig": "apps/dentaxlab-api/tsconfig.app.json",
+          "assets": [
+            "apps/dentaxlab-api/src/assets",
+            {
+              "input": "packages/api/data/migrations",
+              "glob": "**/*",
+              "output": "migrations"
+            }
+          ],
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        },
+        "configurations": {
+          "development": {},
+          "production": {
+            "generateLockfile": true,
+            "esbuildOptions": {
+              "sourcemap": false,
+              "outExtension": {
+                ".js": ".js"
+              }
+            }
+          }
+        }
+      },
+      "prune-lockfile": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "executor": "@nx/js:prune-lockfile",
+        "outputs": [
+          "{workspaceRoot}/apps/dentaxlab-api/dist/package.json",
+          "{workspaceRoot}/apps/dentaxlab-api/dist/pnpm-lock.yaml",
+          "{workspaceRoot}/apps/dentaxlab-api/dist/pnpm-workspace.yaml",
+          "{workspaceRoot}/apps/dentaxlab-api/dist/patches",
+          "{workspaceRoot}/apps/dentaxlab-api/dist/local_path_modules"
+        ],
+        "options": {
+          "buildTarget": "build"
+        },
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/pnpm-workspace.yaml",
+          "{workspaceRoot}/package.json",
+          {
+            "runtime": "node -e \"try{console.log('pnpm major '+require('child_process').execSync('pnpm --version',{stdio:['ignore','pipe','ignore']}).toString().trim().split('.')[0])}catch{console.log('pnpm major unavailable')}\""
+          }
+        ]
+      },
+      "copy-workspace-modules": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "outputs": [
+          "{workspaceRoot}/apps/dentaxlab-api/dist/workspace_modules"
+        ],
+        "executor": "@nx/js:copy-workspace-modules",
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "prune": {
+        "dependsOn": [
+          "prune-lockfile",
+          "copy-workspace-modules"
+        ],
+        "executor": "nx:noop"
+      },
+      "serve": {
+        "continuous": true,
+        "executor": "@nx/js:node",
+        "defaultConfiguration": "development",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "buildTarget": "@org/dentaxlab-api:build",
+          "runBuildTargetDependencies": false
+        },
+        "configurations": {
+          "development": {
+            "buildTarget": "@org/dentaxlab-api:build:development"
+          },
+          "production": {
+            "buildTarget": "@org/dentaxlab-api:build:production"
+          }
+        }
+      },
+      "test": {
+        "options": {
+          "passWithNoTests": true
+        }
+      },
+      "docker:build": {
+        "dependsOn": [
+          "build",
+          "prune"
+        ]
+      },
+      "nx-release-publish": {
+        "dependsOn": [
+          "docker:build"
+        ],
+        "executor": "@nx/js:release-publish",
+        "options": {
+          "registry": "https://registry.npmjs.org"
+        }
+      }
+    },
+    "tags": [
+      "scope:dentaxlab-api"
+    ]
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@org/api-products": "*",
+    "@org/models": "*",
+    "@org/api-data": "*",
+    "@org/api-auth": "*",
+    "@org/api-services": "*",
+    "@org/api-doctors": "*",
+    "@org/api-works": "*"
+  }
+}

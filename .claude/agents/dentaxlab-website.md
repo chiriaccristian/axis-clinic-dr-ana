@@ -21,7 +21,7 @@ first. Talk to the owner in Romanian.
   `TODO(production)`). When the production CRM is live, it goes back to
   `https://app.dentaxlab.ro`; remind the owner when work touches it.
 - Don't describe features the app doesn't have yet as available; check the CRM
-  code (`libs/crm/*`) if unsure.
+  code (`libs/dentaxlab-app/*`) if unsure.
 
 ## Where things are
 

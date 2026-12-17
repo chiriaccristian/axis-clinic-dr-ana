@@ -1,8 +1,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const svgPath = new URL('../apps/clinic/public/logo.svg', import.meta.url);
-const icoPath = new URL('../apps/clinic/public/favicon.ico', import.meta.url);
+const svgPath = new URL(
+  '../apps/drana-website/public/logo.svg',
+  import.meta.url,
+);
+const icoPath = new URL(
+  '../apps/drana-website/public/favicon.ico',
+  import.meta.url,
+);
 const sizes = [16, 32, 48, 64, 128, 256];
 
 const svg = await readFile(svgPath);
@@ -46,17 +52,26 @@ console.log(`favicon.ico generat cu dimensiunile: ${sizes.join(', ')}`);
 
 const brandBackground = { r: 247, g: 243, b: 240, alpha: 1 };
 const appleTouchPath = new URL(
-  '../apps/clinic/public/apple-touch-icon.png',
+  '../apps/drana-website/public/apple-touch-icon.png',
   import.meta.url,
 );
 const ogImagePath = new URL(
-  '../apps/clinic/public/og-image.jpg',
+  '../apps/drana-website/public/og-image.jpg',
   import.meta.url,
 );
 
 const appleTouchIcon = await sharp(svg, { density: 384 })
-  .resize(160, 160, { fit: 'contain', background: { ...brandBackground, alpha: 0 } })
-  .extend({ top: 10, bottom: 10, left: 10, right: 10, background: brandBackground })
+  .resize(160, 160, {
+    fit: 'contain',
+    background: { ...brandBackground, alpha: 0 },
+  })
+  .extend({
+    top: 10,
+    bottom: 10,
+    left: 10,
+    right: 10,
+    background: brandBackground,
+  })
   .flatten({ background: brandBackground })
   .png({ compressionLevel: 9 })
   .toBuffer();
@@ -66,7 +81,10 @@ await writeFile(appleTouchPath, appleTouchIcon);
 console.log('apple-touch-icon.png generat (180x180, fundal opac)');
 
 const ogLogo = await sharp(svg, { density: 384 })
-  .resize(420, 420, { fit: 'contain', background: { ...brandBackground, alpha: 0 } })
+  .resize(420, 420, {
+    fit: 'contain',
+    background: { ...brandBackground, alpha: 0 },
+  })
   .png()
   .toBuffer();
 

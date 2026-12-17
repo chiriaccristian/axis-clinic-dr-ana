@@ -11,11 +11,11 @@ Specialised subagents, one per product: `.claude/agents/` (see "Subagents" below
 One Nx monorepo, two businesses, three products. The owner (Cristian) talks in
 **Romanian**; answer him in Romanian, keep code and code comments in English.
 
-| Product                                   | Folder                                                 | Nx project                | Domain                                            | Deploy                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------ | ------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **drana.ro** – Facial Harmony Clinic site | `apps/clinic`                                          | `@org/clinic`             | drana.ro                                          | `deploy.yml` → cPanel (FTP), on `main`                                                                         |
-| **DentaXLab website** – presentation page | `apps/dentaxlab-website`                               | `@org/dentaxlab-website`  | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                            |
-| **DentaXLab app** – CRM for dental labs   | `apps/crm`, `libs/crm/*`, `apps/api`, `packages/api/*` | `@org/crm`, `@org/api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-cloud-run.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
+| Product                                   | Folder                                                                               | Nx project                                    | Domain                                            | Deploy                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **drana.ro** – Facial Harmony Clinic site | `apps/drana-website`                                                                 | `@org/drana-website`                          | drana.ro                                          | `deploy-drana-website.yml` → cPanel (FTP), on `main`                                                               |
+| **DentaXLab website** – presentation page | `apps/dentaxlab-website`                                                             | `@org/dentaxlab-website`                      | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                                |
+| **DentaXLab app** – CRM for dental labs   | `apps/dentaxlab-app`, `libs/dentaxlab-app/*`, `apps/dentaxlab-api`, `packages/api/*` | `@org/dentaxlab-app`, `@org/dentaxlab-api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-dentaxlab-api.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
 
 Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
 `packages/shared/models` (`@org/models`, types + validation shared by CRM and API),
@@ -31,7 +31,7 @@ Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
 - Booking is via **WhatsApp** on the single brand number (plus phone and e-mail);
   there is no online booking backend. Contact e-mail: `contact@drana.ro`.
 - All copy, prices, contact data, tracking IDs and the seasonal promo live in
-  `apps/clinic/src/content/site-content.ts`. Pages are pre-rendered at build.
+  `apps/drana-website/src/content/site-content.ts`. Pages are pre-rendered at build.
 - Romanian medical advertising rules (CMR code of ethics) apply: informative tone,
   no promised results or guarantees, no before/after or patient photos without
   written consent, the doctor's image not tied to discounts, no medical advice or
@@ -52,7 +52,7 @@ Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
 - **Tenant = one laboratory.** Roles (`Role` in `packages/shared/models`):
   `super_admin` (platform owner, no tenant), `manager` (lab manager), `technician`.
 - **Mobile-first**: it is used mostly on phones.
-- The Express API (`apps/api`) also serves the CRM build in the container image.
+- The Express API (`apps/dentaxlab-api`) also serves the CRM build in the container image.
 
 ## Stack and limits
 
@@ -67,7 +67,7 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
 - `main` is production for all three products. Because `develop` carries unreleased
   CRM work, a **site-only release** (drana.ro or dentaxlab.ro) is a branch from `main`
   with cherry-picks, PR'd to `main`, plus the same change to `develop`.
-- `deploy.yml` and `deploy-cloud-run.yml` ignore `apps/dentaxlab-website/**`;
+- `deploy-drana-website.yml` and `deploy-dentaxlab-api.yml` ignore `apps/dentaxlab-website/**`;
   the website workflow runs only for its own folder.
 - Cristian is the PR author on GitHub: assign him, don't request his review (it fails).
 - CI (`ci.yml`): `nx format:check`, `tools/check-dockerfile-workspaces.mjs`,
@@ -77,7 +77,7 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
 ## Monorepo organization
 
 - Run `npx nx show projects` before writing code; don't assume project names (they carry the `@org/` prefix).
-- Naming rule for new apps: `apps/<product>-<role>` (role: website/app/api/admin/mobile), workflow `deploy-<same-name>.yml`, own libs under `libs/<app-name>/*`. Existing `clinic`, `crm`, `api` keep their names until a rename is decided.
+- Naming rule for new apps: `apps/<product>-<role>` (role: website/app/api/admin/mobile), workflow `deploy-<same-name>.yml`, own libs under `libs/<app-name>/*`. All apps follow it (`drana-website`, `dentaxlab-website`, `dentaxlab-app`, `dentaxlab-api`). Exception: the API libraries stay in `packages/api/*` (`@org/api-*`).
 - `apps/` contain only composition (routing, bootstrap, config). Logic lives in `libs/` or `packages/` (the two presentation sites keep their sections inside the app).
 - Library types and what they may import:
   - `feature-*` → `ui`, `data-access`, `util`
@@ -93,10 +93,10 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
 ## Commands
 
 ```bash
-npx nx serve @org/clinic                 # drana.ro, http://localhost:4200
-npx nx serve @org/crm                    # CRM, http://localhost:4300
+npx nx serve @org/drana-website                 # drana.ro, http://localhost:4200
+npx nx serve @org/dentaxlab-app                    # CRM, http://localhost:4300
 npx nx serve @org/dentaxlab-website      # dentaxlab.ro, http://localhost:4400
-npx nx serve @org/api
+npx nx serve @org/dentaxlab-api
 npx nx run-many -t lint test build typecheck -p <project>
 npx nx affected -t lint test build typecheck   # must pass before calling a task done
 npx nx format:write
@@ -108,16 +108,16 @@ can't be reached from the sandbox: the owner checks the live sites.
 
 ## Subagents
 
-| Agent               | Use it for                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| `drana-website`     | anything in `apps/clinic` (drana.ro)                                                 |
-| `dentaxlab-website` | anything in `apps/dentaxlab-website` (dentaxlab.ro)                                  |
-| `dentaxlab-app`     | the CRM: `apps/crm`, `libs/crm/*`, `apps/api`, `packages/api/*`, `packages/shared/*` |
+| Agent               | Use it for                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `drana-website`     | anything in `apps/drana-website` (drana.ro)                                                                        |
+| `dentaxlab-website` | anything in `apps/dentaxlab-website` (dentaxlab.ro)                                                                |
+| `dentaxlab-app`     | the CRM: `apps/dentaxlab-app`, `libs/dentaxlab-app/*`, `apps/dentaxlab-api`, `packages/api/*`, `packages/shared/*` |
 
 ## General conventions
 
 - No `any` (use `unknown` + narrowing), no `@ts-ignore`.
-- Code in **English**; user-facing text in **Romanian** (CRM through translation keys in `libs/crm/util-i18n`; the sites keep copy in their `site-content.ts`).
+- Code in **English**; user-facing text in **Romanian** (CRM through translation keys in `libs/dentaxlab-app/util-i18n`; the sites keep copy in their `site-content.ts`).
 - Files `kebab-case`, components `PascalCase`, hooks `useCamelCase`.
 - No leftover `console.log`.
 - Business data (names, prices, contacts, copy, colours) comes from content/config files or the database, not from components.

@@ -1,0 +1,43 @@
+name: Deploy drana-website (drana.ro) to cPanel
+
+on:
+  push:
+    branches:
+      - main
+    # dentaxlab.ro has its own workflow (deploy-dentaxlab-website.yml).
+    paths-ignore:
+      - 'apps/dentaxlab-website/**'
+      - '.github/workflows/deploy-dentaxlab-website.yml'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Checkout code
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm install
+
+      - name: 🏗️ Build drana-website
+        run: npm exec nx run @org/drana-website:build
+
+      - name: 🚀 FTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./apps/drana-website/dist/
+          server-dir: ./public_html/
+          # Optional: exclude files you don't want to upload
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**

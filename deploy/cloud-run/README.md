@@ -1,7 +1,7 @@
 # API on Google Cloud Run
 
-The API (`apps/api`) runs as a container on Cloud Run. The workflow
-`.github/workflows/deploy-cloud-run.yml` builds `deploy/cloud-run/Dockerfile`
+The API (`apps/dentaxlab-api`) runs as a container on Cloud Run. The workflow
+`.github/workflows/deploy-dentaxlab-api.yml` builds `deploy/cloud-run/Dockerfile`
 and deploys it:
 
 | Branch    | GitHub environment | Google Cloud project         | Domain (later)      |
@@ -228,7 +228,7 @@ from the environment variable.
 
 ## After the first deploy
 
-The image also contains the CRM app (`apps/crm`), served by the API on the
+The image also contains the CRM app (`apps/dentaxlab-app`), served by the API on the
 same origin: `/` shows the app, `/api/*` is the API. The service starts
 private; once it has login (above), make it reachable from browsers:
 

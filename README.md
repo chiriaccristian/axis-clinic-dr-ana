@@ -41,10 +41,10 @@ npm install
 npm exec nx reset
 
 # Serve the React clinic application
-npm exec nx run @org/clinic:serve
+npm exec nx run @org/drana-website:serve
 
 # ...or you can serve the API separately
-npm exec nx run @org/api:serve
+npm exec nx run @org/dentaxlab-api:serve
 
 # Build all projects
 npm exec nx run-many -t build
@@ -67,7 +67,7 @@ npm exec nx graph
 
 ## 🌐 Run the public site locally
 
-The public site (`apps/clinic`) is a static React app. It needs no database
+The public site (`apps/drana-website`) is a static React app. It needs no database
 and no API, so you can start it on its own.
 
 1. **Prerequisites:** Node.js 24 or newer.
@@ -80,28 +80,28 @@ and no API, so you can start it on its own.
 3. **Start the dev server:**
 
    ```bash
-   npx nx serve @org/clinic
+   npx nx serve @org/drana-website
    ```
 
    Open http://localhost:4200. Changes reload in the browser as you save. Most
    of the site's text and images are configured in
-   `apps/clinic/src/content/site-content.ts`.
+   `apps/drana-website/src/content/site-content.ts`.
 
 4. **Check the production build** (optional, this is what gets uploaded to
    cPanel):
 
    ```bash
-   npx nx build @org/clinic     # output in apps/clinic/dist, pages prerendered
-   npx nx preview @org/clinic   # serves the build on http://localhost:4200
+   npx nx build @org/drana-website     # output in apps/drana-website/dist, pages prerendered
+   npx nx preview @org/drana-website   # serves the build on http://localhost:4200
    ```
 
 If port 4200 is already in use, stop the other process or run
-`npx nx serve @org/clinic --port 4201`.
+`npx nx serve @org/drana-website --port 4201`.
 
 ## 💻 Run the CRM locally
 
-The CRM needs three things running: PostgreSQL, the API (`apps/api`, port 3333)
-and the CRM app (`apps/crm`, port 4300). The CRM dev server proxies `/api` to
+The CRM needs three things running: PostgreSQL, the API (`apps/dentaxlab-api`, port 3333)
+and the CRM app (`apps/dentaxlab-app`, port 4300). The CRM dev server proxies `/api` to
 the API, so the session cookie works as it does in production.
 
 ### 1. Prerequisites
@@ -130,7 +130,7 @@ createdb -p 5433 crm
 
 ### 4. Configure the API
 
-Copy `apps/api/.env.example` to `apps/api/.env` (git-ignored) and set at least:
+Copy `apps/dentaxlab-api/.env.example` to `apps/dentaxlab-api/.env` (git-ignored) and set at least:
 
 ```dotenv
 HOST=localhost
@@ -155,8 +155,8 @@ screen instead.
 In two terminals:
 
 ```bash
-npx nx serve @org/api   # http://localhost:3333
-npx nx serve @org/crm   # http://localhost:4300
+npx nx serve @org/dentaxlab-api   # http://localhost:3333
+npx nx serve @org/dentaxlab-app   # http://localhost:4300
 ```
 
 On the first start the API applies the database migrations and logs:
@@ -207,18 +207,18 @@ This repository is configured for automatic deployment to cPanel using GitHub Ac
       - `FTP_PASSWORD`: The FTP account password.
 
 3.  **Automatic deployment**:
-    - On every `push` or `merge` to the `main` branch, the `.github/workflows/deploy.yml` workflow will:
+    - On every `push` or `merge` to the `main` branch, the `.github/workflows/deploy-drana-website.yml` workflow will:
       1.  Install dependencies.
-      2.  Build the `@org/clinic` application.
-      3.  Upload the contents of the `apps/clinic/dist` folder to the `public_html/` folder on your server.
+      2.  Build the `@org/drana-website` application.
+      3.  Upload the contents of the `apps/drana-website/dist` folder to the `public_html/` folder on your server.
 
-> **Note**: The `.htaccess` file in `apps/clinic/public` is automatically included in the build to handle React (Single Page Application) routing on the Apache server in cPanel.
+> **Note**: The `.htaccess` file in `apps/drana-website/public` is automatically included in the build to handle React (Single Page Application) routing on the Apache server in cPanel.
 
 ## 🎨 Visual identity (logo & favicon)
 
-The single source of truth for the visual identity is `apps/clinic/public/logo.svg`:
+The single source of truth for the visual identity is `apps/drana-website/public/logo.svg`:
 
-- the logo displayed on the site (header) — `brand.logoSrc` in `apps/clinic/src/content/site-content.ts`;
+- the logo displayed on the site (header) — `brand.logoSrc` in `apps/drana-website/src/content/site-content.ts`;
 - favicon — `favicon.ico` (multi-resolution) + `logo.svg` for modern browsers;
 - `apple-touch-icon.png` (180×180, opaque background, PNG required for iOS);
 - `og-image.jpg` (1200×630) for Open Graph / Twitter and structured data.
@@ -239,7 +239,7 @@ Enforces architectural constraints using tags. Each project has specific depende
 
 - `scope:shared` - Can be used by all projects
 - `scope:clinic` - Clinic-specific application code
-- `scope:api` - API-specific libraries
+- `scope:dentaxlab-api` - API-specific libraries
 - `type:data` - Data access libraries
 
 **Try it out:**
@@ -249,7 +249,7 @@ Enforces architectural constraints using tags. Each project has specific depende
 npm exec nx graph
 
 # View a specific project's details
-npm exec nx show project @org/clinic --web
+npm exec nx show project @org/drana-website --web
 ```
 
 [Learn more about module boundaries →](https://nx.dev/docs/features/enforce-module-boundaries)
@@ -260,10 +260,10 @@ Fast local development with Vite for frontend projects:
 
 ```bash
 # Run clinic in dev mode
-npm exec nx run @org/clinic:dev
+npm exec nx run @org/drana-website:dev
 
 # Build clinic for production
-npm exec nx run @org/clinic:build
+npm exec nx run @org/drana-website:build
 ```
 
 [Learn more about Vite →](https://nx.dev/docs/technologies/build-tools/vite)
@@ -305,10 +305,10 @@ This feature helps maintain a healthy CI pipeline by automatically detecting and
 ```
 ├── apps/
 │   ├── clinic/         [scope:clinic]  - React clinic app
-│   └── api/            [scope:api]     - Backend API
+│   └── api/            [scope:dentaxlab-api]     - Backend API
 ├── packages/
 │   ├── api/
-│   │   └── products/    [scope:api]    - Product service
+│   │   └── products/    [scope:dentaxlab-api]    - Product service
 │   └── shared/
 │       ├── models/      [scope:shared,type:data] - Shared models
 │       └── test-utils/  [scope:shared]           - Testing utilities
@@ -321,11 +321,11 @@ This feature helps maintain a healthy CI pipeline by automatically detecting and
 
 This repository uses tags to enforce module boundaries:
 
-| Project  | Tags                        | Can Import From             |
-| -------- | --------------------------- | --------------------------- |
-| `clinic` | `scope:clinic`              | `scope:shared`              |
-| `api`    | `scope:api`                 | `scope:api`, `scope:shared` |
-| `models` | `scope:shared`, `type:data` | Nothing (base library)      |
+| Project  | Tags                        | Can Import From                       |
+| -------- | --------------------------- | ------------------------------------- |
+| `clinic` | `scope:clinic`              | `scope:shared`                        |
+| `api`    | `scope:dentaxlab-api`       | `scope:dentaxlab-api`, `scope:shared` |
+| `models` | `scope:shared`, `type:data` | Nothing (base library)                |
 
 ## 📚 Useful Commands
 
@@ -333,12 +333,12 @@ This repository uses tags to enforce module boundaries:
 # Project exploration
 npm exec nx graph                               # Interactive dependency graph
 npm exec nx list                                # List installed plugins
-npm exec nx show project @org/clinic --web      # View project details
+npm exec nx show project @org/drana-website --web      # View project details
 
 # Development
-npm exec nx run @org/clinic:serve                # Serve clinic app
-npm exec nx run @org/api:serve                   # Serve backend API
-npm exec nx run @org/clinic:build                # Build clinic app
+npm exec nx run @org/drana-website:serve                # Serve clinic app
+npm exec nx run @org/dentaxlab-api:serve                   # Serve backend API
+npm exec nx run @org/drana-website:build                # Build clinic app
 npm exec nx run @org/shared-test-utils:test      # Test a specific library
 npm exec nx run @org/api-products:lint           # Lint a specific library
 
