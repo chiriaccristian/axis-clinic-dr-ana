@@ -262,11 +262,6 @@ export const home = {
   titleEm: 'Încredere. Continuitate.',
   intro:
     'Chirurgie orală și maxilo-facială, implantologie și estetică facială. Experiență medicală, tratamente personalizate și colaborare interdisciplinară.',
-  primaryCta: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
-  secondaryCta: {
-    label: 'Colaborări medicale',
-    href: `#${homeCollaborationId}`,
-  },
   photoCaption: {
     name: doctor.fullName,
     title: 'Medic specialist în chirurgie orală și maxilo-facială',

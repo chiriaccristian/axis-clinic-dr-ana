@@ -20,10 +20,6 @@ const buttonBase = cn(
 );
 
 const buttonStyles = {
-  primary:
-    'border border-wine bg-wine text-white hover:bg-ink focus-visible:outline-wine',
-  outline:
-    'border border-wine bg-transparent text-wine hover:bg-wine hover:text-white focus-visible:outline-wine',
   cream:
     'border border-[#f9efea] bg-[#f9efea] text-wine hover:bg-white focus-visible:outline-[#f9efea]',
   creamOutline:
