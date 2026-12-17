@@ -204,20 +204,30 @@ export const home = {
   metaTitle: 'Dr. Ana | Estetică facială și chirurgie maxilo-facială în Galați',
   metaDescription:
     'Dr. Ana, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială (botox, buze, Sculptra, biorevitalizare) și chirurgie orală (extracții, molari de minte, implanturi, sinus lift).',
-  title: 'Precizie medicală.',
-  titleEm: 'Respect pentru fiecare pacient.',
-  intro: `${doctor.name}, medic specialist în chirurgie orală și maxilo-facială, Galați. Alege direcția care te interesează.`,
+  title: 'Excelență medicală.',
+  titleEm: 'Încredere. Continuitate.',
+  intro:
+    'De la sănătatea orală la armonia facială, construim soluții medicale prin experiență, precizie și colaborare interdisciplinară.',
   facts: [
-    { title: 'Formare', text: doctor.training },
     {
-      title: 'Consultație',
-      text: 'Fiecare tratament pornește de la o consultație și un plan explicat pe înțeles.',
+      title: 'Experiență și precizie',
+      text: 'Medic specialist în chirurgie orală și maxilo-facială, cu experiență clinică și chirurgicală în centre universitare din Chișinău, Galați și Iași.',
     },
     {
-      title: 'Galați',
-      text: 'Consultații cu programare. Estetica, la cabinetul actual. Chirurgia, în clinici partenere.',
+      title: 'Îngrijire personalizată',
+      text: 'De la estetica facială la intervenții chirurgicale complexe. Soluții medicale adaptate nevoilor fiecărui pacient.',
+      link: { label: 'Programează o consultație', href: paths.contact },
     },
-  ],
+    {
+      title: 'Parteneriate medicale',
+      text: 'Colaborez cu medici stomatologi și clinici pentru gestionarea cazurilor chirurgicale și dezvoltarea unor planuri de tratament multidisciplinare.',
+      link: { label: 'Hai să colaborăm', href: `${paths.surgery}#colaborare` },
+    },
+  ] as {
+    title: string;
+    text: string;
+    link?: { label: string; href: string };
+  }[],
 };
 
 export const aesthetics = {

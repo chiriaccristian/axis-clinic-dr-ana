@@ -75,7 +75,7 @@ export function HomePage() {
             {home.title}
             <em className="block">{home.titleEm}</em>
           </h1>
-          <p className="mx-auto mt-4 max-w-[560px] text-[15px] leading-[1.7] text-muted">
+          <p className="mx-auto mt-5 max-w-[640px] text-[16px] leading-[1.7] text-muted">
             {home.intro}
           </p>
         </Container>
@@ -101,12 +101,20 @@ export function HomePage() {
         <Container className="grid gap-7 md:grid-cols-3">
           {home.facts.map((fact) => (
             <div key={fact.title} className="border-t border-line pt-4">
-              <h3 className="m-0 mb-2 font-serif text-[24px] font-normal text-wine">
+              <h3 className="m-0 mb-3 font-serif text-[30px] leading-[1.1] font-normal text-wine md:text-[34px]">
                 {fact.title}
               </h3>
               <p className="m-0 text-[15px] leading-[1.7] text-[#5d4b52]">
                 {fact.text}
               </p>
+              {fact.link ? (
+                <a
+                  href={fact.link.href}
+                  className="mt-1 inline-block text-[15px] text-wine no-underline hover:underline"
+                >
+                  {fact.link.label} →
+                </a>
+              ) : null}
             </div>
           ))}
         </Container>
