@@ -19,3 +19,9 @@ paths:
 - No dependence on run order or the current time (fake timers).
 - Vitest in an API package that imports sibling packages needs
   `resolve.conditions: ['@org/source']`.
+- Coverage runs with every `nx test` (v8, `json-summary`). API packages gate at
+  90% lines / 70% branches, `@org/api-data` at 68% / 65%, and each
+  `@org/models` file at 85% / 80% through the API specs that use it. Raise a
+  threshold when coverage rises; never lower one to get a build green.
+  UI libs and `apps/dentaxlab-api` only report.
+- CRM screens are covered by Playwright flows in `apps/dentaxlab-app-e2e`.

@@ -38,3 +38,45 @@ jobs:
 
       - run: npx nx format:check --base="remotes/origin/main"
       - run: npx nx run-many -t lint test build typecheck
+
+      # Coverage table in the job summary. The gates are in each vitest config.
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        run: node tools/coverage-report.mjs
+
+  # Login, new work and status change in the CRM, against a real API and an
+  # empty Postgres (apps/dentaxlab-app-e2e/README.md).
+  e2e-dentaxlab-app:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dentaxlab_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/dentaxlab_e2e
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx nx e2e @org/dentaxlab-app-e2e
+
+      - name: Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dentaxlab-app-e2e-report
+          path: apps/dentaxlab-app-e2e/test-output/playwright
+          retention-days: 7
