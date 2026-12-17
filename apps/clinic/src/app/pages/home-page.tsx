@@ -1,59 +1,18 @@
-import { ReactNode } from 'react';
 import { Container, Section, cn } from '@org/ui';
 import {
   Direction,
   DirectionTone,
-  HomeLink,
   directions,
   home,
 } from '../../content/site-content';
-import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
-import { DoctorPhoto } from '../sections/doctor-photo';
-
-const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-
-/** Button sizes shared by every call to action on the page (44px+ touch target). */
-const buttonBase = cn(
-  'inline-flex min-h-[46px] cursor-pointer items-center justify-center px-[22px] py-[13px] text-center text-[12px] no-underline transition-colors',
+import { PageFooter, PageShell } from '../layout/page-shell';
+import {
+  Action,
+  buttonBase,
+  buttonStyles,
   focusRing,
-);
-
-const buttonStyles = {
-  cream:
-    'border border-[#f9efea] bg-[#f9efea] text-wine hover:bg-white focus-visible:outline-[#f9efea]',
-  creamOutline:
-    'border border-[#f9efea] bg-transparent text-[#f9efea] hover:bg-[#f9efea]/10 focus-visible:outline-[#f9efea]',
-} as const;
-
-interface ActionProps {
-  link: HomeLink;
-  className: string;
-  children?: ReactNode;
-}
-
-/** A link to a page or anchor, or a button that opens WhatsApp with a prepared message. */
-function Action({ link, className, children }: ActionProps) {
-  const content = children ?? link.label;
-
-  if (link.href) {
-    return (
-      <a href={link.href} className={className}>
-        {content}
-      </a>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      className={className}
-      onClick={() => openWhatsApp(link.whatsapp)}
-    >
-      {content}
-    </button>
-  );
-}
+} from '../sections/page-action';
+import { DoctorPhoto } from '../sections/doctor-photo';
 
 const doorTones: Record<
   DirectionTone,

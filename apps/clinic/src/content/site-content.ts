@@ -482,16 +482,151 @@ export const surgery = {
   ] satisfies SurgeryService[],
 };
 
+/** Id of the collaboration section on the about page, target of its hero button. */
+export const aboutCollaborationId = 'colaborari-medicale';
+
+const aboutCollaborationWhatsapp =
+  'Bună ziua! Sunt interesat(ă) de o posibilă colaborare profesională în domeniul chirurgiei orale și maxilo-faciale. Aș dori să discutăm mai multe detalii.';
+
 export const aboutPage = {
-  metaTitle:
-    'Despre Dr. Ana | Medic specialist chirurgie orală și maxilo-facială',
+  metaTitle: 'Dr. Ana Gavrilița | Medic Specialist Chirurgie OMF Galați',
   metaDescription:
-    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială la Facial Harmony by Dr. Ana și chirurgie orală în clinici partenere.',
-  paragraphs: [
-    `Medic specialist în chirurgie orală și maxilo-facială. ${doctor.training}`,
-    'Lucrez pe două direcții: estetică facială, la Facial Harmony by Dr. Ana, și chirurgie orală și maxilo-facială, în colaborare cu clinici din Galați.',
-    'Îmi place să explic cu răbdare, să ascult cu atenție și să construiesc împreună cu fiecare pacient un plan potrivit pentru el.',
-  ],
+    'Descoperă experiența Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Implantologie, estetică facială și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  bookingWhatsapp,
+  hero: {
+    eyebrow: 'Experiență · Precizie · Dedicare',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    tagline: 'Medicina începe cu înțelegerea pacientului.',
+    paragraphs: [
+      'Experiența mea clinică și chirurgicală s-a format în spitalele universitare din Chișinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+      'Activitatea mea îmbină expertiza chirurgicală cu estetica facială medicală, având la bază cunoașterea anatomiei, precizia și respectul pentru particularitățile fiecărui pacient.',
+      'Cred într-o medicină practicată cu responsabilitate, comunicare deschisă și colaborare interdisciplinară.',
+    ],
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Colaborări medicale',
+      href: `${paths.about}#${aboutCollaborationId}`,
+    },
+  },
+  experience: {
+    eyebrow: 'Parcurs profesional',
+    title: 'Formare și experiență',
+    intro:
+      'Experiență medicală construită în mediul universitar și în practica clinică, cu accent pe chirurgie orală, implantologie și chirurgie maxilo-facială.',
+    items: [
+      {
+        place: 'Chișinău',
+        text: 'Formare și experiență medicală în mediul universitar.',
+      },
+      { place: 'Galați', text: 'Experiență clinică și chirurgicală.' },
+      { place: 'Iași', text: 'Experiență în mediul medical universitar.' },
+      {
+        place: 'Practică medicală privată',
+        text: 'Chirurgie orală și implantologie.',
+      },
+      {
+        place: 'Facial Harmony by Dr. Ana',
+        text: 'Activitate dedicată esteticii faciale medicale și tratamentelor personalizate.',
+      },
+    ],
+  },
+  expertise: {
+    title: 'Domenii de expertiză',
+    areas: [
+      {
+        tone: 'slate',
+        title: 'Chirurgie orală și maxilo-facială',
+        text: 'Evaluarea și tratamentul afecțiunilor orale și maxilo-faciale, printr-o abordare bazată pe precizie chirurgicală și planificare individualizată.',
+        items: [
+          'Chirurgie dento-alveolară',
+          'Implantologie',
+          'Chirurgie preimplantară',
+          'Patologie orală și maxilo-facială',
+          'Gestionarea cazurilor chirurgicale complexe',
+        ],
+        link: {
+          label: 'Descoperă serviciile chirurgicale',
+          href: paths.surgery,
+        },
+      },
+      {
+        tone: 'beige',
+        title: 'Estetică facială medicală',
+        text: 'Tratamente estetice bazate pe cunoașterea anatomiei faciale, echilibru și respect pentru naturalețea fiecărui chip.',
+        items: [
+          'Armonizare facială',
+          'Tratamente injectabile',
+          'Remodelare facială',
+          'Biostimulare și biorevitalizare',
+          'Planificarea individualizată a tratamentelor',
+        ],
+        link: {
+          label: 'Descoperă procedurile estetice',
+          href: paths.aesthetics,
+        },
+      },
+    ] as {
+      tone: DirectionTone;
+      title: string;
+      text: string;
+      items: string[];
+      link: HomeLink;
+    }[],
+  },
+  principles: {
+    eyebrow: 'Abordarea mea',
+    title: 'Principiile care îmi definesc practica',
+    items: [
+      {
+        title: 'Respect pentru anatomie',
+        text: 'Fiecare decizie medicală pornește de la înțelegerea anatomiei și a particularităților individuale.',
+      },
+      {
+        title: 'Precizie medicală',
+        text: 'Evaluare atentă, planificare riguroasă și responsabilitate în fiecare etapă a tratamentului.',
+      },
+      {
+        title: 'Comunicare și transparență',
+        text: 'Pacientul trebuie să înțeleagă opțiunile, beneficiile și riscurile tratamentului propus.',
+      },
+      {
+        title: 'Colaborare interdisciplinară',
+        text: 'Cooperarea dintre specialiști pentru un plan de tratament coerent și continuitatea îngrijirii.',
+      },
+    ],
+  },
+  collaboration: {
+    eyebrow: 'Parteneriate medicale',
+    title: 'Expertiză chirurgicală pentru practica dumneavoastră.',
+    paragraphs: [
+      'Sunt deschisă colaborărilor cu medici stomatologi și clinici medicale care au nevoie de expertiză specializată în chirurgie orală și maxilo-facială.',
+      'Îmi propun să construiesc parteneriate profesionale bazate pe comunicare, responsabilitate medicală și continuitatea tratamentului pacientului.',
+    ],
+    listTitle: 'Direcții de colaborare',
+    items: [
+      'Evaluarea cazurilor chirurgicale complexe.',
+      'Chirurgie orală și implantologie.',
+      'Chirurgie preimplantară.',
+      'Planificarea interdisciplinară a tratamentelor.',
+      'Comunicarea profesională între medici.',
+      'Continuitatea îngrijirii pacientului.',
+    ],
+    link: {
+      label: 'Discută o colaborare medicală',
+      whatsapp: aboutCollaborationWhatsapp,
+    },
+  },
+  closing: {
+    title: 'Încrederea începe cu o consultație.',
+    text: 'Pentru consultații de specialitate, tratamente personalizate sau colaborări profesionale, te invit să discutăm.',
+    primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
+    secondary: {
+      label: 'Discută o colaborare',
+      whatsapp: aboutCollaborationWhatsapp,
+    },
+    place: 'Galați, România',
+  },
 };
 
 export const contactPage = {
