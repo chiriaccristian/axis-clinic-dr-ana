@@ -1,0 +1,8 @@
+{
+  "name": "@org/drana-website",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@org/ui": "^0.0.1"
+  }
+}

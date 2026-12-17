@@ -1,11 +1,11 @@
 ---
 paths:
-  - 'apps/api/**'
-  - 'apps/crm/**'
-  - 'libs/crm/**'
+  - 'apps/dentaxlab-api/**'
+  - 'apps/dentaxlab-app/**'
+  - 'libs/dentaxlab-app/**'
   - 'packages/**'
-  - 'apps/clinic/src/app/cookie-consent.tsx'
-  - 'apps/clinic/src/app/google-tags.ts'
+  - 'apps/drana-website/src/app/cookie-consent.tsx'
+  - 'apps/drana-website/src/app/google-tags.ts'
 ---
 
 # Personal data and GDPR (mandatory)

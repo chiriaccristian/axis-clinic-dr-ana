@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@import '@org/ui/theme.css';
+
+/* Tailwind scans the shared UI library and the CRM libraries for class names. */
+@source '../../../libs/ui/src';
+@source '../../../libs/dentaxlab-app';
+
+/* DentaXLab theme. The shared @org/ui tokens keep their names (wine = accent,
+   ivory = card, blush = page), so shared components follow the CRM theme while
+   the public site keeps its own look. Light is the default; the dark values
+   apply under <html data-theme="dark">, set by public/theme-init.js and the
+   theme switch on the home page. */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Inter', system-ui, sans-serif;
+
+  --color-brand: #1fb5a8;
+  --color-carbon: #0a0d0e;
+  --color-on-accent: #ffffff;
+  --color-progress: #9a4d00;
+  --color-progress-soft: #fdebd3;
+  --color-success: #16794a;
+  --color-success-soft: #dcf5e3;
+  --color-danger: #b42318;
+  --color-delivered: #0a5f59;
+  --color-delivered-soft: #d9f3f0;
+}
+
+:root {
+  --color-ink: #0b1214;
+  --color-wine: #0e7c74;
+  --color-rose: #5bbfb5;
+  --color-blush: #f5f7f7;
+  --color-ivory: #ffffff;
+  --color-muted: #56676a;
+  --color-line: #dce3e4;
+  --color-accent: #0e7c74;
+  --color-topbar: #f5f7f7;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-ink: #f2f5f5;
+  --color-wine: #1fb5a8;
+  --color-rose: #2c7f78;
+  --color-blush: #0a0d0e;
+  --color-ivory: #1a2224;
+  --color-muted: #a3b1b3;
+  --color-line: #2a3437;
+  --color-accent: #1fb5a8;
+  --color-topbar: #0a0d0e;
+  --color-on-accent: #04211e;
+  --color-progress: #f5b451;
+  --color-progress-soft: #3a2a10;
+  --color-success: #6bd58f;
+  --color-success-soft: #12351f;
+  --color-danger: #ff8a80;
+  --color-delivered: #5fd3c8;
+  --color-delivered-soft: #0f3532;
+  color-scheme: dark;
+}
+
+/* Headings, names and amounts: text colour, the teal stays for actions. */
+.font-serif.text-wine {
+  color: var(--color-ink);
+}
+
+/* @org/ui (shared with the public site) has a few fixed colours of the old
+   look: map them to the CRM tokens here instead of changing the library. */
+.text-\[\#8d7076\],
+.text-\[\#98767d\],
+.text-\[\#8d6c73\],
+.text-\[\#75505a\] {
+  color: var(--color-muted);
+}
+.border-\[\#cbb9b8\],
+.border-\[\#bba3a5\] {
+  border-color: var(--color-line);
+}
+.bg-\[\#342c30bb\] {
+  background-color: rgb(0 0 0 / 55%);
+}
+
+/* Text on an accent background: white on deep teal, dark on bright teal. */
+.bg-wine {
+  color: var(--color-on-accent);
+}
+
+/* Headings that used the serif face are now Inter, a little heavier. */
+.font-serif {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rounded controls and quiet colour transitions, in the base layer so a
+   utility (rounded-full, transition-transform) still wins. */
+@layer base {
+  button {
+    border-radius: 12px;
+  }
+
+  a,
+  button {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+}
+
+/* No motion if the user asks for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Mobile-first form controls for the CRM (the public site keeps its own look).
+   16px text stops iOS Safari from zooming into a field on focus, and 48px
+   rows are comfortable touch targets. Unlayered, so it wins over utilities. */
+form input:not([type='checkbox'], [type='radio']),
+form select {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+form button[type='submit'] {
+  min-height: 48px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Printing a work prints only its label (QR code and short details). */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  body:has([data-print-label]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-label]) [data-print-label],
+  body:has([data-print-label]) [data-print-label] * {
+    visibility: visible;
+  }
+  [data-print-label] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    print-color-adjust: exact;
+  }
+}

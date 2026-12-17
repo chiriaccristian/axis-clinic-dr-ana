@@ -1,7 +1,7 @@
 ---
 paths:
-  - 'apps/clinic/**'
-  - 'apps/crm/**'
+  - 'apps/drana-website/**'
+  - 'apps/dentaxlab-app/**'
   - 'apps/dentaxlab-website/**'
   - 'libs/**'
 ---
@@ -14,10 +14,10 @@ paths:
 - `libs/ui` (`@org/ui`) is shared by drana.ro and the CRM: product-specific looks go
   in that app's own `styles.css`.
 - Copy: the two sites keep it in `src/content/site-content.ts`; the CRM uses
-  translation keys from `libs/crm/util-i18n` (`ro.ts`). Romanian everywhere.
+  translation keys from `libs/dentaxlab-app/util-i18n` (`ro.ts`). Romanian everywhere.
 - Dates, times and money via `Intl` (`ro-RO`, `Europe/Bucharest`); CRM helpers in
-  `@org/crm-util-i18n`.
-- CRM: data fetching only in `libs/crm/data-access-auth`; screens are mobile-first
+  `@org/dentaxlab-app-util-i18n`.
+- CRM: data fetching only in `libs/dentaxlab-app/data-access-auth`; screens are mobile-first
   (44–48 px targets, 16 px inputs, `sm` = 801 px).
 - Sites: pages must stay complete without JavaScript (pre-render), with their own
   title, meta description and canonical.

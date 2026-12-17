@@ -1,0 +1,128 @@
+name: Deploy dentaxlab-api (API + DentaXLab app) to Cloud Run
+
+# develop -> GitHub environment "test" (crm-test.drana.ro)
+# main    -> GitHub environment "production" (crm.drana.ro)
+# Each environment holds the variables of its own Google Cloud project.
+# Setup steps: deploy/cloud-run/README.md
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    # dentaxlab.ro has its own workflow (deploy-dentaxlab-website.yml).
+    paths-ignore:
+      - 'apps/dentaxlab-website/**'
+      - '.github/workflows/deploy-dentaxlab-website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-cloud-run-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+      SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'api' }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$PROJECT_ID" ] || [ -z "${{ vars.GCP_WIF_PROVIDER }}" ] || [ -z "${{ vars.GCP_SERVICE_ACCOUNT }}" ]; then
+            echo "::notice::Google Cloud is not configured for this environment yet. Skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - name: Authenticate to Google Cloud
+        if: steps.config.outputs.ready == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.config.outputs.ready == 'true'
+
+      - name: Build and push image
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/api/$SERVICE:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f deploy/cloud-run/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # Database, file storage, email and login settings, once the steps in
+      # deploy/cloud-run/README.md have been run for this project.
+      - name: Runtime configuration
+        if: steps.config.outputs.ready == 'true'
+        env:
+          CLOUD_SQL_INSTANCE: ${{ vars.CLOUD_SQL_INSTANCE }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          DB_IAM_USER: ${{ vars.DB_IAM_USER }}
+          MEDIA_BUCKET: ${{ vars.MEDIA_BUCKET }}
+          RUNTIME_SA: ${{ vars.CLOUD_RUN_SERVICE_ACCOUNT }}
+          APP_URL: ${{ vars.APP_URL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME }}
+          BOOTSTRAP_ADMIN_USERNAME: ${{ vars.BOOTSTRAP_ADMIN_USERNAME }}
+          BOOTSTRAP_ADMIN_EMAIL: ${{ vars.BOOTSTRAP_ADMIN_EMAIL }}
+        run: |
+          FLAGS=""
+          ENV_VARS=""
+          SECRETS=""
+          add_env() { [ -n "$2" ] && ENV_VARS="$ENV_VARS$1=$2"$'\n'; return 0; }
+          if [ -n "$RUNTIME_SA" ]; then
+            FLAGS="$FLAGS --service-account=$RUNTIME_SA"
+          fi
+          if [ -n "$CLOUD_SQL_INSTANCE" ]; then
+            FLAGS="$FLAGS --add-cloudsql-instances=$CLOUD_SQL_INSTANCE"
+            add_env CLOUD_SQL_INSTANCE "$CLOUD_SQL_INSTANCE"
+            add_env DB_NAME "$DB_NAME"
+            add_env DB_IAM_USER "$DB_IAM_USER"
+          fi
+          add_env MEDIA_BUCKET "$MEDIA_BUCKET"
+          add_env APP_URL "$APP_URL"
+          if [ -n "$MAIL_FROM" ]; then
+            add_env MAIL_FROM "$MAIL_FROM"
+            add_env MAIL_FROM_NAME "$MAIL_FROM_NAME"
+            SECRETS="${SECRETS}BREVO_API_KEY=brevo-api-key:latest"$'\n'
+          fi
+          if [ -n "$BOOTSTRAP_ADMIN_USERNAME" ]; then
+            add_env BOOTSTRAP_ADMIN_USERNAME "$BOOTSTRAP_ADMIN_USERNAME"
+            add_env BOOTSTRAP_ADMIN_EMAIL "$BOOTSTRAP_ADMIN_EMAIL"
+            SECRETS="${SECRETS}BOOTSTRAP_ADMIN_PASSWORD=crm-bootstrap-admin-password:latest"$'\n'
+          fi
+          {
+            echo "DATA_FLAGS=$FLAGS"
+            echo "RUN_ENV_VARS<<EOF"
+            printf '%s' "$ENV_VARS"
+            echo "EOF"
+            echo "RUN_SECRETS<<EOF"
+            printf '%s' "$SECRETS"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+
+      - name: Deploy to Cloud Run
+        if: steps.config.outputs.ready == 'true'
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}
+          env_vars: ${{ env.RUN_ENV_VARS }}
+          secrets: ${{ env.RUN_SECRETS }}
+          flags: --port=8080 --min-instances=0 --max-instances=3 --memory=512Mi ${{ env.DATA_FLAGS }}

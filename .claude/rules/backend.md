@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'apps/api/**'
+  - 'apps/dentaxlab-api/**'
   - 'packages/api/**'
   - 'packages/shared/**'
 ---

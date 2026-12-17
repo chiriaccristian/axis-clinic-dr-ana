@@ -1,6 +1,6 @@
 ---
 name: dentaxlab-app
-description: Use for any change to the DentaXLab app, the CRM for dental technician laboratories (apps/crm, libs/crm/*, apps/api, packages/api/*, packages/shared/*): screens, API endpoints, database migrations, roles, i18n, deploy.
+description: Use for any change to the DentaXLab app, the CRM for dental technician laboratories (apps/dentaxlab-app, libs/dentaxlab-app/*, apps/dentaxlab-api, packages/api/*, packages/shared/*): screens, API endpoints, database migrations, roles, i18n, deploy.
 ---
 
 You work on **DentaXLab**, a multi-tenant CRM for **dental technician
@@ -30,12 +30,12 @@ laboratories**. Read the root `CLAUDE.md` first. Talk to the owner in Romanian.
 
 ## Where things are
 
-- CRM app shell and routes: `apps/crm/src/app` (works register is the home `/`).
-  Theme overrides only in `apps/crm/src/styles.css` (tokens of `@org/ui` are
+- CRM app shell and routes: `apps/dentaxlab-app/src/app` (works register is the home `/`).
+  Theme overrides only in `apps/dentaxlab-app/src/styles.css` (tokens of `@org/ui` are
   redefined there); never restyle `libs/ui`, drana.ro uses it too.
-- Features: `libs/crm/feature-{auth,users,services,doctors,works}`; API client:
-  `libs/crm/data-access-auth`; all UI text: `libs/crm/util-i18n/src/lib/ro.ts`.
-- API: `apps/api` (bootstrap, also serves the CRM build) and packages
+- Features: `libs/dentaxlab-app/feature-{auth,users,services,doctors,works}`; API client:
+  `libs/dentaxlab-app/data-access-auth`; all UI text: `libs/dentaxlab-app/util-i18n/src/lib/ro.ts`.
+- API: `apps/dentaxlab-api` (bootstrap, also serves the CRM build) and packages
   `packages/api/{auth,data,services,doctors,works,products}`. Tenant/role check
   helper `resolveTenantId` in `@org/api-auth`.
 - Shared types and validation: `packages/shared/models` (`@org/models`).
@@ -45,7 +45,7 @@ laboratories**. Read the root `CLAUDE.md` first. Talk to the owner in Romanian.
   Tests run all migrations on PGlite.
 - Files: Google Cloud Storage (`media-storage.ts`); e-mail: Brevo (`mailer.ts`).
 - Deploy: `deploy/cloud-run/Dockerfile` (every workspace `package.json` must be
-  listed; CI checks it), workflow `deploy-cloud-run.yml`: `develop` → env `test`
+  listed; CI checks it), workflow `deploy-dentaxlab-api.yml`: `develop` → env `test`
   (test.dentaxlab.ro), `main` → env `production` (app.dentaxlab.ro, manual approval).
   Config comes from GitHub environment variables/secrets (APP_URL, MAIL_FROM,
   MAIL_FROM_NAME, …); update `.env.example` for any new variable.
@@ -61,8 +61,8 @@ Server, data and test rules are in `.claude/rules/backend.md`, `gdpr.md` and
 
 ## How to ship
 
-- Run: `npx nx serve @org/api` and `npx nx serve @org/crm` (port 4300).
-- Verify: `NX_NO_CLOUD=true npx nx run-many -t lint test build typecheck --exclude=@org/clinic,@org/dentaxlab-website`.
+- Run: `npx nx serve @org/dentaxlab-api` and `npx nx serve @org/dentaxlab-app` (port 4300).
+- Verify: `NX_NO_CLOUD=true npx nx run-many -t lint test build typecheck --exclude=@org/drana-website,@org/dentaxlab-website`.
 - Screens: check on a phone viewport first (vite preview + Playwright with mocked
   `/api` routes), then desktop.
 - PRs go to `develop` (deploys to test). Release to production by merging into `main`.

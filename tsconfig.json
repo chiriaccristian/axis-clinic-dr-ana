@@ -4,7 +4,7 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/api"
+      "path": "./apps/dentaxlab-api"
     },
     {
       "path": "./packages/api/products"
@@ -16,7 +16,7 @@
       "path": "./packages/shared/test-utils"
     },
     {
-      "path": "./apps/clinic"
+      "path": "./apps/drana-website"
     },
     {
       "path": "./libs/ui"
@@ -37,28 +37,28 @@
       "path": "./packages/api/works"
     },
     {
-      "path": "./apps/crm"
+      "path": "./apps/dentaxlab-app"
     },
     {
-      "path": "./libs/crm/util-i18n"
+      "path": "./libs/dentaxlab-app/util-i18n"
     },
     {
-      "path": "./libs/crm/data-access-auth"
+      "path": "./libs/dentaxlab-app/data-access-auth"
     },
     {
-      "path": "./libs/crm/feature-auth"
+      "path": "./libs/dentaxlab-app/feature-auth"
     },
     {
-      "path": "./libs/crm/feature-users"
+      "path": "./libs/dentaxlab-app/feature-users"
     },
     {
-      "path": "./libs/crm/feature-services"
+      "path": "./libs/dentaxlab-app/feature-services"
     },
     {
-      "path": "./libs/crm/feature-doctors"
+      "path": "./libs/dentaxlab-app/feature-doctors"
     },
     {
-      "path": "./libs/crm/feature-works"
+      "path": "./libs/dentaxlab-app/feature-works"
     },
     {
       "path": "./apps/dentaxlab-website"

@@ -16,7 +16,7 @@
   },
   "nx": {
     "tags": [
-      "scope:api",
+      "scope:dentaxlab-api",
       "type:data-access"
     ]
   },

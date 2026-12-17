@@ -1,0 +1,11 @@
+{
+  "name": "@org/dentaxlab-app",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "tags": [
+      "scope:dentaxlab-app",
+      "type:app"
+    ]
+  }
+}

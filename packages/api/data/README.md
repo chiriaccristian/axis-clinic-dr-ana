@@ -22,7 +22,7 @@ npx drizzle-kit generate --config packages/api/data/drizzle.config.ts
 
 Commit the generated SQL in `migrations/`. The API applies pending
 migrations at startup when a database is configured (see
-`apps/api/.env.example`).
+`apps/dentaxlab-api/.env.example`).
 
 ## Tests
 

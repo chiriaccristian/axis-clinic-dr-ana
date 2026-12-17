@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "build": "NX_NO_CLOUD=true nx run @org/api:build:production --thirdParty=true",
-    "start": "node apps/api/dist/main.js"
+    "build": "NX_NO_CLOUD=true nx run @org/dentaxlab-api:build:production --thirdParty=true",
+    "start": "node apps/dentaxlab-api/dist/main.js"
   },
   "private": true,
   "engines": {
@@ -86,7 +86,7 @@
     "packages/api/*",
     "packages/shared/*",
     "libs/*",
-    "libs/crm/*"
+    "libs/dentaxlab-app/*"
   ],
   "overrides": {
     "undici": "7.30.1"
