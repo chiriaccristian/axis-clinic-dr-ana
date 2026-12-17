@@ -1,62 +1,40 @@
-import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
 import {
   brand,
   doctor,
   paths,
-  portraits,
   surgery,
   surgeryCollaborationId,
   surgeryHub,
   surgeryServicePath,
 } from '../../content/site-content';
-import {
-  SurgeryEvent,
-  trackBookingConversion,
-  trackEvent,
-} from '../google-tags';
+import { SiteEvent, trackBookingConversion, trackEvent } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
-import { DoctorPhoto } from '../sections/doctor-photo';
-import { buttonBase, focusRing } from '../sections/page-action';
+import {
+  ClosingBand,
+  ConcernGrid,
+  DoctorBlock,
+  FaqAccordion,
+  Kicker,
+  NumberedSteps,
+  editorialTones,
+  sectionTitle,
+  textLinkClass,
+} from '../sections/editorial-blocks';
+import { buttonBase } from '../sections/page-action';
 import { Breadcrumbs } from '../sections/surgery-blocks';
 
-const ink = 'text-[#2c3743]';
-
-const sectionTitle = cn(
-  'm-0 font-serif text-[32px] leading-[1.08] font-normal tracking-[-0.02em] md:text-[42px]',
-  ink,
-);
+const ink = editorialTones.surgery.heading;
+const surgeryTitle = sectionTitle('surgery');
+const textLink = textLinkClass('surgery');
+const kickerTone = editorialTones.surgery.kicker;
 
 const surgeryButtons = {
   solid:
     'border border-slate bg-slate text-white hover:border-[#2c3743] hover:bg-[#2c3743] focus-visible:outline-slate',
   outline:
     'border border-slate bg-transparent text-slate hover:bg-white/50 focus-visible:outline-slate',
-  cream:
-    'border border-ivory bg-ivory text-slate hover:bg-white focus-visible:outline-ivory',
-  creamOutline:
-    'border border-ivory bg-transparent text-ivory hover:bg-white/10 focus-visible:outline-ivory',
 } as const;
-
-const textLink = cn(
-  'inline-flex min-h-[44px] items-center self-start text-[14px] text-slate underline-offset-4 hover:underline focus-visible:outline-slate',
-  focusRing,
-);
-
-function Kicker({
-  children,
-  tone = 'text-slate-muted',
-}: {
-  children: ReactNode;
-  /** Text colour class (cn does not merge conflicting classes). */
-  tone?: string;
-}) {
-  return (
-    <p className={cn('m-0 mb-3 text-[11px] tracking-[0.17em] uppercase', tone)}>
-      {children}
-    </p>
-  );
-}
 
 /** Patient booking: WhatsApp with the surgery message, measured per section. */
 function bookConsultation(section: string) {
@@ -72,7 +50,7 @@ function discussCollaboration(section: string) {
   openWhatsApp(surgeryHub.collaboration.whatsapp);
 }
 
-function track(name: SurgeryEvent, params: Record<string, string>) {
+function track(name: SiteEvent, params: Record<string, string>) {
   return () => trackEvent(name, params);
 }
 
@@ -98,7 +76,7 @@ export function SurgeryPage() {
                 { label: 'Chirurgie maxilo-facială' },
               ]}
             />
-            <Kicker>{hero.eyebrow}</Kicker>
+            <Kicker tone={kickerTone}>{hero.eyebrow}</Kicker>
             <h1 className="m-0 font-serif text-[38px] leading-[1.05] font-normal tracking-[-0.03em] md:text-[54px]">
               {hero.title} <em>{hero.titleEm}</em>
             </h1>
@@ -141,7 +119,7 @@ export function SurgeryPage() {
         className="bg-ivory py-12 md:py-16"
       >
         <Container>
-          <h2 id="omf-services-title" className={sectionTitle}>
+          <h2 id="omf-services-title" className={surgeryTitle}>
             {services.title}
           </h2>
           <p className="m-0 mt-3 text-[16px] leading-[1.7] text-slate-text">
@@ -178,83 +156,26 @@ export function SurgeryPage() {
       </section>
 
       {/* Patient needs, in plain words. */}
-      <section
-        aria-labelledby="omf-needs-title"
-        className="bg-ivory pb-12 md:pb-16"
-      >
-        <Container className="border-t border-line pt-10 md:pt-14">
-          <Kicker>{needs.eyebrow}</Kicker>
-          <h2 id="omf-needs-title" className={sectionTitle}>
-            {needs.title}
-          </h2>
-          <ul className="m-0 mt-6 grid list-none gap-x-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {needs.items.map((item) => (
-              <li key={item.title} className="border-t border-slate-line py-5">
-                <h3
-                  className={cn(
-                    'm-0 font-serif text-[21px] leading-[1.25] font-normal',
-                    ink,
-                  )}
-                >
-                  {item.title}
-                </h3>
-                <p className="m-0 mt-1.5 text-[15px] leading-[1.6] text-slate-text">
-                  {item.text}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className={cn(
-              textLink,
-              'mt-3 cursor-pointer border-0 bg-transparent p-0 font-semibold',
-            )}
-            onClick={() => bookConsultation('needs')}
-          >
-            {needs.cta}&nbsp;<span aria-hidden="true">→</span>
-          </button>
-        </Container>
-      </section>
+      <ConcernGrid
+        tone="surgery"
+        id="omf-needs-title"
+        eyebrow={needs.eyebrow}
+        title={needs.title}
+        items={needs.items}
+        cta={needs.cta}
+        onCta={() => bookConsultation('needs')}
+      />
 
       {/* The doctor, in short (the about page has the full story). */}
-      <section
-        aria-labelledby="omf-doctor-title"
-        className="bg-ivory pb-12 md:pb-16"
-      >
-        <Container className="grid items-center gap-8 md:grid-cols-[0.36fr_0.64fr] md:gap-14">
-          <div className="mx-auto aspect-[2/3] w-full max-w-[360px] bg-slate-pale md:max-w-none">
-            <DoctorPhoto
-              image={portraits.doctor}
-              sizes="(max-width: 800px) 100vw, 36vw"
-            />
-          </div>
-          <div>
-            <Kicker>{surgeryHub.doctor.eyebrow}</Kicker>
-            <h2 id="omf-doctor-title" className={sectionTitle}>
-              {doctor.fullName}
-            </h2>
-            <p className="m-0 mt-2 text-[15px] text-slate-muted">
-              {surgeryHub.doctor.subtitle}
-            </p>
-            {surgeryHub.doctor.paragraphs.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="m-0 mt-4 max-w-[60ch] text-[16px] leading-[1.7] text-slate-text"
-              >
-                {paragraph}
-              </p>
-            ))}
-            <a
-              href={surgeryHub.doctor.link.href}
-              className={cn(textLink, 'mt-3 font-semibold')}
-            >
-              {surgeryHub.doctor.link.label}&nbsp;
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </Container>
-      </section>
+      <DoctorBlock
+        tone="surgery"
+        id="omf-doctor-title"
+        eyebrow={surgeryHub.doctor.eyebrow}
+        title={doctor.fullName}
+        subtitle={surgeryHub.doctor.subtitle}
+        paragraphs={surgeryHub.doctor.paragraphs}
+        link={surgeryHub.doctor.link}
+      />
 
       {/* Collaborations with dentists and clinics. */}
       <section
@@ -270,8 +191,8 @@ export function SurgeryPage() {
         />
         <Container className="grid gap-8 md:grid-cols-2 md:gap-14">
           <div>
-            <Kicker>{collaboration.eyebrow}</Kicker>
-            <h2 id="omf-collaboration-title" className={sectionTitle}>
+            <Kicker tone={kickerTone}>{collaboration.eyebrow}</Kicker>
+            <h2 id="omf-collaboration-title" className={surgeryTitle}>
               {collaboration.title}
             </h2>
             {collaboration.paragraphs.map((paragraph) => (
@@ -354,128 +275,37 @@ export function SurgeryPage() {
       </section>
 
       {/* From consultation to recovery, five numbered steps. */}
-      <section
-        aria-labelledby="omf-steps-title"
-        className="bg-ivory py-12 md:py-16"
-      >
-        <Container className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
-          <h2 id="omf-steps-title" className={sectionTitle}>
-            {steps.title}
-          </h2>
-          <ol className="m-0 list-none p-0">
-            {steps.items.map((step, index) => (
-              <li
-                key={step.title}
-                className="grid grid-cols-[44px_1fr] gap-x-3 border-t border-slate-line py-5 md:grid-cols-[56px_1fr]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="font-serif text-[20px] leading-[1.3] text-slate-muted"
-                >
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 className="m-0 text-[17px] font-semibold text-slate">
-                    {step.title}
-                  </h3>
-                  <p className="m-0 mt-1.5 text-[15px] leading-[1.7] text-slate-text">
-                    {step.text}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
+      <NumberedSteps
+        tone="surgery"
+        id="omf-steps-title"
+        title={steps.title}
+        steps={steps.items}
+      />
 
-      {/* FAQ: native details/summary, keyboard accessible without scripts. */}
-      <section
-        id="intrebari"
-        aria-labelledby="omf-faq-title"
-        className="bg-ivory pb-12 md:pb-16"
-      >
-        <Container className="grid gap-8 border-t border-line pt-10 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:pt-14">
-          <div>
-            <h2 id="omf-faq-title" className={sectionTitle}>
-              {faq.title}
-            </h2>
-            <p className="m-0 mt-3 text-[16px] leading-[1.7] text-slate-text">
-              {faq.intro}
-            </p>
-          </div>
-          <div className="border-b border-slate-line">
-            {faq.items.map((item) => (
-              <details
-                key={item.question}
-                className="group border-t border-slate-line"
-              >
-                <summary
-                  className={cn(
-                    'flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-semibold text-slate [&::-webkit-details-marker]:hidden',
-                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate',
-                  )}
-                >
-                  <h3 className="m-0 text-[16px] font-semibold">
-                    {item.question}
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 text-[22px] leading-none font-normal text-slate-muted group-open:hidden"
-                  >
-                    +
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="hidden shrink-0 text-[22px] leading-none font-normal text-slate-muted group-open:inline"
-                  >
-                    −
-                  </span>
-                </summary>
-                <p className="m-0 pb-5 text-[15px] leading-[1.7] text-slate-text">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <FaqAccordion
+        tone="surgery"
+        id="omf-faq-title"
+        title={faq.title}
+        intro={faq.intro}
+        items={faq.items}
+      />
 
-      {/* Closing call to action in dark blue-grey, capped like the other closing bands. */}
-      <section aria-labelledby="omf-closing-title" className="bg-ivory">
-        <div className="mx-auto bg-slate py-14 text-center text-ivory md:py-20 lg:w-[min(1180px,calc(100%-96px))]">
-          <Container>
-            <Kicker tone="text-slate-line">{closing.eyebrow}</Kicker>
-            <h2
-              id="omf-closing-title"
-              className="m-0 font-serif text-[34px] leading-[1.08] font-normal tracking-[-0.02em] text-ivory md:text-[46px]"
-            >
-              {closing.title}
-            </h2>
-            <p className="mx-auto mt-4 max-w-[560px] text-[16px] leading-[1.7] text-slate-soft">
-              {closing.text}
-            </p>
-            <div className="mx-auto mt-7 flex max-w-[420px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-              <button
-                type="button"
-                className={cn(buttonBase, surgeryButtons.cream)}
-                onClick={() => bookConsultation('closing')}
-              >
-                {closing.primary}
-              </button>
-              <button
-                type="button"
-                className={cn(buttonBase, surgeryButtons.creamOutline)}
-                onClick={() => discussCollaboration('closing')}
-              >
-                {closing.secondary}
-              </button>
-            </div>
-            <p className="m-0 mt-7 font-serif text-[20px] text-slate-soft italic">
-              {closing.place}
-            </p>
-          </Container>
-        </div>
-      </section>
+      <ClosingBand
+        tone="surgery"
+        id="omf-closing-title"
+        eyebrow={closing.eyebrow}
+        title={closing.title}
+        text={closing.text}
+        primary={{
+          label: closing.primary,
+          onClick: () => bookConsultation('closing'),
+        }}
+        secondary={{
+          label: closing.secondary,
+          onClick: () => discussCollaboration('closing'),
+        }}
+        place={closing.place}
+      />
       <PageFooter />
     </PageShell>
   );

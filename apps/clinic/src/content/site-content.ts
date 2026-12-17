@@ -295,10 +295,206 @@ export const home = {
   },
 };
 
+/** Anchor of the procedures grid on the aesthetics page. */
+export const aestheticsProceduresId = 'proceduri-estetice';
+
+/**
+ * Aesthetics page (/estetica-faciala). Prices, slugs and procedure pages come
+ * from `procedures`; `cards` only adjusts the short copy shown on this page.
+ */
 export const aesthetics = {
-  metaTitle: 'Facial Harmony Clinic by Dr. Ana | Medicină estetică în Galați',
+  metaTitle: 'Estetică Facială Galați | Facial Harmony by Dr. Ana',
   metaDescription:
-    'Medicină estetică în Galați: botox (toxină botulinică), augmentarea buzelor cu acid hialuronic, Sculptra și biorevitalizare, cu rezultate naturale. Consultație gratuită la Dr. Ana.',
+    'Estetică facială în Galați cu Dr. Ana Gavrilița. Augmentarea buzelor, biorevitalizare, remodelare facială și tratamente personalizate.',
+  headerCta: 'Programează o consultație',
+  whatsappMessage:
+    'Bună ziua! Doresc să programez o consultație de estetică facială. Îmi puteți comunica disponibilitatea dumneavoastră?',
+  hero: {
+    eyebrow: 'Facial Harmony by Dr. Ana',
+    title: 'Estetică facială în Galați',
+    tagline: 'Chipul tău, cu grijă.',
+    intro:
+      'Tratamente estetice medicale, adaptate anatomiei și proporțiilor fiecărui chip. O abordare personalizată, cu respect pentru naturalețe și expresivitate.',
+    doctorName: doctor.fullName,
+    doctorTitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    primary: 'Programează o consultație',
+    secondary: 'Descoperă procedurile',
+  },
+  procedures: {
+    eyebrow: 'Proceduri estetice medicale',
+    title: 'Un plan pentru fiecare chip.',
+    intro:
+      'Descoperă tratamentele disponibile. Indicația și planul de tratament se stabilesc în urma consultației medicale.',
+    cta: 'Detalii procedură',
+    note: 'Prețul final se stabilește în funcție de indicația medicală, produsul utilizat și planul individual de tratament.',
+    cards: {
+      'toxina-botulinica': {
+        description:
+          'Tratamentul ridurilor de expresie, adaptat anatomiei și particularităților individuale.',
+      },
+      'augmentarea-buzelor': {
+        description:
+          'Contur, volum și echilibru, în armonie cu proporțiile feței.',
+      },
+      sculptra: {
+        title: 'Sculptra – Biostimulare',
+        description:
+          'Tratament medical destinat stimulării producției de colagen.',
+      },
+      'remodelare-faciala': {
+        description:
+          'Tratamente adaptate volumelor, conturului și proporțiilor faciale.',
+      },
+      mezoterapie: {
+        description: 'Tratamente destinate hidratării și revitalizării pielii.',
+      },
+      biorevitalizare: {
+        description:
+          'Tratamente pentru îmbunătățirea calității și hidratării pielii.',
+      },
+      hiperhidroza: {
+        description:
+          'Evaluarea și tratamentul medical al transpirației excesive.',
+      },
+    } as Record<string, { title?: string; description: string }>,
+  },
+  concerns: {
+    eyebrow: 'O abordare personalizată',
+    title: 'Ce îți dorești să îmbunătățești?',
+    intro:
+      'Fiecare chip are particularități proprii. Alegerea unei proceduri începe cu înțelegerea obiectivelor tale și evaluarea medicală.',
+    items: [
+      {
+        title: 'Riduri de expresie',
+        text: 'Evaluarea liniilor de expresie și a opțiunilor terapeutice.',
+      },
+      {
+        title: 'Volumul și conturul buzelor',
+        text: 'Echilibru între formă, volum și proporțiile feței.',
+      },
+      {
+        title: 'Fermitatea pielii',
+        text: 'Evaluarea pierderii de elasticitate și a calității pielii.',
+      },
+      {
+        title: 'Conturul facial',
+        text: 'Evaluarea proporțiilor și a volumelor faciale.',
+      },
+      {
+        title: 'Piele deshidratată',
+        text: 'Opțiuni medicale pentru hidratarea și revitalizarea pielii.',
+      },
+      {
+        title: 'Transpirație excesivă',
+        text: 'Evaluarea și tratamentul hiperhidrozei localizate.',
+      },
+    ],
+    cta: 'Solicită o consultație personalizată',
+  },
+  doctor: {
+    eyebrow: 'Expertiză medicală',
+    title: 'Frumusețe privită prin anatomie.',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    paragraphs: [
+      'Abordarea mea în estetica facială pornește de la cunoașterea anatomiei, evaluarea proporțiilor și respectul pentru particularitățile individuale.',
+      'Fiecare tratament este planificat în urma unei consultații medicale, cu atenție la indicații, beneficii și riscuri.',
+    ],
+    link: {
+      label: 'Descoperă experiența mea profesională',
+      href: paths.about,
+    },
+  },
+  steps: {
+    eyebrow: 'Experiența pacientului',
+    title: 'De la consultație la îngrijirea de după.',
+    items: [
+      {
+        title: 'Consultația',
+        text: 'Discutăm despre ceea ce îți dorești și evaluăm particularitățile anatomice.',
+      },
+      {
+        title: 'Planul personalizat',
+        text: 'Stabilim indicațiile medicale, opțiunile de tratament, beneficiile, riscurile și costurile.',
+      },
+      {
+        title: 'Procedura',
+        text: 'Tratamentul se realizează conform planului medical stabilit împreună.',
+      },
+      {
+        title: 'Monitorizarea',
+        text: 'Primești recomandări postprocedură și, atunci când este indicat, o consultație de control.',
+      },
+    ],
+  },
+  reviews: {
+    /**
+     * Reviews stay hidden until their source and the right to publish them are
+     * confirmed (two have no author, three name Facebook without a link).
+     */
+    confirmed: false,
+    eyebrow: 'Experiențele pacienților',
+    title: 'Încredere construită în timp.',
+    max: 3,
+  },
+  faq: {
+    title: 'Întrebări frecvente',
+    intro:
+      'Informații utile înainte de programarea unei proceduri de estetică facială.',
+    items: [
+      {
+        question: 'Cum aleg procedura potrivită?',
+        answer:
+          'În cadrul consultației evaluăm anatomia facială, particularitățile pielii și obiectivele tale, înainte de a stabili indicația medicală.',
+      },
+      {
+        question: 'Cât costă o procedură estetică?',
+        answer:
+          'Prețurile orientative sunt afișate în secțiunea de proceduri. Costul final depinde de indicația medicală și planul individual de tratament.',
+      },
+      {
+        question: 'Procedurile sunt dureroase?',
+        answer:
+          'Disconfortul diferă în funcție de procedură și sensibilitatea individuală. Opțiunile de reducere a disconfortului se discută înaintea tratamentului.',
+      },
+      {
+        question: 'Când sunt vizibile rezultatele?',
+        answer:
+          'Rezultatele și momentul apariției acestora diferă în funcție de procedură, produsul utilizat și răspunsul individual.',
+      },
+      {
+        question: 'Există contraindicații sau riscuri?',
+        answer:
+          'Da. Fiecare procedură are indicații, contraindicații și riscuri specifice, discutate în cadrul evaluării medicale.',
+      },
+      {
+        question: 'Este necesară o consultație înainte de procedură?',
+        answer:
+          'Evaluarea medicală este necesară pentru stabilirea indicației și a planului de tratament.',
+      },
+      {
+        question: 'Unde se desfășoară procedurile?',
+        answer: `Procedurile estetice se desfășoară la ${brand.addressName}, ${brand.address}, ${brand.city}, cu programare confirmată în prealabil.`,
+      },
+      {
+        question: 'Cum mă pot programa?',
+        answer:
+          'Poți solicita o programare prin WhatsApp sau telefon, în funcție de disponibilitate.',
+      },
+    ] as ProcedureFaq[],
+  },
+  location: {
+    eyebrow: 'Locația procedurilor estetice',
+    title: 'Consultații în Galați',
+    note: 'Consultații și proceduri cu programare.',
+    cta: 'Vezi informațiile de contact',
+  },
+  closing: {
+    eyebrow: 'Facial Harmony by Dr. Ana',
+    title: 'Frumusețea începe cu o consultație.',
+    text: 'Descoperă opțiunile de tratament potrivite particularităților tale, printr-o evaluare medicală personalizată.',
+    primary: 'Programează o consultație',
+    place: `${doctor.fullName} · Galați, România`,
+  },
 };
 
 export interface SurgeryService {
@@ -728,7 +924,7 @@ export const surgeryHub = {
     link: {
       label: 'Descoperă experiența mea profesională',
       href: paths.about,
-    } as HomeLink,
+    },
   },
   collaboration: {
     eyebrow: 'Pentru medici stomatologi și clinici',

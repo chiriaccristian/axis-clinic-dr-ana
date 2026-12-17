@@ -14,18 +14,32 @@ export interface Crumb {
   href?: string;
 }
 
-/** Breadcrumb trail of the surgery pages. */
-export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+const crumbTones = {
+  surgery: { nav: 'text-slate-muted', link: 'text-[#2c3743]' },
+  aesthetics: { nav: 'text-muted', link: 'text-wine' },
+} as const;
+
+/** Breadcrumb trail of the surgery pages (and, with tone, the aesthetics page). */
+export function Breadcrumbs({
+  crumbs,
+  tone = 'surgery',
+}: {
+  crumbs: Crumb[];
+  tone?: keyof typeof crumbTones;
+}) {
   return (
     <nav
       aria-label="Navigare secundară"
-      className="mb-5 text-[13px] text-slate-muted"
+      className={`mb-5 text-[13px] ${crumbTones[tone].nav}`}
     >
       {crumbs.map((crumb, index) => (
         <span key={crumb.label}>
           {index > 0 ? ' / ' : null}
           {crumb.href ? (
-            <a href={crumb.href} className="text-[#2c3743] underline">
+            <a
+              href={crumb.href}
+              className={`${crumbTones[tone].link} underline`}
+            >
               {crumb.label}
             </a>
           ) : (

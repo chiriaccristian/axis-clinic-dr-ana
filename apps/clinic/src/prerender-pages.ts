@@ -104,7 +104,10 @@ export function prerenderPages(): PrerenderPage[] {
       path: paths.aesthetics,
       title: aesthetics.metaTitle,
       description: aesthetics.metaDescription,
-      schemas: [breadcrumbs([homeCrumb, aestheticsCrumb])],
+      schemas: [
+        ...faqSchema(aesthetics.faq.items),
+        breadcrumbs([homeCrumb, aestheticsCrumb]),
+      ],
     },
     ...procedures.map((procedure) => {
       const path = aestheticsProcedurePath(procedure.slug);

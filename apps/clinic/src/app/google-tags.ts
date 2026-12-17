@@ -88,13 +88,17 @@ export function trackBookingConversion(
   }
 }
 
-/** Names of the GA4 events sent from the surgery hub. */
-export type SurgeryEvent =
+/** Names of the GA4 events sent from the surgery hub and the aesthetics page. */
+export type SiteEvent =
   | 'omf_consultation_click'
   | 'omf_collaboration_click'
   | 'omf_whatsapp_click'
   | 'omf_email_click'
-  | 'omf_service_details_click';
+  | 'omf_service_details_click'
+  | 'aesthetics_booking_click'
+  | 'aesthetics_procedures_click'
+  | 'aesthetics_procedure_details_click'
+  | 'aesthetics_contact_click';
 
 /**
  * Sends a GA4 event (only with statistics consent, when GA4 is configured).
@@ -102,7 +106,7 @@ export type SurgeryEvent =
  * or message contents.
  */
 export function trackEvent(
-  name: SurgeryEvent,
+  name: SiteEvent,
   params: Record<string, string> = {},
 ) {
   if (
