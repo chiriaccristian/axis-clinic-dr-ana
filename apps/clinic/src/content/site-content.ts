@@ -204,7 +204,7 @@ export const home = {
   metaTitle: 'Dr. Ana | Estetică facială și chirurgie maxilo-facială în Galați',
   metaDescription:
     'Dr. Ana, medic specialist în chirurgie orală și maxilo-facială în Galați: estetică facială (botox, buze, Sculptra, biorevitalizare) și chirurgie orală (extracții, molari de minte, implanturi, sinus lift).',
-  title: 'Excelență medicală.',
+  title: 'Precizie medicală.',
   titleEm: 'Încredere. Continuitate.',
   intro:
     'De la sănătatea orală la armonia facială, construim soluții medicale prin experiență, precizie și colaborare interdisciplinară.',
