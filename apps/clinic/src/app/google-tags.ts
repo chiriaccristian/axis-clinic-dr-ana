@@ -87,3 +87,29 @@ export function trackBookingConversion(
     window.setTimeout(finish, NAVIGATION_FALLBACK_MS);
   }
 }
+
+/** Names of the GA4 events sent from the surgery hub. */
+export type SurgeryEvent =
+  | 'omf_consultation_click'
+  | 'omf_collaboration_click'
+  | 'omf_whatsapp_click'
+  | 'omf_email_click'
+  | 'omf_service_details_click';
+
+/**
+ * Sends a GA4 event (only with statistics consent, when GA4 is configured).
+ * Parameters carry the page section or the service slug, never personal data
+ * or message contents.
+ */
+export function trackEvent(
+  name: SurgeryEvent,
+  params: Record<string, string> = {},
+) {
+  if (
+    typeof window === 'undefined' ||
+    !configured.has(tracking.googleAnalyticsId)
+  ) {
+    return;
+  }
+  gtag('event', name, { ...params, send_to: tracking.googleAnalyticsId });
+}

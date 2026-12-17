@@ -14,6 +14,29 @@ export interface Crumb {
   href?: string;
 }
 
+/** Breadcrumb trail of the surgery pages. */
+export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+  return (
+    <nav
+      aria-label="Navigare secundară"
+      className="mb-5 text-[13px] text-slate-muted"
+    >
+      {crumbs.map((crumb, index) => (
+        <span key={crumb.label}>
+          {index > 0 ? ' / ' : null}
+          {crumb.href ? (
+            <a href={crumb.href} className="text-[#2c3743] underline">
+              {crumb.label}
+            </a>
+          ) : (
+            <span aria-current="page">{crumb.label}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
 export interface SurgeryHeroProps {
   crumbs: Crumb[];
   title: ReactNode;
@@ -32,23 +55,7 @@ export function SurgeryHero({
     <section className="bg-slate-soft py-12 text-[#2c3743] md:py-20">
       <Container className="grid items-end gap-10 md:grid-cols-[1.2fr_0.8fr]">
         <div>
-          <nav
-            aria-label="Navigare secundară"
-            className="mb-5 text-[13px] text-slate-muted"
-          >
-            {crumbs.map((crumb, index) => (
-              <span key={crumb.label}>
-                {index > 0 ? ' / ' : null}
-                {crumb.href ? (
-                  <a href={crumb.href} className="text-[#2c3743] underline">
-                    {crumb.label}
-                  </a>
-                ) : (
-                  <span aria-current="page">{crumb.label}</span>
-                )}
-              </span>
-            ))}
-          </nav>
+          <Breadcrumbs crumbs={crumbs} />
           <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-normal tracking-[-0.03em] md:text-[56px]">
             {title}
           </h1>

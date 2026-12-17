@@ -10,6 +10,7 @@ import {
   procedures,
   ProcedureFaq,
   surgery,
+  surgeryHub,
   surgeryServicePath,
 } from './content/site-content';
 
@@ -135,8 +136,8 @@ export function prerenderPages(): PrerenderPage[] {
     }),
     {
       path: paths.surgery,
-      title: surgery.metaTitle,
-      description: surgery.metaDescription,
+      title: surgeryHub.metaTitle,
+      description: surgeryHub.metaDescription,
       schemas: [
         {
           '@context': 'https://schema.org',
@@ -148,6 +149,7 @@ export function prerenderPages(): PrerenderPage[] {
             url: `${siteUrl}${surgeryServicePath(service.slug)}`,
           })),
         },
+        ...faqSchema(surgeryHub.faq.items),
         breadcrumbs([homeCrumb, surgeryCrumb]),
       ],
     },

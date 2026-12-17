@@ -320,9 +320,6 @@ export interface SurgeryService {
  * partner clinics and the cost is set after the consultation.
  */
 export const surgery = {
-  metaTitle: 'Chirurg maxilo-facial în Galați | Chirurgie orală | Dr. Ana',
-  metaDescription:
-    'Chirurgie orală și maxilo-facială în Galați: extracții dentare și molari de minte incluși, chisturi, rezecții apicale, implanturi dentare, sinus lift și augmentări osoase.',
   title: 'Chirurgie orală și',
   titleEm: 'maxilo-facială în Galați',
   intro:
@@ -485,7 +482,8 @@ export const surgery = {
 /** Id of the collaboration section on the about page, target of its hero button. */
 export const aboutCollaborationId = 'colaborari-medicale';
 
-const aboutCollaborationWhatsapp =
+/** Prepared WhatsApp message for dentists and clinics (about page, surgery hub). */
+const medicalCollaborationWhatsapp =
   'Bună ziua! Sunt interesat(ă) de o posibilă colaborare profesională în domeniul chirurgiei orale și maxilo-faciale. Aș dori să discutăm mai multe detalii.';
 
 export const aboutPage = {
@@ -614,7 +612,7 @@ export const aboutPage = {
     ],
     link: {
       label: 'Discută o colaborare medicală',
-      whatsapp: aboutCollaborationWhatsapp,
+      whatsapp: medicalCollaborationWhatsapp,
     },
   },
   closing: {
@@ -623,9 +621,236 @@ export const aboutPage = {
     primary: { label: 'Programează o consultație', whatsapp: bookingWhatsapp },
     secondary: {
       label: 'Discută o colaborare',
-      whatsapp: aboutCollaborationWhatsapp,
+      whatsapp: medicalCollaborationWhatsapp,
     },
     place: 'Galați, România',
+  },
+};
+
+/** Id of the collaboration section on the surgery hub (target of its hero button). */
+export const surgeryCollaborationId = 'colaborari-medicale';
+
+/** Content of the surgery hub page only; service pages keep using `surgery`. */
+export const surgeryHub = {
+  metaTitle: 'Chirurgie Orală și Maxilo-Facială Galați | Dr. Ana Gavrilița',
+  metaDescription:
+    'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Extracții complexe, implantologie și colaborări medicale.',
+  headerCta: 'Programează o consultație',
+  hero: {
+    eyebrow: `${doctor.fullName} · Medic specialist`,
+    title: 'Chirurgie orală și',
+    titleEm: 'maxilo-facială în Galați',
+    intro:
+      'De la extracții dentare la intervenții chirurgicale complexe. Evaluare de specialitate, planificare individualizată și colaborare cu medicul tău stomatolog.',
+    primary: 'Programează o consultație',
+    secondary: 'Colaborări medicale',
+    facts: [
+      'Consultație de specialitate și plan de tratament individualizat.',
+      'Intervenții chirurgicale în clinici partenere.',
+      'Comunicare și continuitate pe parcursul tratamentului.',
+    ],
+  },
+  services: {
+    title: 'Servicii de chirurgie orală și maxilo-facială',
+    intro:
+      'Evaluare și tratament chirurgical adaptat particularităților fiecărui caz.',
+    cta: 'Descoperă intervențiile',
+    cards: [
+      {
+        slug: 'extractii',
+        title: 'Chirurgie dento-alveolară',
+        items: [
+          'Extracții dentare simple și complexe.',
+          'Extracția molarilor de minte incluși.',
+          'Odontectomii simple și complexe.',
+          'Chistectomii.',
+          'Rezecții apicale.',
+        ],
+      },
+      {
+        slug: 'implantologie',
+        title: 'Implantologie și chirurgie preimplantară',
+        items: [
+          'Inserare de implanturi dentare.',
+          'Sinus lift intern și extern.',
+          'Augmentări osoase.',
+        ],
+      },
+      {
+        slug: 'patologie-orala',
+        title: 'Patologie orală și maxilo-facială',
+        items: [
+          'Tratamentul chirurgical al sinuzitelor maxilare, atunci când este indicat.',
+          'Evaluarea patologiei orale și maxilo-faciale.',
+          'Tratamentul chirurgical al afecțiunilor diagnosticate, în limita serviciilor disponibile.',
+        ],
+      },
+    ],
+  },
+  needs: {
+    eyebrow: 'Informații pentru pacienți',
+    title: 'Când ai nevoie de o consultație de chirurgie OMF?',
+    items: [
+      {
+        title: 'Molari de minte',
+        text: 'Durere, inflamație sau dificultăți asociate erupției măselelor de minte.',
+      },
+      {
+        title: 'Extracții dentare complexe',
+        text: 'Dinți incluși, rădăcini restante sau extracții care necesită evaluare chirurgicală.',
+      },
+      {
+        title: 'Implanturi dentare',
+        text: 'Evaluarea posibilității de implantare și a necesității reconstrucției osoase.',
+      },
+      {
+        title: 'Afecțiuni orale și maxilo-faciale',
+        text: 'Leziuni, formațiuni sau modificări la nivelul cavității orale și maxilarelor.',
+      },
+      {
+        title: 'Afecțiuni ale sinusului maxilar',
+        text: 'Probleme sinusale pentru care medicul recomandă o evaluare chirurgicală OMF.',
+      },
+      {
+        title: 'Recomandare de la medicul stomatolog',
+        text: 'Evaluarea unui caz care necesită tratament chirurgical de specialitate.',
+      },
+    ],
+    cta: 'Solicită o consultație de specialitate',
+  },
+  doctor: {
+    eyebrow: 'Medic specialist',
+    subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
+    paragraphs: [
+      'Experiență clinică și chirurgicală dobândită în spitalele universitare din Chișinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
+      'Activitatea mea se bazează pe evaluare medicală atentă, precizie chirurgicală și colaborare interdisciplinară.',
+    ],
+    link: {
+      label: 'Descoperă experiența mea profesională',
+      href: paths.about,
+    } as HomeLink,
+  },
+  collaboration: {
+    eyebrow: 'Pentru medici stomatologi și clinici',
+    title: 'Expertiză chirurgicală pentru practica dumneavoastră.',
+    paragraphs: [
+      'Colaborări profesionale în chirurgie orală și maxilo-facială, dedicate cabinetelor stomatologice și clinicilor care doresc să ofere pacienților acces la tratamente chirurgicale de specialitate.',
+      'Parteneriate bazate pe comunicare profesională, planificare interdisciplinară și respectarea relației dintre medicul curant și pacient.',
+    ],
+    benefitsTitle: 'Beneficiile colaborării',
+    benefits: [
+      {
+        title: 'Suport chirurgical specializat',
+        text: 'Evaluarea și gestionarea cazurilor care necesită intervenții chirurgicale de specialitate.',
+      },
+      {
+        title: 'Planificare interdisciplinară',
+        text: 'Coordonarea etapelor chirurgicale cu planul de tratament al medicului curant.',
+      },
+      {
+        title: 'Flexibilitate în colaborare',
+        text: 'Discutarea unui model de colaborare adaptat nevoilor și infrastructurii clinicii partenere.',
+      },
+      {
+        title: 'Continuitatea tratamentului',
+        text: 'Pacientul revine la medicul curant pentru continuarea tratamentului stomatologic, după caz.',
+      },
+    ],
+    /**
+     * Collaboration models, shown only once Dr. Ana confirms they are offered
+     * (set `modelsConfirmed` to true).
+     */
+    modelsConfirmed: false,
+    modelsTitle: 'Modele de colaborare',
+    models: [
+      {
+        title: 'Trimitere de pacienți',
+        text: 'Evaluarea și tratamentul chirurgical al pacienților îndrumați de medicul stomatolog curant.',
+      },
+      {
+        title: 'Colaborare periodică',
+        text: 'Intervenții chirurgicale în cadrul clinicii partenere, conform unui program stabilit de comun acord și în condițiile autorizărilor necesare.',
+      },
+      {
+        title: 'Colaborare pentru cazuri complexe',
+        text: 'Planificare interdisciplinară și coordonarea etapelor chirurgicale în cadrul unui tratament multidisciplinar.',
+      },
+    ],
+    primary: 'Discută o colaborare medicală',
+    secondary: 'Contact prin e-mail',
+    whatsapp: medicalCollaborationWhatsapp,
+    note: 'Te rog să nu trimiți date medicale identificabile ale pacienților prin e-mail sau WhatsApp; le discutăm în cadrul consultației.',
+  },
+  steps: {
+    title: 'De la consultație la recuperare',
+    items: [
+      {
+        title: 'Programarea',
+        text: 'Contactează-mă prin WhatsApp sau telefon pentru a stabili o consultație de specialitate. Evaluarea medicală se realizează în cadrul consultației.',
+      },
+      {
+        title: 'Evaluarea medicală',
+        text: 'Examinare clinică și analiza investigațiilor imagistice, atunci când acestea sunt necesare.',
+      },
+      {
+        title: 'Planificarea tratamentului',
+        text: 'Discutăm opțiunile terapeutice, etapele intervenției, riscurile și costurile estimate.',
+      },
+      {
+        title: 'Intervenția chirurgicală',
+        text: 'Tratamentul se desfășoară în locația medicală stabilită în funcție de particularitățile cazului.',
+      },
+      {
+        title: 'Recuperare și monitorizare',
+        text: 'Recomandări postoperatorii, consultații de control și coordonare cu medicul curant, atunci când este necesar.',
+      },
+    ],
+  },
+  faq: {
+    title: 'Întrebări frecvente',
+    intro:
+      'Informații utile înainte de programarea unei consultații de chirurgie orală și maxilo-facială.',
+    items: [
+      {
+        question: 'Am nevoie de o trimitere de la medicul stomatolog?',
+        answer:
+          'Pentru consultațiile private poți solicita direct o programare. Dacă ai fost îndrumat de medicul stomatolog, informațiile și investigațiile existente pot fi utile pentru evaluare.',
+      },
+      {
+        question: 'Ce investigații sunt necesare?',
+        answer:
+          'În funcție de particularitățile cazului, medicul poate recomanda o radiografie panoramică, CBCT sau alte investigații necesare planificării tratamentului.',
+      },
+      {
+        question: 'Cât costă o intervenție chirurgicală?',
+        answer:
+          'Costul depinde de complexitatea cazului și de tratamentul indicat. Acesta se discută după evaluarea medicală și înainte de intervenție.',
+      },
+      {
+        question: 'Unde se desfășoară intervențiile chirurgicale?',
+        answer:
+          'Intervențiile se desfășoară în clinici partenere. Locația este comunicată în funcție de tratamentul planificat și disponibilitatea unității medicale.',
+      },
+      {
+        question:
+          'Pot beneficia de tratament dacă am deja un medic stomatolog?',
+        answer:
+          'Da. Tratamentul chirurgical poate fi coordonat cu medicul stomatolog curant, pentru continuitatea planului de tratament.',
+      },
+      {
+        question: 'Cum pot propune o colaborare medicală?',
+        answer:
+          'Poți transmite o solicitare prin WhatsApp sau e-mail pentru a discuta particularitățile unei posibile colaborări profesionale.',
+      },
+    ] as ProcedureFaq[],
+  },
+  closing: {
+    eyebrow: 'Chirurgie orală și maxilo-facială',
+    title: 'Fiecare tratament începe cu o evaluare.',
+    text: 'Ai nevoie de o consultație chirurgicală sau cauți un partener medical pentru clinica ta?',
+    primary: 'Programează o consultație',
+    secondary: 'Discută o colaborare',
+    place: `${doctor.fullName} · Galați, România`,
   },
 };
 
