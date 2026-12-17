@@ -257,7 +257,6 @@ export const home = {
     'Dr. Ana Gavrilița, medic specialist în chirurgie orală și maxilo-facială în Galați. Implantologie, estetică facială și colaborări medicale.',
   headerCta: 'Programează o consultație',
   bookingWhatsapp,
-  eyebrow: `${doctor.fullName} · ${brand.city}`,
   title: 'Precizie medicală.',
   titleEm: 'Încredere. Continuitate.',
   intro:

@@ -125,9 +125,6 @@ export function HomePage() {
     <PageShell ctaLabel={home.headerCta} whatsappMessage={home.bookingWhatsapp}>
       <Section tone="ivory" className="py-8 text-center md:py-12">
         <Container>
-          <p className="m-0 mb-5 text-[12px] tracking-[0.17em] text-muted uppercase md:mb-6">
-            {home.eyebrow}
-          </p>
           <h1 className="m-0 font-serif text-[36px] leading-[1.06] font-normal tracking-[-0.03em] text-ink sm:text-[48px] md:text-[58px]">
             {home.title}
             <em className="block">{home.titleEm}</em>
