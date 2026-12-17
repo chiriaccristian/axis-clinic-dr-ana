@@ -925,13 +925,9 @@ export const surgeryHub = {
     ],
     cta: 'Solicită o consultație de specialitate',
   },
+  /** Caption of the hero photo. */
   doctor: {
-    eyebrow: 'Medic specialist',
     subtitle: 'Medic specialist în chirurgie orală și maxilo-facială',
-    paragraphs: [
-      'Experiență clinică și chirurgicală dobândită în spitalele universitare din Chișinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
-      'Activitatea mea se bazează pe evaluare medicală atentă, precizie chirurgicală și colaborare interdisciplinară.',
-    ],
     link: {
       label: 'Descoperă experiența mea profesională',
       href: paths.about,

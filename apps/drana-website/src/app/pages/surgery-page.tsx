@@ -14,7 +14,6 @@ import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
   ClosingBand,
   ConcernGrid,
-  DoctorBlock,
   FaqAccordion,
   Kicker,
   NumberedSteps,
@@ -22,6 +21,7 @@ import {
   sectionTitle,
   textLinkClass,
 } from '../sections/editorial-blocks';
+import { DoctorPhoto } from '../sections/doctor-photo';
 import { buttonBase } from '../sections/page-action';
 import { Breadcrumbs } from '../sections/surgery-blocks';
 
@@ -67,9 +67,9 @@ export function SurgeryPage() {
       ctaLabel={surgeryHub.headerCta}
       whatsappMessage={surgery.whatsappMessage}
     >
-      {/* Hero */}
+      {/* Hero: text left, the doctor's surgery photo right (first on phones). */}
       <section className={cn('bg-slate-soft py-10 md:py-14', ink)}>
-        <Container className="grid items-end gap-8 md:grid-cols-[1.25fr_0.75fr] md:gap-14">
+        <Container className="grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
           <div>
             <Breadcrumbs
               crumbs={[
@@ -103,36 +103,47 @@ export function SurgeryPage() {
                 {hero.secondary}
               </a>
             </div>
+            <ul className="m-0 mt-8 grid list-none gap-2.5 p-0 text-[14px] leading-[1.5] text-slate">
+              {hero.facts.map((fact) => (
+                <li key={fact} className="border-t border-[#c3cdd7] pt-2.5">
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="m-0 grid list-none gap-2.5 p-0 text-[14px] leading-[1.5] text-slate">
-            {hero.facts.map((fact) => (
-              <li key={fact} className="border-t border-[#c3cdd7] pt-2.5">
-                {fact}
-              </li>
-            ))}
-          </ul>
+          <figure className="order-first m-0 md:order-none">
+            <div className="mx-auto aspect-[4/5] w-full max-w-[460px] bg-slate-pale md:max-w-none">
+              <DoctorPhoto
+                image={portraits.surgery}
+                sizes="(max-width: 800px) 100vw, 40vw"
+                priority
+              />
+            </div>
+            <figcaption className="mx-auto mt-3 max-w-[460px] md:max-w-none">
+              <strong className="block font-serif text-[20px] font-normal">
+                {doctor.fullName}
+              </strong>
+              <span className="block text-[14px] text-slate-muted">
+                {surgeryHub.doctor.subtitle}
+              </span>
+              <a
+                href={surgeryHub.doctor.link.href}
+                className={cn(textLink, 'font-semibold')}
+              >
+                {surgeryHub.doctor.link.label}&nbsp;
+                <span aria-hidden="true">→</span>
+              </a>
+            </figcaption>
+          </figure>
         </Container>
       </section>
-
-      {/* The doctor, in short (the about page has the full story), right under the hero like the photos on the other pages. */}
-      <DoctorBlock
-        spaced
-        tone="surgery"
-        id="omf-doctor-title"
-        eyebrow={surgeryHub.doctor.eyebrow}
-        title={doctor.fullName}
-        subtitle={surgeryHub.doctor.subtitle}
-        paragraphs={surgeryHub.doctor.paragraphs}
-        link={surgeryHub.doctor.link}
-        image={portraits.surgery}
-      />
 
       {/* Services: the three existing categories and their pages. */}
       <section
         aria-labelledby="omf-services-title"
-        className="bg-ivory pb-12 md:pb-16"
+        className="bg-ivory py-12 md:py-16"
       >
-        <Container className="border-t border-line pt-10 md:pt-14">
+        <Container>
           <h2 id="omf-services-title" className={surgeryTitle}>
             {services.title}
           </h2>

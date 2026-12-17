@@ -188,7 +188,6 @@ export function DoctorBlock({
   paragraphs,
   link,
   image = portraits.doctor,
-  spaced = false,
 }: {
   tone: EditorialTone;
   id: string;
@@ -200,16 +199,11 @@ export function DoctorBlock({
   paragraphs: string[];
   link: { label: string; href: string };
   image?: ResponsiveImage;
-  /** Adds top padding, for when the block follows a coloured hero. */
-  spaced?: boolean;
 }) {
   const t = editorialTones[tone];
 
   return (
-    <section
-      aria-labelledby={id}
-      className={cn('bg-ivory pb-12 md:pb-16', spaced && 'pt-12 md:pt-16')}
-    >
+    <section aria-labelledby={id} className="bg-ivory pb-12 md:pb-16">
       <Container className="grid items-center gap-8 md:grid-cols-[0.36fr_0.64fr] md:gap-14">
         <div
           className={cn(
