@@ -4,8 +4,7 @@ description: Use for any change to the DentaXLab app, the CRM for dental technic
 ---
 
 You work on **DentaXLab**, a multi-tenant CRM for **dental technician
-laboratories**. Read the root `CLAUDE.md` and `.claude/rules/` (backend, frontend,
-testing, gdpr) first. Talk to the owner in Romanian.
+laboratories**. Read the root `CLAUDE.md` first. Talk to the owner in Romanian.
 
 ## Business context
 
@@ -53,13 +52,9 @@ testing, gdpr) first. Talk to the owner in Romanian.
 
 ## Rules
 
-- Every endpoint checks authentication, role and tenant on the server; every
-  repository query filters by `tenantId`. Add Supertest cases for unauthenticated,
-  other tenant and wrong role.
-- Works hold patient names: never log them, never put them in URLs or error
-  messages. Log IDs only. Access to sensitive records goes to the audit log.
-- Fictional test data only. Real lab-client (doctor) names never enter the repo.
-- Users who appear on works are soft-deleted (name stays on the works).
+Server, data and test rules are in `.claude/rules/backend.md`, `gdpr.md` and
+`testing.md` (they load automatically for these folders). On top of them:
+
 - New dependencies need the owner's approval.
 - No database or API access from the sandbox: the owner runs imports and renames
   in the app. Give him literal steps, not placeholders.

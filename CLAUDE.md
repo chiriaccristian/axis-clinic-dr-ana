@@ -1,7 +1,9 @@
 # CLAUDE.md
 
 Instructions for AI agents working in this repository.
-Detailed rules per area: `.claude/rules/` (backend, frontend, testing, GDPR).
+Detailed rules per area in `.claude/rules/`, each loaded only for its folders:
+`backend.md` (API), `frontend.md` (the three React apps and libs), `testing.md`
+(specs and test config), `gdpr.md` (personal data: API, CRM, site tracking).
 Specialised subagents, one per product: `.claude/agents/` (see "Subagents" below).
 
 ## What this repository holds
@@ -83,7 +85,7 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
   - `data-access-*` → `util` and shared types
   - `util-*` → nothing internal
 - Types and validation schemas shared by frontend and backend live in `packages/shared/*` (single source of truth).
-- Boundaries are enforced with Nx tags (`scope:*`, `type:*`) and `@nx/enforce-module-boundaries`.
+- Projects carry Nx tags (`scope:*`, `type:*`). `@nx/enforce-module-boundaries` is on, but its constraint still allows every tag, so respect the import table above yourself.
 - Cross-project imports only via the package name (`@org/...`), never via relative paths that leave the project.
 - New projects only through Nx generators (`npx nx g @nx/react:lib ...`, `npx nx g @nx/node:lib ...`).
 - Don't restyle `@org/ui` for one product: it is shared by drana.ro and the CRM.

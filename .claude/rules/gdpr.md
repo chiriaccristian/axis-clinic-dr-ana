@@ -1,13 +1,26 @@
-# Medical data and GDPR (mandatory, applies everywhere)
+---
+paths:
+  - 'apps/api/**'
+  - 'apps/crm/**'
+  - 'libs/crm/**'
+  - 'packages/**'
+  - 'apps/clinic/src/app/cookie-consent.tsx'
+  - 'apps/clinic/src/app/google-tags.ts'
+---
 
-Health data is a special category of personal data (GDPR Art. 9). Any code that touches patient data must follow these rules:
+# Personal data and GDPR (mandatory)
 
-- **Never log** personal or medical data (names, national ID/CNP, phone, email, diagnoses, notes). Log IDs only.
-- Never put personal data in URLs, query strings, cache keys or error messages.
-- HTTPS only; session cookies are `httpOnly`, `secure`, `sameSite`.
-- Security headers and rate limiting on public endpoints (appointment request form, login).
-- Store sensitive fields encrypted wherever possible.
-- Access to medical records is recorded in an **audit log** (who, what, when).
-- Design for patient rights from the start: data export, deletion/anonymization, consent tracking (marketing consent separate from treatment consent).
-- Tenant isolation is a security requirement: a doctor must never see another doctor's data.
-- Test data, seeds and examples are **always fictional**. Never use real patient data.
+The CRM stores patient names on works, doctors' and users' contact data. The
+sites run analytics after consent.
+
+- Never log personal data (patient, doctor or user names, phone, e-mail). Log IDs only.
+- No personal data in URLs, query strings, cache keys, error messages or analytics events.
+- Session cookies stay `httpOnly`, `secure`, `sameSite`; HTTPS only.
+- Keep security headers and rate limiting on public endpoints (login, accept invitation).
+- Changes to services, works and files are written to the audit log (who, what, when);
+  new sensitive entities get audit entries too.
+- Tenant isolation is a security requirement: one lab never sees another lab's data.
+- Deleting a user who appears on works is a soft delete (personal fields wiped).
+- Patient-name encryption is still an open decision: don't add copies of patient
+  names in new places.
+- Sites: tracking loads only after the matching cookie consent (Consent Mode v2).

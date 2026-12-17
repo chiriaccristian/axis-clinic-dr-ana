@@ -1,19 +1,26 @@
 ---
 paths:
-  - "apps/*api*/**"
-  - "apps/*server*/**"
-  - "packages/api/**"
-  - "libs/api/**"
+  - 'apps/api/**'
+  - 'packages/api/**'
+  - 'packages/shared/**'
 ---
 
-# Backend (Express 4)
+# Backend (Express 4, DentaXLab API)
 
-- Domain modules structured as `router` → `controller` → `service` → `repository`.
-- Repositories receive `tenantId` explicitly and filter by it in **every** query.
-- Validate every input (body, params, query) at the boundary, using the shared schemas from `packages/shared`.
-- Errors go through a central middleware. Consistent shape: `{ error: { code, message } }`, with no stack traces or internal data in responses.
-- Express 4 does not catch rejected promises automatically: async handlers must forward errors (`next(err)` or a shared wrapper).
-- Check authentication, role and tenant on the server at every CRM endpoint.
-- Configuration comes only from environment variables, validated at startup. No secrets in code or git; update `.env.example` with every new variable.
-- Use the shared logger, not `console`. Never log patient data.
-- Builds use esbuild (`@nx/esbuild`); don't introduce another bundler.
+- Each domain package (`packages/api/<domain>`) follows `http.ts` (router) →
+  domain service → repository in `@org/api-data`. Follow the package next to it.
+- Async handlers go through the local `handle(...)` wrapper (Express 4 does not
+  catch rejected promises). Errors reach the central handler in `@org/api-auth`
+  and leave as `{ error: { code, message } }`, without stack traces or internals.
+- Every route: `requireAuth`, then `requireRole(...)` where the role matters, and
+  the lab from `resolveTenantId` (super admin passes `?tenantId=`). Repositories
+  take `tenantId` explicitly and filter by it in every query.
+- Validate body, params and query at the boundary with the shared logic in
+  `@org/models`; keep the same rules on the CRM side.
+- Prices are integers in bani (`price_bani`); work items keep a snapshot of name and price.
+- Schema changes: edit `packages/api/data/src/lib/schema.ts`, generate a migration
+  with drizzle-kit into `packages/api/data/migrations`, never edit an applied one.
+- Configuration only from environment variables, validated at startup; add every
+  new one to `.env.example` and to the deploy workflow. No secrets in git.
+- A new workspace package must be listed in `deploy/cloud-run/Dockerfile`.
+- Bundle with esbuild (`@nx/esbuild`); don't add another bundler.
