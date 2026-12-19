@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Container, SiteFooter, SiteHeader, TopBar } from '@org/ui';
 import {
   brand,
+  surgicalBrand,
   footer,
   NavKey,
   navLinks,
@@ -83,23 +84,28 @@ export function PageShell({
   ctaLabel = 'Contactează-mă',
   children,
 }: PageShellProps) {
+  const surgery = current === 'surgery';
+  const identity = surgery ? surgicalBrand : brand;
+
   return (
     <div className="overflow-hidden">
       <TopBar
         left={
           <>
-            <span className="block md:inline">{brand.name}</span>{' '}
+            <span className="block md:inline">{identity.name}</span>{' '}
             <span className="block md:inline">
-              {brand.subtitle} · {brand.city}
+              {identity.subtitle} · {brand.city}
             </span>
           </>
         }
         right={<SocialLinks />}
       />
       <SiteHeader
-        logoSrc={brand.logoSrc}
-        name={brand.name}
-        subtitle={brand.subtitle}
+        logoSrc={identity.logoSrc}
+        name={identity.name}
+        subtitle={identity.subtitle}
+        nameClassName={surgery ? 'text-slate' : undefined}
+        subtitleClassName={surgery ? 'text-slate-muted' : undefined}
         links={navLinks.map((link) => ({
           ...link,
           current: link.id === current,
