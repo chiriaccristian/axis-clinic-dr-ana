@@ -7,12 +7,14 @@ import {
 import {
   AuditRepository,
   DoctorsRepository,
+  MediaRepository,
   NotFoundError,
   ServicesRepository,
   ValidationError,
   WorksRepository,
   type AuditAction,
   type Db,
+  type MediaStorage,
   type WorkItemValues,
   type WorkRecord,
 } from '@org/api-data';
@@ -41,6 +43,8 @@ export class WorkRegister {
     private readonly db: Db,
     private readonly today: () => string = () =>
       new Date().toISOString().slice(0, 10),
+    /** Where the work's photos and PDFs live; null when not configured. */
+    private readonly storage: MediaStorage | null = null,
   ) {}
 
   async listMonth(
@@ -217,13 +221,40 @@ export class WorkRegister {
   ): Promise<void> {
     const tenantId = await resolveTenantId(this.db, actor, tenantParam, 'edit');
     if (!isUuid(id)) throw new NotFoundError('work');
-    await this.db.transaction(async (tx) => {
+    // The work's files go with it: rows are marked deleted in the same
+    // transaction, the objects are removed once it has committed.
+    const files = await this.db.transaction(async (tx) => {
+      const removed = await new MediaRepository(tx).markDeletedForWork(
+        tenantId,
+        id,
+      );
       if (!(await new WorksRepository(tx).delete(tenantId, id)))
         throw new NotFoundError('work');
-      await new AuditRepository(tx).record(
-        auditEntry(tenantId, actor, 'delete', id),
-      );
+      const audit = new AuditRepository(tx);
+      await audit.record(auditEntry(tenantId, actor, 'delete', id));
+      for (const file of removed)
+        await audit.record({
+          ...auditEntry(tenantId, actor, 'delete', file.id),
+          entityType: 'media_file',
+        });
+      return removed;
     });
+    await this.removeObjects(files.map((f) => f.objectKey));
+  }
+
+  /**
+   * Best effort: a failure leaves an orphan object in the private bucket
+   * (its row is already marked deleted), never a visible file.
+   */
+  private async removeObjects(objectKeys: string[]): Promise<void> {
+    const storage = this.storage;
+    if (!storage || objectKeys.length === 0) return;
+    const results = await Promise.allSettled(
+      objectKeys.map((key) => storage.delete(key)),
+    );
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    if (failed > 0)
+      console.error('[ error ] work files left in storage:', failed);
   }
 
   /** Only people of the laboratory can be on its works, not a super admin. */

@@ -1,6 +1,8 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Db } from './db';
-import { mediaFiles } from './schema';
+import { mediaFiles, users } from './schema';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type MediaFile = typeof mediaFiles.$inferSelect;
 export type MediaKind = MediaFile['kind'];
@@ -44,6 +46,68 @@ export class MediaRepository {
         ),
       )
       .orderBy(desc(mediaFiles.createdAt));
+  }
+
+  /** Uploaded files of a work, newest first. */
+  async listForWork(tenantId: string, workId: string): Promise<MediaFile[]> {
+    return this.db
+      .select()
+      .from(mediaFiles)
+      .where(
+        and(
+          eq(mediaFiles.tenantId, tenantId),
+          eq(mediaFiles.workId, workId),
+          eq(mediaFiles.status, 'uploaded'),
+        ),
+      )
+      .orderBy(desc(mediaFiles.createdAt));
+  }
+
+  /** Uploaded files of a work. */
+  async countForWork(tenantId: string, workId: string): Promise<number> {
+    const rows = await this.db
+      .select({ id: mediaFiles.id })
+      .from(mediaFiles)
+      .where(
+        and(
+          eq(mediaFiles.tenantId, tenantId),
+          eq(mediaFiles.workId, workId),
+          eq(mediaFiles.status, 'uploaded'),
+        ),
+      );
+    return rows.length;
+  }
+
+  /**
+   * Marks every file of a work deleted (before the work itself goes) and
+   * returns them, so the caller can remove the objects from storage.
+   */
+  async markDeletedForWork(
+    tenantId: string,
+    workId: string,
+  ): Promise<Array<{ id: string; objectKey: string }>> {
+    return this.db
+      .update(mediaFiles)
+      .set({ status: 'deleted', deletedAt: new Date() })
+      .where(
+        and(
+          eq(mediaFiles.tenantId, tenantId),
+          eq(mediaFiles.workId, workId),
+          inArray(mediaFiles.status, ['pending', 'uploaded']),
+        ),
+      )
+      .returning({ id: mediaFiles.id, objectKey: mediaFiles.objectKey });
+  }
+
+  /** Usernames of the given uploaders (user IDs), for showing who added a file. */
+  async uploaderNames(userIds: string[]): Promise<Map<string, string>> {
+    const ids = [...new Set(userIds)].filter((id) => UUID.test(id));
+    if (ids.length === 0) return new Map();
+    const rows = await this.db
+      .select({ id: users.id, username: users.username })
+      .from(users)
+      .where(inArray(users.id, ids));
+    return new Map(rows.map((r) => [r.id, r.username]));
   }
 
   async markUploaded(

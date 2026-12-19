@@ -101,6 +101,7 @@ export function WorksList({
                 {work.shade && (
                   <span className="text-muted"> · {work.shade}</span>
                 )}
+                {work.fileCount > 0 && <FileCount count={work.fileCount} />}
               </td>
               <td className="hidden py-2 pr-3 text-right align-top whitespace-nowrap sm:table-cell">
                 {formatPrice(work.totalBani)}
@@ -127,5 +128,31 @@ export function WorksList({
         })}
       </tbody>
     </table>
+  );
+}
+
+/** Small camera mark with the number of photos and PDFs on a work. */
+function FileCount({ count }: { count: number }) {
+  return (
+    <span
+      className="ml-2 inline-flex items-center gap-1 align-middle text-[12px] whitespace-nowrap text-muted"
+      title={t('works.files.count', { n: count })}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-[14px] w-[14px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4 7h3l2-3h6l2 3h3v13H4z" />
+        <circle cx="12" cy="13" r="4" />
+      </svg>
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{t('works.files.count', { n: count })}</span>
+    </span>
   );
 }

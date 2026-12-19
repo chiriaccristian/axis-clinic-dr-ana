@@ -9,8 +9,9 @@ import {
 } from './media.repository';
 import type { MediaStorage } from './media-storage';
 import { ServicesRepository } from './services.repository';
+import { WorksRepository } from './works.repository';
 
-/** File types accepted for service photos and documents. */
+/** File types accepted for photos and documents of services and works. */
 export const ALLOWED_CONTENT_TYPES = [
   'image/jpeg',
   'image/png',
@@ -21,11 +22,11 @@ export const ALLOWED_CONTENT_TYPES = [
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-export interface UploadRequest {
-  serviceId: string;
+/** A file belongs to one service or to one work of the laboratory. */
+export type UploadRequest = {
   kind: MediaKind;
   contentType: string;
-}
+} & ({ serviceId: string } | { workId: string });
 
 /** Who is acting and for which laboratory; comes from the authenticated session. */
 export interface Actor {
@@ -43,7 +44,7 @@ export class MediaService {
   private readonly audit: AuditRepository;
 
   constructor(
-    db: Db,
+    private readonly db: Db,
     private readonly storage: MediaStorage,
   ) {
     this.media = new MediaRepository(db);
@@ -60,19 +61,14 @@ export class MediaService {
     ) {
       throw new ValidationError('unsupported_content_type');
     }
-    const service = await this.services.findById(
-      actor.tenantId,
-      input.serviceId,
-    );
-    if (!service) throw new NotFoundError('service');
-
     const id = randomUUID();
+    const owner = await this.owner(actor.tenantId, input);
     const media = await this.media.insertPending(actor.tenantId, {
       id,
-      serviceId: service.id,
+      ...owner.columns,
       kind: input.kind,
       contentType: input.contentType,
-      objectKey: `tenants/${actor.tenantId}/services/${service.id}/${id}`,
+      objectKey: `tenants/${actor.tenantId}/${owner.path}/${id}`,
       uploadedBy: actor.userId,
     });
     const uploadUrl = await this.storage.createUploadUrl(
@@ -115,10 +111,29 @@ export class MediaService {
     return this.media.listForService(actor.tenantId, serviceId, kind);
   }
 
+  /** Uploaded files of a work, newest first. */
+  async listForWork(actor: Actor, workId: string): Promise<MediaFile[]> {
+    return this.media.listForWork(actor.tenantId, workId);
+  }
+
+  /** Any file of the laboratory, in whatever state; null if unknown. */
+  async find(actor: Actor, mediaId: string): Promise<MediaFile | null> {
+    return this.media.findById(actor.tenantId, mediaId);
+  }
+
   /** Short-lived link for viewing; every call is written to the audit log. */
   async getViewUrl(actor: Actor, mediaId: string): Promise<string> {
     const media = await this.media.findById(actor.tenantId, mediaId);
-    if (!media || media.status !== 'uploaded')
+    return this.viewUrlOf(actor, media);
+  }
+
+  /** Same as getViewUrl, for a file already loaded (e.g. from a list). */
+  async viewUrlOf(actor: Actor, media: MediaFile | null): Promise<string> {
+    if (
+      !media ||
+      media.status !== 'uploaded' ||
+      media.tenantId !== actor.tenantId
+    )
       throw new NotFoundError('media_file');
     await this.audit.record({
       ...this.auditBase(actor, media.id),
@@ -138,6 +153,32 @@ export class MediaService {
       ...this.auditBase(actor, media.id),
       action: 'delete',
     });
+  }
+
+  private async owner(
+    tenantId: string,
+    input: UploadRequest,
+  ): Promise<{
+    columns: { serviceId: string } | { workId: string };
+    path: string;
+  }> {
+    if ('workId' in input) {
+      const work = await new WorksRepository(this.db).exists(
+        tenantId,
+        input.workId,
+      );
+      if (!work) throw new NotFoundError('work');
+      return {
+        columns: { workId: input.workId },
+        path: `works/${input.workId}`,
+      };
+    }
+    const service = await this.services.findById(tenantId, input.serviceId);
+    if (!service) throw new NotFoundError('service');
+    return {
+      columns: { serviceId: service.id },
+      path: `services/${service.id}`,
+    };
   }
 
   private auditBase(actor: Actor, mediaId: string) {

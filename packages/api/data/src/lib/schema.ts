@@ -170,15 +170,20 @@ export const mediaStatus = pgEnum('media_status', [
   'deleted',
 ]);
 
-/** Photos or documents of a service. Metadata only; the file is in the private bucket. */
+/**
+ * Photos or documents of a service or of a work (at most one owner).
+ * Metadata only; the file is in the private bucket. A deleted work keeps its
+ * file rows, marked deleted, with `work_id` cleared.
+ */
 export const mediaFiles = pgTable(
   'media_files',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantId(),
-    serviceId: uuid('service_id')
-      .notNull()
-      .references(() => services.id),
+    serviceId: uuid('service_id').references(() => services.id),
+    workId: uuid('work_id').references(() => works.id, {
+      onDelete: 'set null',
+    }),
     kind: mediaKind('kind').notNull(),
     status: mediaStatus('status').notNull().default('pending'),
     objectKey: text('object_key').notNull().unique(),
@@ -188,7 +193,14 @@ export const mediaFiles = pgTable(
     createdAt: createdAt(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
-  (t) => [index('media_files_service_idx').on(t.tenantId, t.serviceId, t.kind)],
+  (t) => [
+    index('media_files_service_idx').on(t.tenantId, t.serviceId, t.kind),
+    index('media_files_work_idx').on(t.tenantId, t.workId),
+    check(
+      'media_files_one_owner',
+      sql`num_nonnulls(${t.serviceId}, ${t.workId}) <= 1`,
+    ),
+  ],
 );
 
 /** Who did what to which record. IDs only, never personal data. */

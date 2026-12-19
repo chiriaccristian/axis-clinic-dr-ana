@@ -2,14 +2,15 @@ import express, { type Express } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Only same-origin code; fonts come from Google Fonts.
+// Only same-origin code; fonts come from Google Fonts. Work photos are shown
+// from, and uploaded to, the private bucket through signed links.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data:",
-  "connect-src 'self'",
+  "img-src 'self' data: blob: https://storage.googleapis.com",
+  "connect-src 'self' https://storage.googleapis.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -4,7 +4,8 @@ import { NotFoundError, ValidationError } from './errors';
 import type { MediaStorage, StoredObject } from './media-storage';
 import { MediaService, type Actor } from './media.service';
 import { ServicesRepository } from './services.repository';
-import { auditLog } from './schema';
+import { MediaRepository } from './media.repository';
+import { auditLog, doctors, users, works } from './schema';
 import { createTenant, createTestDb } from './test-db';
 
 class FakeStorage implements MediaStorage {
@@ -143,5 +144,109 @@ describe('MediaService', () => {
     await expect(service.getViewUrl(actor, media.id)).rejects.toBeInstanceOf(
       NotFoundError,
     );
+  });
+});
+
+describe('MediaService for works', () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let storage: FakeStorage;
+  let service: MediaService;
+  let actor: Actor;
+  let otherActor: Actor;
+  let workId: string;
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDb());
+    storage = new FakeStorage();
+    service = new MediaService(db, storage);
+    const tenantId = await createTenant(db, 'A');
+    const [user] = await db
+      .insert(users)
+      .values({
+        tenantId,
+        role: 'technician',
+        email: 'tehnician@example.com',
+        username: 'tehnician.test',
+        passwordHash: 'x',
+        status: 'active',
+      })
+      .returning();
+    actor = { tenantId, userId: user.id };
+    otherActor = { tenantId: await createTenant(db, 'B'), userId: 'other' };
+    const [doctor] = await db
+      .insert(doctors)
+      .values({ tenantId, name: 'Dr. Fictiv' })
+      .returning();
+    const [work] = await db
+      .insert(works)
+      .values({
+        tenantId,
+        doctorId: doctor.id,
+        patientName: 'Pacient Fictiv',
+        receivedOn: '2026-12-01',
+        totalBani: 0,
+      })
+      .returning();
+    workId = work.id;
+  });
+
+  afterAll(() => close());
+
+  async function uploadToWork() {
+    const { media } = await service.requestUpload(actor, {
+      workId,
+      kind: 'photo',
+      contentType: 'image/jpeg',
+    });
+    storage.objects.set(media.objectKey, {
+      sizeBytes: 10,
+      contentType: 'image/jpeg',
+    });
+    return service.confirmUpload(actor, media.id);
+  }
+
+  it('stores work files under the work and lists them', async () => {
+    const media = await uploadToWork();
+    expect(media.objectKey).toBe(
+      `tenants/${actor.tenantId}/works/${workId}/${media.id}`,
+    );
+    expect(media.serviceId).toBeNull();
+    expect(
+      (await service.listForWork(actor, workId)).map((m) => m.id),
+    ).toContain(media.id);
+    const repo = new MediaRepository(db);
+    expect(await repo.countForWork(actor.tenantId, workId)).toBeGreaterThan(0);
+    expect(
+      (await repo.uploaderNames([actor.userId, 'not-a-uuid'])).get(
+        actor.userId,
+      ),
+    ).toBe('tehnician.test');
+    expect((await repo.uploaderNames(['seed'])).size).toBe(0);
+  });
+
+  it('refuses a work of another laboratory', async () => {
+    await expect(
+      service.requestUpload(otherActor, {
+        workId,
+        kind: 'photo',
+        contentType: 'image/jpeg',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    const media = await uploadToWork();
+    expect(await service.find(otherActor, media.id)).toBeNull();
+    await expect(service.viewUrlOf(otherActor, media)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+
+  it('marks every file of a work deleted at once', async () => {
+    const media = await uploadToWork();
+    const removed = await new MediaRepository(db).markDeletedForWork(
+      actor.tenantId,
+      workId,
+    );
+    expect(removed.map((r) => r.id)).toContain(media.id);
+    expect(await service.listForWork(actor, workId)).toEqual([]);
   });
 });

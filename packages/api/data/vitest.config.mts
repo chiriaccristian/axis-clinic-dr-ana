@@ -22,8 +22,8 @@ export default defineConfig(() => ({
       exclude: ['src/**/*.spec.ts', 'src/**/test-db.ts'],
       // CI fails if coverage drops below these (start level, raise over time).
       thresholds: {
-        lines: 68,
-        branches: 65,
+        lines: 71,
+        branches: 68,
       },
     },
   },

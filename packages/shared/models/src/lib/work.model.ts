@@ -75,6 +75,8 @@ export interface LabWork {
   paymentStatus: PaymentStatus;
   items: WorkItem[];
   technicians: WorkTechnician[];
+  /** Photos and PDFs attached to the work. */
+  fileCount: number;
   adjustmentBani: number;
   adjustmentReason: string | null;
   totalBani: number;
