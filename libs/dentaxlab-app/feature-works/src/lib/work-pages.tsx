@@ -12,6 +12,7 @@ import { Notice } from './panel';
 import { useAsync } from './use-async';
 import { Heading, WorkDetails, WorkEditor, smallButton } from './work-editor';
 import { todayIso } from './work-format';
+import { WorkFiles } from './work-files';
 import { WorkLabel } from './work-label';
 import { worksPath } from './work-paths';
 
@@ -148,6 +149,7 @@ function WorkDetail({
         tenantId={tenantId}
         onChanged={setChanged}
       />
+      <WorkFiles workId={work.id} tenantId={tenantId} />
       {actor.role !== 'technician' && (
         <button
           type="button"

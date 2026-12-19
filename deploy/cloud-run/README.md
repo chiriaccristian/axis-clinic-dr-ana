@@ -82,8 +82,11 @@ REGION=europe-west1
 INSTANCE=crm-db
 DATABASE=crm
 BUCKET="$PROJECT_ID-medical-files"
-CORS_ORIGINS='"https://crm-test.drana.ro", "http://localhost:4200"'
-# For production: CORS_ORIGINS='"https://crm.drana.ro"'
+CORS_ORIGINS='"https://test.dentaxlab.ro", "https://crm-test.drana.ro", "http://localhost:4300"'
+# For production: CORS_ORIGINS='"https://app.dentaxlab.ro", "https://crm.drana.ro"'
+# Work photos are PUT from the browser straight to the bucket: every domain
+# the CRM is opened on must be listed, or uploads fail with `upload_failed`.
+# To change it on an existing bucket, re-run only the `--cors-file` step below.
 
 gcloud config set project "$PROJECT_ID"
 gcloud services enable sqladmin.googleapis.com storage.googleapis.com \

@@ -22,7 +22,11 @@ export default defineConfig(() => ({
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,
       reporter: ['text-summary', 'json-summary'],
-      include: ['src/**/*.ts', '../../shared/models/src/lib/work.model.ts'],
+      include: [
+        'src/**/*.ts',
+        '../../shared/models/src/lib/work.model.ts',
+        '../../shared/models/src/lib/work-file.model.ts',
+      ],
       // @org/models has no suite of its own: the API specs exercise it.
       // allowExternal widens `include` to sibling packages, so exclude them.
       allowExternal: true,
@@ -32,7 +36,7 @@ export default defineConfig(() => ({
         '**/packages/api/!(works)/**',
         '**/shared/models/src/!(lib)/**',
         '**/shared/models/src/*.ts',
-        '**/shared/models/src/lib/!(work).model.ts',
+        '**/shared/models/src/lib/!(work|work-file).model.ts',
       ],
       // CI fails if coverage drops below these (start level, raise over time).
       thresholds: {

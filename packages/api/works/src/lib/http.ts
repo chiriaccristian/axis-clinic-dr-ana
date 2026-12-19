@@ -41,6 +41,7 @@ function toJson(work: WorkRecord): LabWork {
       unitPriceBani: item.unitPriceBani,
     })),
     technicians: work.technicians,
+    fileCount: work.fileCount,
     adjustmentBani: work.adjustmentBani,
     adjustmentReason: work.adjustmentReason,
     totalBani: work.totalBani,

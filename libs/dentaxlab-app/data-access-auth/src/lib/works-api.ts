@@ -1,10 +1,12 @@
 import type {
   LabWork,
+  WorkFile,
+  WorkFileUpload,
   WorkInput,
   WorkStatus,
   WorkTeamMember,
 } from '@org/models';
-import { apiRequest } from './api-client';
+import { ApiError, apiRequest } from './api-client';
 
 /**
  * `tenantId` is needed only by a super admin, who belongs to no laboratory.
@@ -64,4 +66,47 @@ export const worksApi = {
 
   delete: (id: string, tenantId?: string) =>
     apiRequest<void>(path(workPath(id), { tenantId }), { method: 'DELETE' }),
+
+  /** Photos and PDFs of a work, with links valid for a few minutes. */
+  files: (id: string, tenantId?: string) =>
+    apiRequest<WorkFile[]>(path(workPath(id, '/files'), { tenantId })),
+
+  /**
+   * Asks for a signed link, sends the file straight to the private bucket,
+   * then confirms it. Fails with `upload_failed` if the bucket refused it.
+   */
+  async uploadFile(
+    id: string,
+    file: Blob,
+    contentType: string,
+    tenantId?: string,
+  ): Promise<WorkFile> {
+    const { fileId, uploadUrl } = await apiRequest<WorkFileUpload>(
+      path(workPath(id, '/files'), { tenantId }),
+      { method: 'POST', body: { contentType } },
+    );
+    let response: Response;
+    try {
+      response = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': contentType },
+        body: file,
+      });
+    } catch {
+      throw new ApiError(0, 'upload_failed');
+    }
+    if (!response.ok) throw new ApiError(response.status, 'upload_failed');
+    return apiRequest<WorkFile>(
+      path(workPath(id, `/files/${encodeURIComponent(fileId)}/confirm`), {
+        tenantId,
+      }),
+      { method: 'POST' },
+    );
+  },
+
+  deleteFile: (id: string, fileId: string, tenantId?: string) =>
+    apiRequest<void>(
+      path(workPath(id, `/files/${encodeURIComponent(fileId)}`), { tenantId }),
+      { method: 'DELETE' },
+    ),
 };

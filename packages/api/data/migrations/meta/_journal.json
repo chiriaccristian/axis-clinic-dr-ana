@@ -50,6 +50,13 @@
       "when": 1797331708882,
       "tag": "0006_deleted_users",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797674037263,
+      "tag": "0007_work_files",
+      "breakpoints": true
     }
   ]
 }

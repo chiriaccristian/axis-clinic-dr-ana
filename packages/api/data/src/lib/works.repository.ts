@@ -1,6 +1,13 @@
-import { and, asc, desc, eq, gte, inArray, lte } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { Db } from './db';
-import { doctors, users, workItems, workTechnicians, works } from './schema';
+import {
+  doctors,
+  mediaFiles,
+  users,
+  workItems,
+  workTechnicians,
+  works,
+} from './schema';
 
 export type WorkRow = typeof works.$inferSelect;
 export type WorkItemRow = typeof workItems.$inferSelect;
@@ -10,6 +17,8 @@ export interface WorkRecord extends WorkRow {
   doctorName: string;
   items: WorkItemRow[];
   technicians: Array<{ userId: string; username: string }>;
+  /** Uploaded photos and documents. */
+  fileCount: number;
 }
 
 export interface WorkItemValues {
@@ -174,6 +183,15 @@ export class WorksRepository {
     );
   }
 
+  /** Cheaper than findById when only existence matters. */
+  async exists(tenantId: string, id: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: works.id })
+      .from(works)
+      .where(and(eq(works.tenantId, tenantId), eq(works.id, id)));
+    return row !== undefined;
+  }
+
   async findById(tenantId: string, id: string): Promise<WorkRecord | null> {
     const [record] = await this.load(
       and(eq(works.tenantId, tenantId), eq(works.id, id)),
@@ -206,7 +224,7 @@ export class WorksRepository {
       .orderBy(desc(works.receivedOn), desc(works.createdAt));
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.work.id);
-    const [items, technicians] = await Promise.all([
+    const [items, technicians, files] = await Promise.all([
       this.db
         .select()
         .from(workItems)
@@ -222,6 +240,16 @@ export class WorksRepository {
         .innerJoin(users, eq(users.id, workTechnicians.userId))
         .where(inArray(workTechnicians.workId, ids))
         .orderBy(asc(workTechnicians.position)),
+      this.db
+        .select({ workId: mediaFiles.workId, files: count() })
+        .from(mediaFiles)
+        .where(
+          and(
+            inArray(mediaFiles.workId, ids),
+            eq(mediaFiles.status, 'uploaded'),
+          ),
+        )
+        .groupBy(mediaFiles.workId),
     ]);
     return rows.map(({ work, doctorName }) => ({
       ...work,
@@ -230,6 +258,7 @@ export class WorksRepository {
       technicians: technicians
         .filter((t) => t.workId === work.id)
         .map(({ userId, username }) => ({ userId, username })),
+      fileCount: files.find((f) => f.workId === work.id)?.files ?? 0,
     }));
   }
 

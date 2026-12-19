@@ -6,9 +6,14 @@ import {
   createMailer,
   errorHandler,
 } from '@org/api-auth';
-import { connectDb, readDbConfig } from '@org/api-data';
+import { connectDb, GcsMediaStorage, readDbConfig } from '@org/api-data';
 import { createDoctorsRouter, DoctorDirectory } from '@org/api-doctors';
-import { createWorksRouter, WorkRegister } from '@org/api-works';
+import {
+  createWorkFilesRouter,
+  createWorksRouter,
+  WorkFiles,
+  WorkRegister,
+} from '@org/api-works';
 import { createServicesRouter, ServiceCatalog } from '@org/api-services';
 import { ProductsService } from '@org/api-products';
 import { serveCrm } from './crm-static';
@@ -179,9 +184,25 @@ async function start() {
         httpOptions,
       ),
     );
+    // Photos and PDFs of works; without a bucket the file routes answer
+    // `files_unavailable` and the rest of the CRM works as before.
+    const bucket = process.env.MEDIA_BUCKET;
+    const storage = bucket ? new GcsMediaStorage(bucket) : null;
     app.use(
       '/api',
-      createWorksRouter(auth, new WorkRegister(connection.db), httpOptions),
+      createWorksRouter(
+        auth,
+        new WorkRegister(connection.db, undefined, storage),
+        httpOptions,
+      ),
+    );
+    app.use(
+      '/api',
+      createWorkFilesRouter(
+        auth,
+        new WorkFiles(connection.db, storage),
+        httpOptions,
+      ),
     );
   }
   // In the container image the CRM build sits next to main.js.

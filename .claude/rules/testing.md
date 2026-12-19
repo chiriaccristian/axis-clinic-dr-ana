@@ -20,7 +20,7 @@ paths:
 - Vitest in an API package that imports sibling packages needs
   `resolve.conditions: ['@org/source']`.
 - Coverage runs with every `nx test` (v8, `json-summary`). API packages gate at
-  90% lines / 70% branches, `@org/api-data` at 68% / 65%, and each
+  90% lines / 70% branches, `@org/api-data` at 71% / 68%, and each
   `@org/models` file at 85% / 80% through the API specs that use it. Raise a
   threshold when coverage rises; never lower one to get a build green.
   UI libs and `apps/dentaxlab-api` only report.

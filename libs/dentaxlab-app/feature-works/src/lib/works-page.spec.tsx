@@ -73,6 +73,7 @@ function work(id: string, extra: Record<string, unknown> = {}) {
       },
     ],
     technicians: [],
+    fileCount: 0,
     adjustmentBani: 0,
     adjustmentReason: null,
     totalBani: 60000,

@@ -321,6 +321,25 @@ export const ro = {
   'works.qr.hint':
     'Scanează codul cu telefonul ca să deschizi lucrarea în DentaXLab (cu contul tău din laborator).',
   'works.qr.print': 'Printează eticheta',
+  'works.files.title': 'Poze și documente',
+  'works.files.hint':
+    'Poze cu amprentele, modelele sau lucrarea și PDF-urile primite de la medic. Le văd toți din laborator.',
+  'works.files.camera': 'Fă o poză',
+  'works.files.pick': 'Adaugă poze sau PDF',
+  'works.files.uploading': 'Se încarcă fișierul {n} din {total}…',
+  'works.files.empty': 'Nu sunt poze sau documente la această lucrare.',
+  'works.files.openPhoto': 'Deschide poza {n}',
+  'works.files.photoAlt': 'Poza {n} a lucrării',
+  'works.files.document': 'Document PDF {n}',
+  'works.files.addedBy': 'Adăugat de {user}, {when}',
+  'works.files.viewer': 'Poza {n} din {total}',
+  'works.files.previous': 'Poza anterioară',
+  'works.files.next': 'Poza următoare',
+  'works.files.original': 'Deschide originalul',
+  'works.files.delete': 'Șterge',
+  'works.files.deleteConfirm': 'Ștergi fișierul?',
+  'works.files.deleteYes': 'Da, șterge',
+  'works.files.count': '{n} fișiere atașate',
 
   'quick.open': 'Acțiuni rapide',
   'quick.close': 'Închide acțiunile rapide',
@@ -390,5 +409,16 @@ export const ro = {
   'error.invalid_adjustment': 'Reducerea sau adaosul nu este valid.',
   'error.invalid_total': 'Totalul lucrării nu poate fi negativ.',
   'error.invalid_notes': 'Observațiile sunt prea lungi.',
+  'error.unsupported_content_type':
+    'Poți adăuga doar poze (JPG, PNG, WEBP, HEIC) sau PDF.',
+  'error.upload_failed':
+    'Fișierul nu s-a putut încărca. Verifică internetul și încearcă din nou.',
+  'error.upload_missing': 'Fișierul nu a ajuns pe server. Încearcă din nou.',
+  'error.upload_rejected':
+    'Fișierul a fost refuzat: are peste 50 MB sau nu este o poză ori un PDF.',
+  'error.work_files_full':
+    'Lucrarea are deja 40 de fișiere. Șterge unul ca să adaugi altul.',
+  'error.files_unavailable':
+    'Pozele nu sunt disponibile încă pe acest server. Anunță administratorul.',
   'error.generic': 'A apărut o eroare. Încearcă din nou.',
 } as const;
