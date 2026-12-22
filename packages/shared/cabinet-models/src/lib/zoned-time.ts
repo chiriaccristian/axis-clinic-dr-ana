@@ -1,4 +1,5 @@
-import { DEFAULT_TIME_ZONE } from '@org/cabinet-app-util-i18n';
+/** Dr. Ana works in Romania: the agenda and the e-mail use its time. */
+export const PRACTICE_TIME_ZONE = 'Europe/Bucharest';
 
 /**
  * The agenda works in Bucharest time whatever the device's zone, so a
@@ -6,7 +7,7 @@ import { DEFAULT_TIME_ZONE } from '@org/cabinet-app-util-i18n';
  * Dates are "YYYY-MM-DD" keys, times "HH:MM".
  */
 const parts = new Intl.DateTimeFormat('en-GB', {
-  timeZone: DEFAULT_TIME_ZONE,
+  timeZone: PRACTICE_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

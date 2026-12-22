@@ -6,7 +6,7 @@ import {
   timeKey,
   toUtcIso,
   weekStart,
-} from './zoned-time';
+} from './zoned-time.js';
 
 describe('zoned time (Bucharest)', () => {
   it('turns local date and time into UTC, winter and summer', () => {
