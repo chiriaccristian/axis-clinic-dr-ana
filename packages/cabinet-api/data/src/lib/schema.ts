@@ -189,6 +189,8 @@ export const appointments = pgTable(
     startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
     endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
     status: appointmentStatus('status').notNull().default('scheduled'),
+    /** Set when the recall that follows this visit was dealt with by hand. */
+    recallDismissedAt: timestamp('recall_dismissed_at', { withTimezone: true }),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true })

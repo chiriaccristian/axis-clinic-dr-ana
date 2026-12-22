@@ -1,6 +1,8 @@
 import {
   AppointmentsService,
   createAppointmentsRouter,
+  createRecallsRouter,
+  RecallsService,
 } from '@org/cabinet-api-appointments';
 import {
   AuthService,
@@ -78,6 +80,14 @@ async function start() {
     );
     mounts.push((api) =>
       api.use(createAppointmentsRouter(appointmentsService, requireUser)),
+    );
+    mounts.push((api) =>
+      api.use(
+        createRecallsRouter(
+          new RecallsService(connection.db, patientsService),
+          requireUser,
+        ),
+      ),
     );
     mounts.push((api) =>
       api.use(createMoneyRouter(new MoneyService(connection.db), requireUser)),

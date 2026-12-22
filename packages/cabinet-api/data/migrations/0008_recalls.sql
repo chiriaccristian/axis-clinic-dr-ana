@@ -1,0 +1,1 @@
+ALTER TABLE "appointments" ADD COLUMN "recall_dismissed_at" timestamp with time zone;

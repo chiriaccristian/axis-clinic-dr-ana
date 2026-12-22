@@ -57,6 +57,13 @@
       "when": 1797969022942,
       "tag": "0007_patient_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797970889898,
+      "tag": "0008_recalls",
+      "breakpoints": true
     }
   ]
 }
