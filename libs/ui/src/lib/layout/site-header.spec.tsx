@@ -40,4 +40,27 @@ describe('SiteHeader', () => {
         .getAttribute('aria-current'),
     ).toBeNull();
   });
+
+  it('keeps the wine brand colours unless others are given', () => {
+    const { rerender } = render(<SiteHeader {...baseProps} links={[]} />);
+    expect(screen.getByText('Clinica Exemplu').className).toContain(
+      'text-wine',
+    );
+    expect(screen.getByText('by Dr. Test').className).toContain('text-muted');
+
+    rerender(
+      <SiteHeader
+        {...baseProps}
+        links={[]}
+        nameClassName="text-slate"
+        subtitleClassName="text-slate-muted"
+      />,
+    );
+    const name = screen.getByText('Clinica Exemplu');
+    expect(name.className).toContain('text-slate');
+    expect(name.className).not.toContain('text-wine');
+    expect(screen.getByText('by Dr. Test').className).toContain(
+      'text-slate-muted',
+    );
+  });
 });

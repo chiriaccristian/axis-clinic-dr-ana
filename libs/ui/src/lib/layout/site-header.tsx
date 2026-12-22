@@ -16,6 +16,10 @@ export interface SiteHeaderProps {
   logoSrc: string;
   name: string;
   subtitle: string;
+  /** Colour class of the brand name; replaces the default `text-wine`. */
+  nameClassName?: string;
+  /** Colour class of the brand subtitle; replaces the default `text-muted`. */
+  subtitleClassName?: string;
   links: NavLink[];
   ctaLabel: string;
   onCtaClick: () => void;
@@ -31,6 +35,8 @@ export function SiteHeader({
   logoSrc,
   name,
   subtitle,
+  nameClassName = 'text-wine',
+  subtitleClassName = 'text-muted',
   links,
   ctaLabel,
   onCtaClick,
@@ -57,10 +63,20 @@ export function SiteHeader({
             className="block h-[36px] w-[36px] shrink-0 md:h-[42px] md:w-[42px]"
           />
           <span className="min-w-0">
-            <strong className="block truncate text-[11px] tracking-[0.12em] text-wine uppercase md:text-[15px] md:tracking-[0.18em]">
+            <strong
+              className={cn(
+                'block truncate text-[11px] tracking-[0.12em] uppercase md:text-[15px] md:tracking-[0.18em]',
+                nameClassName,
+              )}
+            >
               {name}
             </strong>{' '}
-            <small className="mt-1 block truncate text-[7px] tracking-[0.18em] text-muted uppercase md:text-[8px] md:tracking-[0.26em]">
+            <small
+              className={cn(
+                'mt-1 block truncate text-[7px] tracking-[0.18em] uppercase md:text-[8px] md:tracking-[0.26em]',
+                subtitleClassName,
+              )}
+            >
               {subtitle}
             </small>
           </span>

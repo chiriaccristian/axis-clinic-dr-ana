@@ -78,6 +78,16 @@ export const brand = {
   facebook: 'https://www.facebook.com/share/1F8ECLDVkN/?mibextid=wwXIfr',
 };
 
+/**
+ * Identity shown in the top bar and header of the surgery pages:
+ * the same DA mark in slate, under the "Harmony Clinic by Dr. Ana" family.
+ */
+export const surgicalBrand = {
+  name: 'Surgical Harmony Clinic',
+  subtitle: 'by Dr. Ana',
+  logoSrc: '/logo-surgical.svg',
+};
+
 export function whatsappHref(message: string) {
   return `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(message)}`;
 }
