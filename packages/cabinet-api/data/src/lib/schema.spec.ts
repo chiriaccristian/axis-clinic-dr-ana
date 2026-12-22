@@ -1,5 +1,12 @@
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { auditLog, sessions, tenants, users } from './schema';
+import {
+  auditLog,
+  locations,
+  procedures,
+  sessions,
+  tenants,
+  users,
+} from './schema';
 
 function foreignKeys(table: Parameters<typeof getTableConfig>[0]) {
   return getTableConfig(table).foreignKeys.map((fk) => {
@@ -20,6 +27,11 @@ describe('schema', () => {
     expect(foreignKeys(users)).toEqual([
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
+    for (const table of [locations, procedures]) {
+      expect(foreignKeys(table)).toEqual([
+        { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      ]);
+    }
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -30,13 +42,19 @@ describe('schema', () => {
   });
 
   it('indexes the lookups the repositories make', () => {
-    const names = [auditLog, users, sessions].flatMap((table) =>
-      getTableConfig(table).indexes.map((index) => index.config.name),
+    const names = [auditLog, users, sessions, locations, procedures].flatMap(
+      (table) =>
+        getTableConfig(table).indexes.map((index) => index.config.name),
     );
     expect(names).toEqual([
       'audit_log_entity_idx',
       'users_tenant_idx',
       'sessions_user_idx',
+      'locations_tenant_idx',
+      'procedures_tenant_idx',
+    ]);
+    expect(getTableConfig(procedures).checks.map((c) => c.name)).toEqual([
+      'procedures_duration_positive',
     ]);
   });
 });

@@ -1,2 +1,4 @@
 export type * from './lib/api.model.js';
 export type * from './lib/auth.model.js';
+export * from './lib/catalog.model.js';
+export * from './lib/validation.js';
