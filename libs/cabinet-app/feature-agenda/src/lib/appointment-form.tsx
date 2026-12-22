@@ -26,8 +26,15 @@ import {
 export const statusLabel = (status: AppointmentStatus) =>
   t(`agenda.status.${status}` as MessageKey);
 
+/** What a new appointment starts with when booked from a recall. */
+export interface AppointmentPreset {
+  patient: PickedPatient;
+  procedureId: string;
+}
+
 /**
- * New appointment (`appointment` null, on `date`) or an edit. Inactive
+ * New appointment (`appointment` null, on `date`, from `preset` when
+ * given) or an edit. Inactive
  * locations and procedures are offered only when the appointment uses them.
  */
 export function AppointmentForm({
@@ -35,10 +42,12 @@ export function AppointmentForm({
   date,
   locations,
   procedures,
+  preset,
   onDone,
   searchDelayMs,
 }: {
   appointment: Appointment | null;
+  preset?: AppointmentPreset;
   date: string;
   locations: Location[];
   procedures: Procedure[];
@@ -50,7 +59,13 @@ export function AppointmentForm({
     current?: string,
   ) => items.filter((item) => item.active || item.id === current);
   const locationChoices = usable(locations, appointment?.location.id);
-  const procedureChoices = usable(procedures, appointment?.procedure?.id);
+  const procedureChoices = usable(
+    procedures,
+    appointment?.procedure?.id ?? preset?.procedureId,
+  );
+  const presetProcedure = preset
+    ? procedures.find((p) => p.id === preset.procedureId)
+    : undefined;
 
   const [day, setDay] = useState(
     appointment ? dateKey(appointment.startsAt) : date,
@@ -62,17 +77,17 @@ export function AppointmentForm({
     String(
       appointment
         ? minutesBetween(appointment.startsAt, appointment.endsAt)
-        : 30,
+        : (presetProcedure?.durationMin ?? 30),
     ),
   );
   const [locationId, setLocationId] = useState(
     appointment?.location.id ?? locationChoices[0]?.id ?? '',
   );
   const [procedureId, setProcedureId] = useState(
-    appointment?.procedure?.id ?? '',
+    appointment?.procedure?.id ?? preset?.procedureId ?? '',
   );
   const [patient, setPatient] = useState<PickedPatient | null>(
-    appointment?.patient ?? null,
+    appointment?.patient ?? preset?.patient ?? null,
   );
   const [status, setStatus] = useState<AppointmentStatus>(
     appointment?.status ?? 'scheduled',

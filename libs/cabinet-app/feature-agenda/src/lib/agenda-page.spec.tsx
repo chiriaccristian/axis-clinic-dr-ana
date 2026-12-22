@@ -125,6 +125,7 @@ function renderAt(path = '/') {
 const catalog = {
   'GET /api/locations': () => json(200, { data: [alfa, old] }),
   'GET /api/procedures': () => json(200, { data: [extraction, retired] }),
+  'GET /api/recalls': () => json(200, { data: [] }),
 };
 
 beforeEach(() => {
@@ -204,6 +205,7 @@ describe('AgendaPage', () => {
     serve({
       'GET /api/locations': () => Promise.reject(new TypeError('x')),
       'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/recalls': () => json(200, { data: [] }),
       'GET /api/appointments': () => fail('internal_error', 500),
     });
     renderAt();
