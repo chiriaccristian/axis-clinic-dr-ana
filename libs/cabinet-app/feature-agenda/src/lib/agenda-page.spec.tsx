@@ -263,7 +263,8 @@ describe('AgendaPage', () => {
 
     fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
     await waitFor(() => expect(screen.queryByRole('form')).toBeNull());
-    expect(screen.getByText('Extracție')).toBeTruthy();
+    // The list reloads after the save.
+    expect(await screen.findByText('Extracție')).toBeTruthy();
     expect(sent('POST', '/api/appointments')).toEqual({
       startsAt: '2026-12-23T08:00:00.000Z',
       durationMin: 45,
