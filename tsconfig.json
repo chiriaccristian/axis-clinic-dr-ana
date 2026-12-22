@@ -95,6 +95,9 @@
     },
     {
       "path": "./packages/cabinet-api/catalog"
+    },
+    {
+      "path": "./libs/cabinet-app/feature-settings"
     }
   ]
 }
