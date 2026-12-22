@@ -2,6 +2,7 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   auditLog,
   locations,
+  patients,
   procedures,
   sessions,
   tenants,
@@ -32,6 +33,10 @@ describe('schema', () => {
         { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
       ]);
     }
+    expect(foreignKeys(patients)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -42,9 +47,15 @@ describe('schema', () => {
   });
 
   it('indexes the lookups the repositories make', () => {
-    const names = [auditLog, users, sessions, locations, procedures].flatMap(
-      (table) =>
-        getTableConfig(table).indexes.map((index) => index.config.name),
+    const names = [
+      auditLog,
+      users,
+      sessions,
+      locations,
+      procedures,
+      patients,
+    ].flatMap((table) =>
+      getTableConfig(table).indexes.map((index) => index.config.name),
     );
     expect(names).toEqual([
       'audit_log_entity_idx',
@@ -52,6 +63,8 @@ describe('schema', () => {
       'sessions_user_idx',
       'locations_tenant_idx',
       'procedures_tenant_idx',
+      'patients_tenant_idx',
+      'patients_search_idx',
     ]);
     expect(getTableConfig(procedures).checks.map((c) => c.name)).toEqual([
       'procedures_duration_positive',

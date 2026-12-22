@@ -131,3 +131,31 @@ export const procedures = pgTable(
     check('procedures_duration_positive', sql`${t.durationMin} > 0`),
   ],
 );
+
+/**
+ * Patients. Every personal field lives in `data`, encrypted by the API
+ * (AES-256-GCM, bound to tenant and row): a database dump or backup
+ * shows no names or medical data. `search` holds keyed hashes (HMAC) of
+ * name prefixes and the phone, so search works without the plain text.
+ */
+export const patients = pgTable(
+  'patients',
+  {
+    id: uuid('id').primaryKey(),
+    tenantId: tenantId(),
+    data: text('data').notNull(),
+    search: text('search')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('patients_tenant_idx').on(t.tenantId, t.updatedAt),
+    index('patients_search_idx').using('gin', t.search),
+  ],
+);

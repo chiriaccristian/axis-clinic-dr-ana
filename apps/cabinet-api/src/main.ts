@@ -8,6 +8,12 @@ import {
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
+import {
+  createPatientsRouter,
+  PatientCrypto,
+  PatientsService,
+  readDataKey,
+} from '@org/cabinet-api-patients';
 import type { Router } from 'express';
 import { join } from 'node:path';
 
@@ -23,6 +29,7 @@ async function start() {
     const connection = await connectDb(dbConfig);
     await connection.migrate(join(__dirname, 'migrations'));
 
+    const dataKey = readDataKey(process.env.CABINET_DATA_KEY);
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) throw new Error('GOOGLE_CLIENT_ID is required');
     const auth = new AuthService(connection.db, createGoogleVerifier(clientId));
@@ -41,6 +48,13 @@ async function start() {
     const requireUser = createRequireUser(auth, httpOptions);
     mounts.push((api) =>
       api.use(createCatalogRouter(new Catalog(connection.db), requireUser)),
+    );
+    const patientsService = new PatientsService(
+      connection.db,
+      new PatientCrypto(dataKey),
+    );
+    mounts.push((api) =>
+      api.use(createPatientsRouter(patientsService, requireUser)),
     );
   }
 
