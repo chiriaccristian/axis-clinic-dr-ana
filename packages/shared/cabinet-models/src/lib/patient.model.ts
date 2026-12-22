@@ -1,0 +1,89 @@
+import {
+  asRecord,
+  fail,
+  ok,
+  optionalText,
+  requiredText,
+  type Parsed,
+} from './validation.js';
+
+/**
+ * A patient's own data. All of it is personal and part of it is health
+ * data (GDPR art. 9): the API stores it encrypted and never logs it.
+ */
+export interface PatientInput {
+  lastName: string;
+  firstName: string;
+  /** As typed; searched by its digits. */
+  phone: string | null;
+  email: string | null;
+  /** YYYY-MM-DD. */
+  birthDate: string | null;
+  allergies: string | null;
+  /** Conditions, treatments, anything medical worth knowing up front. */
+  medicalNotes: string | null;
+}
+
+export interface Patient extends PatientInput {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What a list or a search shows: no medical fields. */
+export type PatientSummary = Pick<
+  Patient,
+  'id' | 'lastName' | 'firstName' | 'phone' | 'birthDate'
+>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE = /^\+?[\d\s().-]{6,20}$/;
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A real calendar date between 1900 and today. */
+function isBirthDate(value: string, today: Date): boolean {
+  const match = DATE.exec(value);
+  if (!match) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    date.getUTCDate() === Number(match[3]) &&
+    Number(match[1]) >= 1900 &&
+    date.getTime() <= today.getTime()
+  );
+}
+
+export function parsePatientInput(
+  input: unknown,
+  today: Date = new Date(),
+): Parsed<PatientInput> {
+  const body = asRecord(input);
+  const lastName = requiredText(body['lastName'], 80);
+  if (!lastName) return fail('invalid_last_name');
+  const firstName = requiredText(body['firstName'], 80);
+  if (!firstName) return fail('invalid_first_name');
+  const phone = optionalText(body['phone'], 20);
+  if (phone === undefined || (phone !== null && !PHONE.test(phone)))
+    return fail('invalid_phone');
+  const email = optionalText(body['email'], 200);
+  if (email === undefined || (email !== null && !EMAIL.test(email)))
+    return fail('invalid_email');
+  const birthDate = optionalText(body['birthDate'], 10);
+  if (
+    birthDate === undefined ||
+    (birthDate !== null && !isBirthDate(birthDate, today))
+  )
+    return fail('invalid_birth_date');
+  const allergies = optionalText(body['allergies'], 2000);
+  if (allergies === undefined) return fail('invalid_allergies');
+  const medicalNotes = optionalText(body['medicalNotes'], 10000);
+  if (medicalNotes === undefined) return fail('invalid_medical_notes');
+  return ok({
+    lastName,
+    firstName,
+    phone,
+    email: email?.toLowerCase() ?? null,
+    birthDate,
+    allergies,
+    medicalNotes,
+  });
+}

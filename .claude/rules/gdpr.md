@@ -24,3 +24,13 @@ sites run analytics after consent.
 - Patient-name encryption is still an open decision: don't add copies of patient
   names in new places.
 - Sites: tracking loads only after the matching cookie consent (Consent Mode v2).
+
+## Practice app (cabinet.drana.ro)
+
+Patient data there is health data (GDPR art. 9).
+
+- Every personal patient field is encrypted by `@org/cabinet-api-patients`
+  (AES-256-GCM, key `CABINET_DATA_KEY`). Never add a plain-text copy of a
+  patient field to another table, log, e-mail or URL.
+- Patient search uses keyed hashes; the query travels in a POST body.
+- Reads and changes of a patient record go to the audit log.

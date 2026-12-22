@@ -116,6 +116,7 @@
     "@org/cabinet-api-core": "*",
     "@org/cabinet-api-data": "*",
     "@org/cabinet-api-auth": "*",
-    "@org/cabinet-api-catalog": "*"
+    "@org/cabinet-api-catalog": "*",
+    "@org/cabinet-api-patients": "*"
   }
 }

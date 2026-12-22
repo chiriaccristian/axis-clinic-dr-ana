@@ -34,6 +34,7 @@ COPY packages/api/services/package.json packages/api/services/
 COPY packages/api/works/package.json packages/api/works/
 COPY packages/cabinet-api/auth/package.json packages/cabinet-api/auth/
 COPY packages/cabinet-api/catalog/package.json packages/cabinet-api/catalog/
+COPY packages/cabinet-api/patients/package.json packages/cabinet-api/patients/
 COPY packages/cabinet-api/core/package.json packages/cabinet-api/core/
 COPY packages/cabinet-api/data/package.json packages/cabinet-api/data/
 COPY packages/shared/models/package.json packages/shared/models/
