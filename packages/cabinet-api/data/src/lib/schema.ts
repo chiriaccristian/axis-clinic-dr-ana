@@ -269,3 +269,34 @@ export const moneyEntries = pgTable(
     ),
   ],
 );
+
+export const photoStatus = pgEnum('photo_status', ['pending', 'ready']);
+
+/**
+ * Clinical photos of a patient. The image itself lives in a private
+ * Cloud Storage bucket under ids only (tenant/patient/photo); this row
+ * holds no personal data. `pending` until the browser's upload is checked.
+ */
+export const patientPhotos = pgTable(
+  'patient_photos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    patientId: uuid('patient_id')
+      .notNull()
+      .references(() => patients.id),
+    objectPath: text('object_path').notNull(),
+    contentType: text('content_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    status: photoStatus('status').notNull().default('pending'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('patient_photos_patient_idx').on(
+      t.tenantId,
+      t.patientId,
+      t.createdAt,
+    ),
+  ],
+);

@@ -119,6 +119,9 @@
     },
     {
       "path": "./libs/cabinet-app/feature-money"
+    },
+    {
+      "path": "./packages/cabinet-api/photos"
     }
   ]
 }

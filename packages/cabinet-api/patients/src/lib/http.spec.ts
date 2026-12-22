@@ -205,6 +205,15 @@ describe('patient routes', () => {
     expect((await service.names(tenantId, [])).size).toBe(0);
     expect(await service.exists(tenantId, first.id)).toBe(true);
     expect(await service.exists(otherTenant, first.id)).toBe(false);
+    expect(await service.photoConsent(otherTenant, first.id)).toBeUndefined();
+    const signed = await doctor
+      .post('/api/patients')
+      .send({ ...ioana, photoConsentOn: '2026-12-01' })
+      .expect(201);
+    expect(await service.photoConsent(tenantId, signed.body.data.id)).toBe(
+      '2026-12-01',
+    );
+    expect(await service.photoConsent(tenantId, first.id)).toBeNull();
   });
 
   it('answers 404 for an id that is not a UUID', async () => {

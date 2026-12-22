@@ -13,8 +13,9 @@ export const CONTENT_SECURITY_POLICY = [
   "script-src 'self' https://accounts.google.com/gsi/client",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
-  "connect-src 'self' https://accounts.google.com/gsi/",
+  // Patient photos come from (and are uploaded to) signed Cloud Storage links.
+  "img-src 'self' data: blob: https://storage.googleapis.com",
+  "connect-src 'self' https://accounts.google.com/gsi/ https://storage.googleapis.com",
   'frame-src https://accounts.google.com/gsi/',
   "frame-ancestors 'none'",
   "base-uri 'self'",

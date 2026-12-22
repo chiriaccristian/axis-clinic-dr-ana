@@ -84,6 +84,7 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           CABINET_USERS: ${{ vars.CABINET_USERS }}
           CABINET_PRACTICE_NAME: ${{ vars.CABINET_PRACTICE_NAME }}
+          PHOTOS_BUCKET: ${{ vars.PHOTOS_BUCKET }}
           MAIL_FROM: ${{ vars.MAIL_FROM }}
           MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME }}
           DIGEST_SERVICE_ACCOUNT: ${{ vars.DIGEST_SERVICE_ACCOUNT }}
@@ -104,6 +105,7 @@ jobs:
           add_env GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
           add_env CABINET_USERS "$CABINET_USERS"
           add_env CABINET_PRACTICE_NAME "$CABINET_PRACTICE_NAME"
+          add_env PHOTOS_BUCKET "$PHOTOS_BUCKET"
           if [ -n "$MAIL_FROM" ]; then
             add_env MAIL_FROM "$MAIL_FROM"
             add_env MAIL_FROM_NAME "$MAIL_FROM_NAME"

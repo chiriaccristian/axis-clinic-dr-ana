@@ -110,6 +110,22 @@ export class PatientsService {
     return Boolean(row);
   }
 
+  /**
+   * The paper photo consent date: null without consent, undefined when
+   * the patient is not in this practice. No audit entry (no record shown).
+   */
+  async photoConsent(
+    tenantId: string,
+    id: string,
+  ): Promise<string | null | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(patients)
+      .where(and(eq(patients.tenantId, tenantId), eq(patients.id, id)));
+    if (!row) return undefined;
+    return this.crypto.decrypt(row.data, row.tenantId, row.id).photoConsentOn;
+  }
+
   async get(actor: Actor, id: string): Promise<Patient | null> {
     const [row] = await this.db
       .select()
