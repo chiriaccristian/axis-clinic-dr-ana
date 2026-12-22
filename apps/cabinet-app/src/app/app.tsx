@@ -1,6 +1,7 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
 import { AgendaPage } from '@org/cabinet-app-feature-agenda';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
+import { MoneyPage } from '@org/cabinet-app-feature-money';
 import {
   EditPatientPage,
   NewPatientPage,
@@ -9,7 +10,7 @@ import {
 } from '@org/cabinet-app-feature-patients';
 import { SettingsPage } from '@org/cabinet-app-feature-settings';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { CabinetLayout, NotFoundPage, PlaceholderPage } from './cabinet-layout';
+import { CabinetLayout, NotFoundPage } from './cabinet-layout';
 
 export const routes = [
   { path: '/login', element: <LoginPage /> },
@@ -26,7 +27,7 @@ export const routes = [
       { path: 'patients/new', element: <NewPatientPage /> },
       { path: 'patients/:id', element: <PatientDetailPage /> },
       { path: 'patients/:id/edit', element: <EditPatientPage /> },
-      { path: 'money', element: <PlaceholderPage title="page.money.title" /> },
+      { path: 'money', element: <MoneyPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

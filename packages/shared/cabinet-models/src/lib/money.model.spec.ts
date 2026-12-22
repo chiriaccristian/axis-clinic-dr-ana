@@ -1,5 +1,7 @@
 import {
+  isMonthKey,
   nextMonth,
+  previousMonth,
   parseExpenseCategoryInput,
   parseExpenseInput,
   parseIncomeInput,
@@ -101,6 +103,10 @@ describe('months', () => {
   it('moves to the next month across the year end', () => {
     expect(nextMonth('2026-09')).toBe('2026-10');
     expect(nextMonth('2026-12')).toBe('2027-01');
+    expect(previousMonth('2026-10')).toBe('2026-09');
+    expect(previousMonth('2027-01')).toBe('2026-12');
+    expect(isMonthKey('2027-01')).toBe(true);
+    expect(isMonthKey('2027-00')).toBe(false);
   });
 
   it('adds up income per line and expenses per kind', () => {

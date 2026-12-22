@@ -116,6 +116,9 @@
     },
     {
       "path": "./packages/cabinet-api/money"
+    },
+    {
+      "path": "./libs/cabinet-app/feature-money"
     }
   ]
 }

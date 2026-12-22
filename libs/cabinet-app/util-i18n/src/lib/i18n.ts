@@ -71,3 +71,25 @@ export function formatMoney(bani: number): string {
     minimumFractionDigits: 2,
   }).format(bani / 100);
 }
+
+/** A YYYY-MM key, for example "decembrie 2026". */
+export function formatMonth(month: string): string {
+  const [year, m] = month.split('-').map(Number);
+  return new Intl.DateTimeFormat('ro-RO', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, m - 1, 15)));
+}
+
+/** Day and short month, for example "22 dec.". */
+export function formatShortDate(
+  value: string | Date,
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
+  return new Intl.DateTimeFormat('ro-RO', {
+    day: 'numeric',
+    month: 'short',
+    timeZone,
+  }).format(toDate(value));
+}
