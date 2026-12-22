@@ -5,7 +5,8 @@ import { auditLog } from './schema';
 export type AuditAction = 'create' | 'read' | 'update' | 'delete' | 'export';
 
 /** The kinds of records whose access is audited; more come with each domain. */
-export type AuditEntityType = 'tenant' | 'patient' | 'appointment';
+export type AuditEntityType =
+  'tenant' | 'patient' | 'appointment' | 'money_entry';
 
 export interface AuditEntry {
   tenantId: string;

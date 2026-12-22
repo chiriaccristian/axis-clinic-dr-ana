@@ -10,6 +10,7 @@ import {
   parseAllowedUsers,
 } from '@org/cabinet-api-auth';
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
+import { createMoneyRouter, MoneyService } from '@org/cabinet-api-money';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
 import {
@@ -71,6 +72,9 @@ async function start() {
     );
     mounts.push((api) =>
       api.use(createAppointmentsRouter(appointmentsService, requireUser)),
+    );
+    mounts.push((api) =>
+      api.use(createMoneyRouter(new MoneyService(connection.db), requireUser)),
     );
 
     // The 22:00 e-mail: Brevo sends it, Cloud Scheduler calls it with an
