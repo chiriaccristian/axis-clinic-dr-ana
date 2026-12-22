@@ -80,6 +80,9 @@
     },
     {
       "path": "./packages/cabinet-api/data"
+    },
+    {
+      "path": "./packages/cabinet-api/auth"
     }
   ]
 }

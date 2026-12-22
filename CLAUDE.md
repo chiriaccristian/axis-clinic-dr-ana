@@ -76,6 +76,8 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
 
 - **No major version upgrades** (React Router 7, Express 5, etc.) and no new dependencies without explaining why and getting approval.
 - Authentication is in-house (`packages/api/auth`, httpOnly cookie sessions). Don't swap providers without a decision.
+  The cabinet app logs in with Google (Cristian, 2026-12-22): `packages/cabinet-api/auth`,
+  `google-auth-library`, accounts allow-listed in `CABINET_USERS`.
 
 ## Branches, PRs and releases
 

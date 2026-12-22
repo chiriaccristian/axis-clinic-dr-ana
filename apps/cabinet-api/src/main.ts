@@ -1,18 +1,42 @@
+import {
+  AuthService,
+  createAuthRouter,
+  createGoogleVerifier,
+  parseAllowedUsers,
+} from '@org/cabinet-api-auth';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
+import type { Router } from 'express';
 import { join } from 'node:path';
 
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 3334;
 
 async function start() {
+  const mounts: ((api: Router) => void)[] = [];
+
   // Without database settings the API starts with the health check only.
   const dbConfig = readDbConfig(process.env);
   if (dbConfig) {
     const connection = await connectDb(dbConfig);
     await connection.migrate(join(__dirname, 'migrations'));
+
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) throw new Error('GOOGLE_CLIENT_ID is required');
+    const auth = new AuthService(connection.db, createGoogleVerifier(clientId));
+    await auth.ensureSetup({
+      practiceName: process.env.CABINET_PRACTICE_NAME ?? 'Cabinet',
+      users: parseAllowedUsers(process.env.CABINET_USERS),
+    });
+    const httpOptions = {
+      secureCookies: process.env.NODE_ENV === 'production',
+    };
+    mounts.push((api) => api.use(createAuthRouter(auth, httpOptions)));
   }
-  const app = createCabinetApp();
+
+  const app = createCabinetApp({
+    mount: (api) => mounts.forEach((mount) => mount(api)),
+  });
   app.listen(port, host, () => {
     console.log(`[ ready ] http://${host}:${port}`);
   });
