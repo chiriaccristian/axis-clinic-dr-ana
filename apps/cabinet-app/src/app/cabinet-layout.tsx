@@ -28,8 +28,15 @@ export function CabinetLayout() {
     <div className="min-h-dvh bg-blush pb-[calc(56px+env(safe-area-inset-bottom))] text-ink sm:pb-0">
       <header className="border-b border-line bg-ivory">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="font-serif text-[24px] text-wine">
-            {t('app.name')}
+          {/* The drana.ro sign without its text; the link is named by its alt. */}
+          <Link to="/" className="flex items-center">
+            <img
+              src="/logo.svg"
+              alt={t('app.name')}
+              width={41}
+              height={56}
+              className="h-14 w-auto"
+            />
           </Link>
           <nav
             aria-label={t('nav.label')}
