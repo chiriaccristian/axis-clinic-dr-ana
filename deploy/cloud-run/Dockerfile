@@ -16,6 +16,7 @@ COPY apps/dentaxlab-app/package.json apps/dentaxlab-app/
 COPY apps/dentaxlab-app-e2e/package.json apps/dentaxlab-app-e2e/
 COPY apps/dentaxlab-website/package.json apps/dentaxlab-website/
 COPY apps/cabinet-api/package.json apps/cabinet-api/
+COPY apps/cabinet-app/package.json apps/cabinet-app/
 COPY libs/dentaxlab-app/util-i18n/package.json libs/dentaxlab-app/util-i18n/
 COPY libs/dentaxlab-app/data-access-auth/package.json libs/dentaxlab-app/data-access-auth/
 COPY libs/dentaxlab-app/feature-auth/package.json libs/dentaxlab-app/feature-auth/
@@ -23,6 +24,7 @@ COPY libs/dentaxlab-app/feature-doctors/package.json libs/dentaxlab-app/feature-
 COPY libs/dentaxlab-app/feature-services/package.json libs/dentaxlab-app/feature-services/
 COPY libs/dentaxlab-app/feature-users/package.json libs/dentaxlab-app/feature-users/
 COPY libs/dentaxlab-app/feature-works/package.json libs/dentaxlab-app/feature-works/
+COPY libs/cabinet-app/util-i18n/package.json libs/cabinet-app/util-i18n/
 COPY libs/ui/package.json libs/ui/
 COPY packages/api/auth/package.json packages/api/auth/
 COPY packages/api/data/package.json packages/api/data/

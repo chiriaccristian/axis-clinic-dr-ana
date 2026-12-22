@@ -1,0 +1,15 @@
+{
+  "name": "@org/cabinet-app",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "tags": [
+      "scope:cabinet-app",
+      "type:app"
+    ]
+  },
+  "dependencies": {
+    "@org/cabinet-app-util-i18n": "*",
+    "@org/ui": "*"
+  }
+}

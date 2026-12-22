@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap');
+@import 'tailwindcss';
+@import '@org/ui/theme.css';
+
+/* The practice app keeps the clinic palette of drana.ro (@org/ui tokens).
+   Tailwind scans the shared UI library and the cabinet libraries too. */
+@source '../../../libs/ui/src';
+@source '../../../libs/cabinet-app';
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+/* Phones zoom into inputs under 16px; keep form text at 16px. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
