@@ -2,6 +2,10 @@ import { appointmentsApi } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import {
   APPOINTMENT_STATUSES,
+  dateKey,
+  minutesBetween,
+  timeKey,
+  toUtcIso,
   parseAppointmentInput,
   type Appointment,
   type AppointmentStatus,
@@ -18,7 +22,6 @@ import {
   primaryButton,
   secondaryButton,
 } from './shared';
-import { dateKey, minutesBetween, timeKey, toUtcIso } from './zoned-time';
 
 export const statusLabel = (status: AppointmentStatus) =>
   t(`agenda.status.${status}` as MessageKey);

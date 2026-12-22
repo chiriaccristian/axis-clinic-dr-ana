@@ -1,11 +1,13 @@
 import {
   bigserial,
+  date,
   boolean,
   check,
   index,
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -22,6 +24,8 @@ const createdAt = () =>
 export const tenants = pgTable('tenants', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
+  /** Where the 22:00 e-mail with tomorrow's agenda goes; null = not sent. */
+  digestEmail: text('digest_email'),
   createdAt: createdAt(),
 });
 
@@ -195,4 +199,18 @@ export const appointments = pgTable(
     index('appointments_patient_idx').on(t.patientId),
     check('appointments_ends_after_start', sql`${t.endsAt} > ${t.startsAt}`),
   ],
+);
+
+/**
+ * One row per practice and day whose e-mail went out, so a retried
+ * scheduler call never sends the same agenda twice.
+ */
+export const digestRuns = pgTable(
+  'digest_runs',
+  {
+    tenantId: tenantId(),
+    day: date('day', { mode: 'string' }).notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.tenantId, t.day] })],
 );

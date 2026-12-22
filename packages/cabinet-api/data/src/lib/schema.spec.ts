@@ -2,6 +2,7 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   appointments,
   auditLog,
+  digestRuns,
   locations,
   patients,
   procedures,
@@ -45,6 +46,10 @@ describe('schema', () => {
       { columns: ['patient_id'], to: 'patients', onDelete: 'no action' },
       { columns: ['created_by'], to: 'users', onDelete: 'no action' },
     ]);
+    expect(foreignKeys(digestRuns)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+    ]);
+    expect(getTableConfig(digestRuns).primaryKeys).toHaveLength(1);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 

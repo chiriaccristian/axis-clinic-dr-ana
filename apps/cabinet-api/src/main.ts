@@ -13,6 +13,11 @@ import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
 import {
+  createDigestRouter,
+  createMailer,
+  DigestService,
+} from '@org/cabinet-api-digest';
+import {
   createPatientsRouter,
   PatientCrypto,
   PatientsService,
@@ -66,6 +71,27 @@ async function start() {
     );
     mounts.push((api) =>
       api.use(createAppointmentsRouter(appointmentsService, requireUser)),
+    );
+
+    // The 22:00 e-mail: Brevo sends it, Cloud Scheduler calls it with an
+    // OIDC token for DIGEST_AUDIENCE (this service's URL) signed as
+    // DIGEST_SERVICE_ACCOUNT. Missing settings leave the trigger off.
+    const mailer = createMailer(process.env);
+    const audience = process.env.DIGEST_AUDIENCE;
+    const serviceAccount = process.env.DIGEST_SERVICE_ACCOUNT;
+    const scheduler =
+      mailer && audience && serviceAccount
+        ? { verifier: createGoogleVerifier(audience), serviceAccount }
+        : null;
+    const digest = new DigestService(
+      connection.db,
+      mailer ?? {
+        send: () => Promise.reject(new Error('mail_not_configured')),
+      },
+      (message) => console.error(`[ error ] ${message}`),
+    );
+    mounts.push((api) =>
+      api.use(createDigestRouter(digest, requireUser, scheduler)),
     );
   }
 

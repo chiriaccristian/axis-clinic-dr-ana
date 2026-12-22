@@ -37,6 +37,7 @@ COPY packages/cabinet-api/auth/package.json packages/cabinet-api/auth/
 COPY packages/cabinet-api/catalog/package.json packages/cabinet-api/catalog/
 COPY packages/cabinet-api/patients/package.json packages/cabinet-api/patients/
 COPY packages/cabinet-api/core/package.json packages/cabinet-api/core/
+COPY packages/cabinet-api/digest/package.json packages/cabinet-api/digest/
 COPY packages/cabinet-api/data/package.json packages/cabinet-api/data/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY libs/cabinet-app/data-access/package.json libs/cabinet-app/data-access/

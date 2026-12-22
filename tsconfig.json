@@ -110,6 +110,9 @@
     },
     {
       "path": "./libs/cabinet-app/feature-agenda"
+    },
+    {
+      "path": "./packages/cabinet-api/digest"
     }
   ]
 }

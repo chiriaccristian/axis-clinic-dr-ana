@@ -1,18 +1,20 @@
 import { appointmentsApi, catalogApi } from '@org/cabinet-app-data-access';
 import { formatDate, t } from '@org/cabinet-app-util-i18n';
-import type { Appointment, Location, Procedure } from '@org/cabinet-models';
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { AppointmentForm, statusLabel } from './appointment-form';
-import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 import {
+  type Appointment,
+  type Location,
+  type Procedure,
   addDays,
   dateKey,
   range,
   timeKey,
   toUtcIso,
   weekStart,
-} from './zoned-time';
+} from '@org/cabinet-models';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AppointmentForm, statusLabel } from './appointment-form';
+import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 
 type View = 'day' | 'week';
 type Editing = { appointment: Appointment | null } | null;
