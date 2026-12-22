@@ -115,6 +115,7 @@ npx nx serve @org/drana-website                 # drana.ro, http://localhost:420
 npx nx serve @org/dentaxlab-app                    # CRM, http://localhost:4300
 npx nx serve @org/dentaxlab-website      # dentaxlab.ro, http://localhost:4400
 npx nx serve @org/dentaxlab-api
+npx nx run-many -t serve -p @org/cabinet-api @org/cabinet-app  # cabinet, http://localhost:4500 (setup: apps/cabinet-app/README.md)
 npx nx run-many -t lint test build typecheck -p <project>
 npx nx affected -t lint test build typecheck   # must pass before calling a task done
 npx nx format:write
