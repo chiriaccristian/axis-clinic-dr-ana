@@ -13,6 +13,7 @@ const patient: PatientInput = {
   birthDate: '1990-01-01',
   allergies: 'Penicilină',
   medicalNotes: null,
+  photoConsentOn: null,
 };
 
 describe('readDataKey', () => {
@@ -36,6 +37,13 @@ describe('words', () => {
 
 describe('PatientCrypto', () => {
   const crypto = new PatientCrypto(randomBytes(32));
+
+  it('reads a record saved before the photo consent field as without consent', () => {
+    const { photoConsentOn, ...older } = patient;
+    expect(photoConsentOn).toBeNull();
+    const stored = crypto.encrypt(older as PatientInput, tenant, id);
+    expect(crypto.decrypt(stored, tenant, id).photoConsentOn).toBeNull();
+  });
 
   it('round-trips a record without the text in the stored form', () => {
     const stored = crypto.encrypt(patient, tenant, id);

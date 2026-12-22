@@ -97,6 +97,16 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         <Row label="patients.field.birthDate" value={birth} />
         <Row label="patients.field.allergies" value={patient.allergies} />
         <Row label="patients.field.medicalNotes" value={patient.medicalNotes} />
+        <Row
+          label="patients.field.photoConsentOn"
+          value={
+            patient.photoConsentOn
+              ? t('patients.photoConsentSigned', {
+                  date: displayDate(patient.photoConsentOn),
+                })
+              : t('patients.photoConsentNone')
+          }
+        />
       </dl>
     </div>
   );

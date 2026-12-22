@@ -22,6 +22,11 @@ export interface PatientInput {
   allergies: string | null;
   /** Conditions, treatments, anything medical worth knowing up front. */
   medicalNotes: string | null;
+  /**
+   * When the patient signed the paper consent for clinical photos
+   * (YYYY-MM-DD); null = no consent, so no photos may be taken.
+   */
+  photoConsentOn: string | null;
 }
 
 export interface Patient extends PatientInput {
@@ -41,7 +46,7 @@ const PHONE = /^\+?[\d\s().-]{6,20}$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A real calendar date between 1900 and today. */
-function isBirthDate(value: string, today: Date): boolean {
+function isPastDate(value: string, today: Date): boolean {
   const match = DATE.exec(value);
   if (!match) return false;
   const date = new Date(`${value}T00:00:00Z`);
@@ -70,13 +75,19 @@ export function parsePatientInput(
   const birthDate = optionalText(body['birthDate'], 10);
   if (
     birthDate === undefined ||
-    (birthDate !== null && !isBirthDate(birthDate, today))
+    (birthDate !== null && !isPastDate(birthDate, today))
   )
     return fail('invalid_birth_date');
   const allergies = optionalText(body['allergies'], 2000);
   if (allergies === undefined) return fail('invalid_allergies');
   const medicalNotes = optionalText(body['medicalNotes'], 10000);
   if (medicalNotes === undefined) return fail('invalid_medical_notes');
+  const photoConsentOn = optionalText(body['photoConsentOn'], 10);
+  if (
+    photoConsentOn === undefined ||
+    (photoConsentOn !== null && !isPastDate(photoConsentOn, today))
+  )
+    return fail('invalid_photo_consent');
   return ok({
     lastName,
     firstName,
@@ -85,5 +96,6 @@ export function parsePatientInput(
     birthDate,
     allergies,
     medicalNotes,
+    photoConsentOn,
   });
 }

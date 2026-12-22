@@ -85,7 +85,12 @@ export class PatientCrypto {
       decipher.update(Buffer.from(body, 'base64')),
       decipher.final(),
     ]).toString('utf8');
-    return JSON.parse(text) as PatientInput;
+    // Records saved before a field existed read it as empty.
+    const record = JSON.parse(text) as Partial<PatientInput>;
+    return {
+      ...record,
+      photoConsentOn: record.photoConsentOn ?? null,
+    } as PatientInput;
   }
 
   private hash(kind: 'n' | 'p', tenantId: string, value: string): string {
