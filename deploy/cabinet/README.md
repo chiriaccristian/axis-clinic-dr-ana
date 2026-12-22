@@ -150,6 +150,40 @@ gcloud secrets versions access latest --secret=cabinet-data-key; echo
 
 Never change this secret once patients are saved.
 
+## 3b. Patient photos (private bucket)
+
+Photos go from the phone straight to a private bucket through links that
+expire in minutes; the bucket is never public. Object names hold ids only.
+
+```bash
+PROJECT_ID=drana-cabinet-test        # production: drana-cabinet-prod
+ORIGINS='"https://cabinet-test.drana.ro", "http://localhost:4500"'
+# production: ORIGINS='"https://cabinet.drana.ro"'
+BUCKET="$PROJECT_ID-patient-photos"
+RUNTIME_SA="cabinet-runtime@$PROJECT_ID.iam.gserviceaccount.com"
+
+gcloud config set project "$PROJECT_ID"
+gcloud services enable storage.googleapis.com
+gcloud storage buckets create "gs://$BUCKET" --location=europe-west1 \
+  --uniform-bucket-level-access --public-access-prevention \
+  --soft-delete-duration=30d
+gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member="serviceAccount:$RUNTIME_SA" --role=roles/storage.objectUser
+# The links are signed by the runtime account itself (no key files).
+gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" \
+  --member="serviceAccount:$RUNTIME_SA" --role=roles/iam.serviceAccountTokenCreator
+cat > /tmp/cors.json <<JSON
+[{"origin": [$ORIGINS], "method": ["GET", "PUT"],
+  "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]
+JSON
+gcloud storage buckets update "gs://$BUCKET" --cors-file=/tmp/cors.json
+echo "PHOTOS_BUCKET=$BUCKET"
+```
+
+Add `PHOTOS_BUCKET` to the GitHub environment's variables (step 5). Then
+console → IAM & Admin → Audit Logs → turn on _Data Read_ and _Data Write_
+for **Google Cloud Storage** (who opened which file).
+
 ## 4. Google login (console)
 
 1. APIs & Services → **OAuth consent screen** → User type **External** →
@@ -185,6 +219,7 @@ reviewer** there so each production deploy waits for you). Add these as
 | `CABINET_PRACTICE_NAME`     | `Cabinet Dr. Ana`                                                        |
 | `MAIL_FROM`                 | a sender on the Brevo-verified domain, e.g. `no-reply@drana.ro`          |
 | `MAIL_FROM_NAME`            | `Cabinet Dr. Ana`                                                        |
+| `PHOTOS_BUCKET`             | from step 3b                                                             |
 | `APP_URL`                   | `https://cabinet-test.drana.ro` (production: `https://cabinet.drana.ro`) |
 
 Then Actions → "Deploy cabinet-api" → **Run workflow** on `develop`. The run

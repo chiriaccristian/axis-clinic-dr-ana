@@ -11,6 +11,12 @@ import {
 } from '@org/cabinet-api-auth';
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import { createMoneyRouter, MoneyService } from '@org/cabinet-api-money';
+import {
+  createPhotosRouter,
+  GcsPhotoStorage,
+  PhotosService,
+} from '@org/cabinet-api-photos';
+import { Storage } from '@google-cloud/storage';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
 import {
@@ -76,6 +82,17 @@ async function start() {
     mounts.push((api) =>
       api.use(createMoneyRouter(new MoneyService(connection.db), requireUser)),
     );
+    // Clinical photos: a private bucket, reached through signed links.
+    // Without PHOTOS_BUCKET the routes answer photos_unavailable.
+    const photosBucket = process.env.PHOTOS_BUCKET;
+    const photos = photosBucket
+      ? new PhotosService(
+          connection.db,
+          patientsService,
+          new GcsPhotoStorage(new Storage().bucket(photosBucket)),
+        )
+      : null;
+    mounts.push((api) => api.use(createPhotosRouter(photos, requireUser)));
 
     // The 22:00 e-mail: Brevo sends it, Cloud Scheduler calls it with an
     // OIDC token for DIGEST_AUDIENCE (this service's URL) signed as

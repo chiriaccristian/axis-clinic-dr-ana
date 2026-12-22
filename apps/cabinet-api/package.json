@@ -120,6 +120,8 @@
     "@org/cabinet-api-patients": "*",
     "@org/cabinet-api-appointments": "*",
     "@org/cabinet-api-digest": "*",
-    "@org/cabinet-api-money": "*"
+    "@org/cabinet-api-money": "*",
+    "@org/cabinet-api-photos": "*",
+    "@google-cloud/storage": "~8.2.0"
   }
 }

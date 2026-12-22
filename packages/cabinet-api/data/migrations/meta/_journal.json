@@ -50,6 +50,13 @@
       "when": 1797965833158,
       "tag": "0006_money",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797969022942,
+      "tag": "0007_patient_photos",
+      "breakpoints": true
     }
   ]
 }

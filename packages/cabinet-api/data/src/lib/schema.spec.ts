@@ -6,6 +6,7 @@ import {
   expenseCategories,
   locations,
   moneyEntries,
+  patientPhotos,
   patients,
   procedures,
   sessions,
@@ -52,6 +53,11 @@ describe('schema', () => {
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
     expect(getTableConfig(digestRuns).primaryKeys).toHaveLength(1);
+    expect(foreignKeys(patientPhotos)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['patient_id'], to: 'patients', onDelete: 'no action' },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(foreignKeys(expenseCategories)).toEqual([
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
@@ -84,6 +90,7 @@ describe('schema', () => {
       appointments,
       expenseCategories,
       moneyEntries,
+      patientPhotos,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -99,6 +106,7 @@ describe('schema', () => {
       'appointments_patient_idx',
       'expense_categories_tenant_name_idx',
       'money_entries_tenant_occurred_idx',
+      'patient_photos_patient_idx',
     ]);
     expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([
       'money_entries_amount_positive',
