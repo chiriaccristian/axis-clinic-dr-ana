@@ -104,6 +104,9 @@
     },
     {
       "path": "./libs/cabinet-app/feature-patients"
+    },
+    {
+      "path": "./packages/cabinet-api/appointments"
     }
   ]
 }

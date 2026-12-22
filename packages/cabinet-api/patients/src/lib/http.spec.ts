@@ -46,6 +46,7 @@ describe('patient routes', () => {
   let otherDoctor: Agent;
   let tenantId: string;
   let doctorId: string;
+  let service: PatientsService;
 
   async function login(email: string): Promise<Agent> {
     const agent = request.agent(app);
@@ -75,7 +76,7 @@ describe('patient routes', () => {
       .values({ tenantId: other.id, email: 'alt@example.com', role: 'owner' });
 
     const options = { secureCookies: false, googleClientId: 'id' };
-    const service = new PatientsService(db, new PatientCrypto(randomBytes(32)));
+    service = new PatientsService(db, new PatientCrypto(randomBytes(32)));
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
@@ -192,6 +193,18 @@ describe('patient routes', () => {
     expect((await search(otherDoctor, 'popescu')).body.data).toEqual([]);
     await otherDoctor.get(`/api/patients/${id}`).expect(404);
     await otherDoctor.put(`/api/patients/${id}`).send(ioana).expect(404);
+  });
+
+  it('looks up names and existence within the practice only', async () => {
+    const [first] = (await doctor.get('/api/patients')).body.data;
+    const otherTenant = (await otherDoctor.get('/api/auth/me')).body.data
+      .tenantId;
+    const names = await service.names(tenantId, [first.id, first.id]);
+    expect([...names.values()]).toEqual([first]);
+    expect((await service.names(otherTenant, [first.id])).size).toBe(0);
+    expect((await service.names(tenantId, [])).size).toBe(0);
+    expect(await service.exists(tenantId, first.id)).toBe(true);
+    expect(await service.exists(otherTenant, first.id)).toBe(false);
   });
 
   it('answers 404 for an id that is not a UUID', async () => {
