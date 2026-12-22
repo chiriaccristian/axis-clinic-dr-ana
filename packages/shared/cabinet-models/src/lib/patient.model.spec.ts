@@ -20,6 +20,7 @@ describe('parsePatientInput', () => {
         birthDate: null,
         allergies: null,
         medicalNotes: null,
+        photoConsentOn: null,
       },
     });
   });
@@ -33,12 +34,17 @@ describe('parsePatientInput', () => {
         birthDate: '1990-02-28',
         allergies: 'Penicilină',
         medicalNotes: 'Hipertensiune',
+        photoConsentOn: '2026-12-01',
       },
       today,
     );
     expect(parsed).toMatchObject({
       ok: true,
-      value: { email: 'ioana@example.com', birthDate: '1990-02-28' },
+      value: {
+        email: 'ioana@example.com',
+        birthDate: '1990-02-28',
+        photoConsentOn: '2026-12-01',
+      },
     });
   });
 
@@ -63,5 +69,12 @@ describe('parsePatientInput', () => {
     expect(code({ birthDate: 1990 })).toBe('invalid_birth_date');
     expect(code({ allergies: 'x'.repeat(2001) })).toBe('invalid_allergies');
     expect(code({ medicalNotes: 1 })).toBe('invalid_medical_notes');
+    expect(code({ photoConsentOn: '2026-02-30' })).toBe(
+      'invalid_photo_consent',
+    );
+    expect(code({ photoConsentOn: '2999-01-01' })).toBe(
+      'invalid_photo_consent',
+    );
+    expect(code({ photoConsentOn: 5 })).toBe('invalid_photo_consent');
   });
 });

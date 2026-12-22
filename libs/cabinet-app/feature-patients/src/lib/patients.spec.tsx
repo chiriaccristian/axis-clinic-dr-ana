@@ -32,6 +32,7 @@ const ioana = {
   birthDate: '1990-12-23',
   allergies: 'Penicilină',
   medicalNotes: 'Hipertensiune\nTratament zilnic',
+  photoConsentOn: '2026-12-01',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 };
@@ -172,6 +173,7 @@ describe('PatientDetailPage', () => {
     // Birthday is tomorrow: still 35.
     expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
     expect(screen.getByText(/Tratament zilnic/)).toBeTruthy();
+    expect(screen.getByText('semnat pe hârtie la 01.12.2026')).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Editează' }).getAttribute('href'),
     ).toBe('/patients/p1/edit');
@@ -187,6 +189,7 @@ describe('PatientDetailPage', () => {
             email: null,
             allergies: null,
             medicalNotes: null,
+            photoConsentOn: null,
           },
         }),
     });
@@ -194,6 +197,7 @@ describe('PatientDetailPage', () => {
     await screen.findByRole('heading', { name: 'Popa Andrei' });
     expect(screen.queryByRole('note')).toBeNull();
     expect(screen.getAllByText('—')).toHaveLength(5);
+    expect(screen.getByText('nesemnat (nu se fac fotografii)')).toBeTruthy();
   });
 
   it('says when the patient is not found', async () => {
@@ -251,6 +255,7 @@ describe('patient form', () => {
       birthDate: '1990-12-23',
       allergies: 'Penicilină',
       medicalNotes: 'Hipertensiune',
+      photoConsentOn: null,
     });
   });
 
@@ -285,6 +290,8 @@ describe('patient form', () => {
     );
     expect(sent('PUT', '/api/patients/p1')).toMatchObject({
       medicalNotes: 'Hipertensiune\nTratament zilnic',
+      // The consent date is kept on edit.
+      photoConsentOn: '2026-12-01',
     });
   });
 
