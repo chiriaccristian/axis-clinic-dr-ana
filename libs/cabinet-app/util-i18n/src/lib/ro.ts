@@ -1,0 +1,21 @@
+/** Romanian UI text for the practice app. Keys are stable; only the text changes. */
+export const ro = {
+  'app.name': 'Cabinet',
+  'app.tagline': 'Programări, pacienți și evidența banilor',
+  'nav.label': 'Navigare principală',
+  'nav.agenda': 'Agenda',
+  'nav.patients': 'Pacienți',
+  'nav.money': 'Bani',
+  'nav.settings': 'Setări',
+  'page.agenda.title': 'Agenda',
+  'page.patients.title': 'Pacienți',
+  'page.money.title': 'Încasări și cheltuieli',
+  'page.settings.title': 'Setări',
+  'agenda.count': '{count} programări',
+  'page.comingSoon': 'Secțiunea aceasta este în lucru.',
+  'notFound.title': 'Pagina nu există',
+  'notFound.back': 'Înapoi la agendă',
+  'error.internal_error': 'A apărut o eroare. Încearcă din nou.',
+  'error.not_found': 'Nu am găsit ce ai căutat.',
+  'error.generic': 'Ceva nu a mers. Încearcă din nou.',
+} as const;

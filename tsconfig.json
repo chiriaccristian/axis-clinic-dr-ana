@@ -71,6 +71,12 @@
     },
     {
       "path": "./packages/cabinet-api/core"
+    },
+    {
+      "path": "./apps/cabinet-app"
+    },
+    {
+      "path": "./libs/cabinet-app/util-i18n"
     }
   ]
 }

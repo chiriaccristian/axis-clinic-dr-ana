@@ -1,0 +1,88 @@
+import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
+import type { ReactNode } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
+import { CalendarIcon, MoneyIcon, PatientsIcon, SettingsIcon } from './icons';
+
+/**
+ * Phones: the links form a bottom tab bar, within thumb reach.
+ * From the `sm` breakpoint up they sit inline in the header.
+ */
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  [
+    'flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-[12px] font-medium',
+    'sm:min-h-0 sm:flex-none sm:flex-row sm:text-[15px]',
+    isActive
+      ? 'border-t-2 border-wine text-wine sm:border-0 sm:underline sm:underline-offset-4'
+      : 'border-t-2 border-transparent text-muted hover:text-wine sm:border-0 sm:text-ink',
+  ].join(' ');
+
+const links: { to: string; label: MessageKey; icon: ReactNode }[] = [
+  { to: '/', label: 'nav.agenda', icon: <CalendarIcon /> },
+  { to: '/patients', label: 'nav.patients', icon: <PatientsIcon /> },
+  { to: '/money', label: 'nav.money', icon: <MoneyIcon /> },
+  { to: '/settings', label: 'nav.settings', icon: <SettingsIcon /> },
+];
+
+export function CabinetLayout() {
+  return (
+    <div className="min-h-dvh bg-blush pb-[calc(56px+env(safe-area-inset-bottom))] text-ink sm:pb-0">
+      <header className="border-b border-line bg-ivory">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+          {/* The drana.ro sign without its text; the link is named by its alt. */}
+          <Link to="/" className="flex items-center">
+            <img
+              src="/logo.svg"
+              alt={t('app.name')}
+              width={41}
+              height={56}
+              className="h-14 w-auto"
+            />
+          </Link>
+          <nav
+            aria-label={t('nav.label')}
+            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:gap-6 sm:border-0 sm:pb-0"
+          >
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={navLinkClass}
+              >
+                {link.icon}
+                {t(link.label)}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <Outlet />
+      </main>
+      <ScrollRestoration />
+    </div>
+  );
+}
+
+/** A section that is not built yet: its title and a short note. */
+export function PlaceholderPage({ title }: { title: MessageKey }) {
+  return (
+    <section>
+      <h1 className="font-serif text-[30px] text-wine">{t(title)}</h1>
+      <p className="mt-2 text-muted">{t('page.comingSoon')}</p>
+    </section>
+  );
+}
+
+export function NotFoundPage() {
+  return (
+    <section>
+      <h1 className="font-serif text-[30px] text-wine">
+        {t('notFound.title')}
+      </h1>
+      <Link to="/" className="mt-4 inline-block text-wine underline">
+        {t('notFound.back')}
+      </Link>
+    </section>
+  );
+}
