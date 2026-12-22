@@ -14,6 +14,7 @@
     "@org/cabinet-app-data-access": "*",
     "@org/cabinet-app-feature-auth": "*",
     "@org/cabinet-app-feature-settings": "*",
-    "@org/cabinet-app-feature-patients": "*"
+    "@org/cabinet-app-feature-patients": "*",
+    "@org/cabinet-app-feature-agenda": "*"
   }
 }
