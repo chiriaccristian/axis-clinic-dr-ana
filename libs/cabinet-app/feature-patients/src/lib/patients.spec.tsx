@@ -1,0 +1,315 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { PatientDetailPage } from './patient-detail-page';
+import { EditPatientPage, NewPatientPage } from './patient-form-page';
+import { PatientsPage } from './patients-page';
+import { ageOn } from './shared';
+
+const fetchMock = vi.fn<typeof fetch>();
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+const fail = (code: string, status = 400) =>
+  json(status, { error: { code, message: 'x' } });
+
+const ioana = {
+  id: 'p1',
+  lastName: 'Popescu',
+  firstName: 'Ioana',
+  phone: '0712 345 678',
+  email: 'ioana@example.com',
+  birthDate: '1990-12-23',
+  allergies: 'Penicilină',
+  medicalNotes: 'Hipertensiune\nTratament zilnic',
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-01T10:00:00.000Z',
+};
+const andrei = {
+  id: 'p2',
+  lastName: 'Popa',
+  firstName: 'Andrei',
+  phone: null,
+  birthDate: null,
+};
+
+type Handler = (body: unknown) => Response | Promise<Response>;
+function serve(routes: Record<string, Handler>) {
+  fetchMock.mockImplementation(async (input, init) => {
+    const key = `${init?.method ?? 'GET'} ${String(input)}`;
+    const handler = routes[key];
+    if (!handler) throw new Error(`unexpected ${key}`);
+    return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
+  });
+}
+
+const sent = (method: string, path: string): unknown => {
+  const call = fetchMock.mock.calls.find(
+    ([input, init]) => String(input) === path && init?.method === method,
+  );
+  return JSON.parse(String(call?.[1]?.body));
+};
+
+const today = new Date(2026, 11, 22);
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/patients', element: <PatientsPage delayMs={0} /> },
+      { path: '/patients/new', element: <NewPatientPage /> },
+      { path: '/patients/:id', element: <PatientDetailPage today={today} /> },
+      { path: '/patients/:id/edit', element: <EditPatientPage /> },
+    ],
+    { initialEntries: [path] },
+  );
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('PatientsPage', () => {
+  it('shows the recent patients, then searches with the text in the body', async () => {
+    serve({
+      'GET /api/patients': () => json(200, { data: [ioana, andrei] }),
+      'POST /api/patients/search': (body) =>
+        json(200, {
+          data: (body as { query: string }).query === 'popa' ? [andrei] : [],
+        }),
+    });
+    const router = renderAt('/patients');
+    expect(screen.getByText('Se încarcă…')).toBeTruthy();
+    expect(await screen.findByText('Popescu Ioana')).toBeTruthy();
+    expect(screen.getByText('0712 345 678 · 23.12.1990')).toBeTruthy();
+    expect(screen.getByText('Modificați recent')).toBeTruthy();
+
+    const box = screen.getByPlaceholderText('Caută după nume sau telefon');
+    fireEvent.change(box, { target: { value: ' popa ' } });
+    await waitFor(() => expect(screen.queryByText('Popescu Ioana')).toBeNull());
+    expect(screen.getByText('Popa Andrei')).toBeTruthy();
+    expect(screen.getByText('Rezultate')).toBeTruthy();
+    expect(sent('POST', '/api/patients/search')).toEqual({ query: 'popa' });
+
+    fireEvent.change(box, { target: { value: 'nimeni' } });
+    expect(await screen.findByText('Niciun pacient găsit.')).toBeTruthy();
+
+    fireEvent.change(box, { target: { value: '' } });
+    fireEvent.click(await screen.findByText('Popa Andrei'));
+    expect(router.state.location.pathname).toBe('/patients/p2');
+  });
+
+  it('says when there are no patients yet or the list failed', async () => {
+    serve({ 'GET /api/patients': () => json(200, { data: [] }) });
+    renderAt('/patients');
+    expect(
+      await screen.findByText('Nu ai adăugat încă niciun pacient.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Pacient nou' }).getAttribute('href'),
+    ).toBe('/patients/new');
+  });
+
+  it('shows a failed load', async () => {
+    serve({ 'GET /api/patients': () => Promise.reject(new TypeError('x')) });
+    renderAt('/patients');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Nu există conexiune la internet.',
+    );
+  });
+
+  it('waits for typing to pause before searching', async () => {
+    vi.useFakeTimers();
+    try {
+      serve({
+        'GET /api/patients': () => json(200, { data: [] }),
+        'POST /api/patients/search': () => json(200, { data: [] }),
+      });
+      const router = createMemoryRouter(
+        [{ path: '/', element: <PatientsPage /> }],
+        { initialEntries: ['/'] },
+      );
+      render(<RouterProvider router={router} />);
+      const box = screen.getByPlaceholderText('Caută după nume sau telefon');
+      fireEvent.change(box, { target: { value: 'po' } });
+      fireEvent.change(box, { target: { value: 'pop' } });
+      await act(() => vi.advanceTimersByTimeAsync(299));
+      expect(
+        fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/search')),
+      ).toHaveLength(0);
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      const searches = fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith('/search'),
+      );
+      expect(searches).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('PatientDetailPage', () => {
+  it('shows the record with allergies up front and the age', async () => {
+    serve({ 'GET /api/patients/p1': () => json(200, { data: ioana }) });
+    renderAt('/patients/p1');
+    expect(
+      await screen.findByRole('heading', { name: 'Popescu Ioana' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toBe('Alergii: Penicilină');
+    // Birthday is tomorrow: still 35.
+    expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
+    expect(screen.getByText(/Tratament zilnic/)).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Editează' }).getAttribute('href'),
+    ).toBe('/patients/p1/edit');
+  });
+
+  it('shows dashes for empty fields and no allergy note', async () => {
+    serve({
+      'GET /api/patients/p2': () =>
+        json(200, {
+          data: {
+            ...ioana,
+            ...andrei,
+            email: null,
+            allergies: null,
+            medicalNotes: null,
+          },
+        }),
+    });
+    renderAt('/patients/p2');
+    await screen.findByRole('heading', { name: 'Popa Andrei' });
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.getAllByText('—')).toHaveLength(5);
+  });
+
+  it('says when the patient is not found', async () => {
+    serve({ 'GET /api/patients/zz': () => fail('not_found', 404) });
+    renderAt('/patients/zz');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Nu am găsit ce ai căutat.',
+    );
+    expect(screen.getByRole('link', { name: '← Pacienți' })).toBeTruthy();
+  });
+});
+
+describe('patient form', () => {
+  it('adds a patient and opens the record', async () => {
+    serve({
+      'POST /api/patients': (body) =>
+        json(201, { data: { ...ioana, ...(body as object), id: 'p9' } }),
+      'GET /api/patients/p9': () => json(200, { data: { ...ioana, id: 'p9' } }),
+    });
+    const router = renderAt('/patients/new');
+    const form = screen.getByRole('form', { name: 'Pacient nou' });
+    const set = (label: string, value: string) =>
+      fireEvent.change(within(form).getByLabelText(label), {
+        target: { value },
+      });
+    const save = () =>
+      fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+
+    save();
+    expect(within(form).getByRole('alert').textContent).toBe(
+      'Completează numele.',
+    );
+    set('Nume', 'Popescu');
+    set('Prenume', 'Ioana');
+    set('E-mail', 'nu-e-email');
+    save();
+    expect(within(form).getByRole('alert').textContent).toBe(
+      'Adresa de e-mail nu este validă.',
+    );
+    set('E-mail', '');
+    set('Telefon', '0712345678');
+    set('Data nașterii', '1990-12-23');
+    set('Alergii', 'Penicilină');
+    set('Antecedente și note medicale', 'Hipertensiune');
+    save();
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/patients/p9'),
+    );
+    expect(sent('POST', '/api/patients')).toEqual({
+      lastName: 'Popescu',
+      firstName: 'Ioana',
+      phone: '0712345678',
+      email: null,
+      birthDate: '1990-12-23',
+      allergies: 'Penicilină',
+      medicalNotes: 'Hipertensiune',
+    });
+  });
+
+  it('cancels a new patient back to the list', async () => {
+    serve({ 'GET /api/patients': () => json(200, { data: [] }) });
+    const router = renderAt('/patients/new');
+    fireEvent.click(screen.getByRole('button', { name: 'Renunță' }));
+    expect(router.state.location.pathname).toBe('/patients');
+  });
+
+  it('edits a patient, showing a refused save first', async () => {
+    let answer = fail('internal_error', 500);
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'PUT /api/patients/p1': () => answer,
+    });
+    const router = renderAt('/patients/p1/edit');
+    const form = await screen.findByRole('form', {
+      name: 'Editează pacientul',
+    });
+    expect(
+      (within(form).getByLabelText('Prenume') as HTMLInputElement).value,
+    ).toBe('Ioana');
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+    answer = json(200, { data: ioana });
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/patients/p1'),
+    );
+    expect(sent('PUT', '/api/patients/p1')).toMatchObject({
+      medicalNotes: 'Hipertensiune\nTratament zilnic',
+    });
+  });
+
+  it('cancels an edit back to the record', async () => {
+    serve({ 'GET /api/patients/p1': () => json(200, { data: ioana }) });
+    const router = renderAt('/patients/p1/edit');
+    fireEvent.click(await screen.findByRole('button', { name: 'Renunță' }));
+    expect(router.state.location.pathname).toBe('/patients/p1');
+  });
+
+  it('shows why an edit cannot open', async () => {
+    serve({ 'GET /api/patients/zz': () => fail('not_found', 404) });
+    renderAt('/patients/zz/edit');
+    expect(screen.getByText('Se încarcă…')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Nu am găsit ce ai căutat.',
+    );
+  });
+});
+
+describe('ageOn', () => {
+  it('counts whole years', () => {
+    expect(ageOn('1990-12-22', today)).toBe(36);
+    expect(ageOn('1990-12-23', today)).toBe(35);
+    expect(ageOn('1990-11-30', today)).toBe(36);
+    expect(ageOn('1991-01-01', today)).toBe(35);
+  });
+});

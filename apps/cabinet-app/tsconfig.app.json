@@ -35,6 +35,9 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
+      "path": "../../libs/cabinet-app/feature-patients/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/cabinet-app/feature-settings/tsconfig.lib.json"
     },
     {

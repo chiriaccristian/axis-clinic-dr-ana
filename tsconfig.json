@@ -101,6 +101,9 @@
     },
     {
       "path": "./packages/cabinet-api/patients"
+    },
+    {
+      "path": "./libs/cabinet-app/feature-patients"
     }
   ]
 }
