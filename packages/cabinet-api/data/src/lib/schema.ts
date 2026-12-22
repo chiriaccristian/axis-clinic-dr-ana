@@ -1,6 +1,7 @@
 import {
   bigserial,
   index,
+  pgEnum,
   pgTable,
   text,
   timestamp,
@@ -40,4 +41,46 @@ export const auditLog = pgTable(
   (t) => [
     index('audit_log_entity_idx').on(t.tenantId, t.entityType, t.entityId),
   ],
+);
+
+/** Owner = the doctor; admin = her assistant. Both have full access. */
+export const userRole = pgEnum('user_role', ['owner', 'admin']);
+
+export const userStatus = pgEnum('user_status', ['active', 'disabled']);
+
+/**
+ * People who may log in, by their Google account. Only addresses listed here
+ * get a session: Google proves who someone is, this table decides who enters.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id),
+    role: userRole('role').notNull(),
+    /** Stored lowercase; matched against the verified Google e-mail. */
+    email: text('email').notNull().unique(),
+    /** The name Google gives at the first login; shown in the app. */
+    name: text('name'),
+    status: userStatus('status').notNull().default('active'),
+    lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('users_tenant_idx').on(t.tenantId)],
+);
+
+/** Login sessions. Only a SHA-256 of the cookie token is stored. */
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
 );

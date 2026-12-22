@@ -1,0 +1,42 @@
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import { auditLog, sessions, tenants, users } from './schema';
+
+function foreignKeys(table: Parameters<typeof getTableConfig>[0]) {
+  return getTableConfig(table).foreignKeys.map((fk) => {
+    const ref = fk.reference();
+    return {
+      columns: ref.columns.map((c) => c.name),
+      to: getTableConfig(ref.foreignTable).name,
+      onDelete: fk.onDelete,
+    };
+  });
+}
+
+describe('schema', () => {
+  it('ties every business table to a practice', () => {
+    expect(foreignKeys(auditLog)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+    ]);
+    expect(foreignKeys(users)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+    ]);
+    expect(getTableConfig(tenants).foreignKeys).toEqual([]);
+  });
+
+  it('drops the sessions of a deleted user', () => {
+    expect(foreignKeys(sessions)).toEqual([
+      { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
+    ]);
+  });
+
+  it('indexes the lookups the repositories make', () => {
+    const names = [auditLog, users, sessions].flatMap((table) =>
+      getTableConfig(table).indexes.map((index) => index.config.name),
+    );
+    expect(names).toEqual([
+      'audit_log_entity_idx',
+      'users_tenant_idx',
+      'sessions_user_idx',
+    ]);
+  });
+});
