@@ -107,12 +107,22 @@ export function nextMonth(month: string): string {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
 
+/** The previous calendar month of a YYYY-MM key. */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+/** Whether a value is a YYYY-MM key. */
+export function isMonthKey(value: unknown): value is string {
+  return typeof value === 'string' && MONTH.test(value);
+}
+
 /** A YYYY-MM key as its Bucharest start and end instants (end exclusive). */
 export function parseMonth(
   value: unknown,
 ): Parsed<{ month: string; from: string; to: string }> {
-  if (typeof value !== 'string' || !MONTH.test(value))
-    return fail('invalid_month');
+  if (!isMonthKey(value)) return fail('invalid_month');
   return ok({
     month: value,
     from: toUtcIso(`${value}-01`, '00:00'),

@@ -2,6 +2,8 @@ import {
   errorMessage,
   formatDate,
   formatMoney,
+  formatMonth,
+  formatShortDate,
   formatTime,
   hasMessage,
   t,
@@ -56,5 +58,14 @@ describe('formatDate and formatTime', () => {
 describe('formatMoney', () => {
   it('formats bani as lei', () => {
     expect(formatMoney(12550).replace(/\s/g, ' ')).toBe('125,50 RON');
+  });
+});
+
+describe('formatMonth and formatShortDate', () => {
+  it('names a month and a short day in Romanian', () => {
+    expect(formatMonth('2026-12')).toBe('decembrie 2026');
+    expect(formatMonth('2027-01')).toBe('ianuarie 2027');
+    // 22:30 UTC on 31 Dec is already 1 Jan in Bucharest.
+    expect(formatShortDate('2026-12-31T22:30:00Z')).toBe('1 ian.');
   });
 });

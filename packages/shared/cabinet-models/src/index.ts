@@ -6,3 +6,4 @@ export * from './lib/patient.model.js';
 export * from './lib/appointment.model.js';
 export * from './lib/zoned-time.js';
 export * from './lib/money.model.js';
+export * from './lib/lei.js';

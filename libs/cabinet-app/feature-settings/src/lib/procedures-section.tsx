@@ -1,8 +1,11 @@
 import { catalogApi } from '@org/cabinet-app-data-access';
 import { formatMoney, t } from '@org/cabinet-app-util-i18n';
 import {
+  baniToLei,
+  leiToBani,
   PRACTICE_LINES,
   parseProcedureInput,
+  wholeOrEmpty,
   type PracticeLine,
   type Procedure,
 } from '@org/cabinet-models';
@@ -16,7 +19,6 @@ import {
   ListStatus,
   Section,
 } from './form-parts';
-import { baniToLei, leiToBani, wholeOrEmpty } from './lei-input';
 import { ActiveCheckbox } from './locations-section';
 import { codeOf, useList } from './use-list';
 

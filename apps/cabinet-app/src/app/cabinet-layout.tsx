@@ -73,16 +73,6 @@ export function CabinetLayout() {
   );
 }
 
-/** A section that is not built yet: its title and a short note. */
-export function PlaceholderPage({ title }: { title: MessageKey }) {
-  return (
-    <section>
-      <h1 className="font-serif text-[30px] text-wine">{t(title)}</h1>
-      <p className="mt-2 text-muted">{t('page.comingSoon')}</p>
-    </section>
-  );
-}
-
 export function NotFoundPage() {
   return (
     <section>

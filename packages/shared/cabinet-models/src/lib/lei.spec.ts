@@ -1,4 +1,4 @@
-import { baniToLei, leiToBani, wholeOrEmpty } from './lei-input';
+import { baniToLei, leiToBani, wholeOrEmpty } from './lei.js';
 
 describe('lei input', () => {
   it('reads lei with an optional comma or dot', () => {

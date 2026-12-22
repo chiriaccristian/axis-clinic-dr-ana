@@ -45,6 +45,7 @@ COPY packages/cabinet-api/data/package.json packages/cabinet-api/data/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY libs/cabinet-app/data-access/package.json libs/cabinet-app/data-access/
 COPY libs/cabinet-app/feature-agenda/package.json libs/cabinet-app/feature-agenda/
+COPY libs/cabinet-app/feature-money/package.json libs/cabinet-app/feature-money/
 COPY libs/cabinet-app/feature-auth/package.json libs/cabinet-app/feature-auth/
 COPY libs/cabinet-app/feature-patients/package.json libs/cabinet-app/feature-patients/
 COPY libs/cabinet-app/feature-settings/package.json libs/cabinet-app/feature-settings/
