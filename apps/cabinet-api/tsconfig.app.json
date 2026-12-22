@@ -30,6 +30,9 @@
   ],
   "references": [
     {
+      "path": "../../packages/cabinet-api/data/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/cabinet-api/core/tsconfig.lib.json"
     }
   ]

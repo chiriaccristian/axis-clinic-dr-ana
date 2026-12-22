@@ -20,7 +20,12 @@
           "main": "apps/cabinet-api/src/main.ts",
           "tsConfig": "apps/cabinet-api/tsconfig.app.json",
           "assets": [
-            "apps/cabinet-api/src/assets"
+            "apps/cabinet-api/src/assets",
+            {
+              "input": "packages/cabinet-api/data/migrations",
+              "glob": "**/*",
+              "output": "migrations"
+            }
           ],
           "esbuildOptions": {
             "sourcemap": true,
@@ -108,6 +113,7 @@
   },
   "dependencies": {
     "express": "^4.21.2",
-    "@org/cabinet-api-core": "*"
+    "@org/cabinet-api-core": "*",
+    "@org/cabinet-api-data": "*"
   }
 }
