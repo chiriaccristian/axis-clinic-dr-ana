@@ -1,0 +1,17 @@
+import { t } from '@org/cabinet-app-util-i18n';
+import { LocationsSection } from './locations-section';
+import { ProceduresSection } from './procedures-section';
+
+/** Where Dr. Ana works and what she does there. */
+export function SettingsPage() {
+  return (
+    <div>
+      <h1 className="font-serif text-[30px] text-wine">
+        {t('page.settings.title')}
+      </h1>
+      <p className="mt-2 text-muted">{t('settings.intro')}</p>
+      <LocationsSection />
+      <ProceduresSection />
+    </div>
+  );
+}

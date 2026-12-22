@@ -39,6 +39,7 @@ COPY packages/cabinet-api/data/package.json packages/cabinet-api/data/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY libs/cabinet-app/data-access/package.json libs/cabinet-app/data-access/
 COPY libs/cabinet-app/feature-auth/package.json libs/cabinet-app/feature-auth/
+COPY libs/cabinet-app/feature-settings/package.json libs/cabinet-app/feature-settings/
 COPY packages/shared/cabinet-models/package.json packages/shared/cabinet-models/
 COPY packages/shared/test-utils/package.json packages/shared/test-utils/
 RUN npm ci

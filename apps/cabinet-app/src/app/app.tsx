@@ -1,5 +1,6 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
+import { SettingsPage } from '@org/cabinet-app-feature-settings';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { CabinetLayout, NotFoundPage, PlaceholderPage } from './cabinet-layout';
 
@@ -19,10 +20,7 @@ export const routes = [
         element: <PlaceholderPage title="page.patients.title" />,
       },
       { path: 'money', element: <PlaceholderPage title="page.money.title" /> },
-      {
-        path: 'settings',
-        element: <PlaceholderPage title="page.settings.title" />,
-      },
+      { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

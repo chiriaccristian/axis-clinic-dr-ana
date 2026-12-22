@@ -12,6 +12,7 @@
     "@org/cabinet-app-util-i18n": "*",
     "@org/ui": "*",
     "@org/cabinet-app-data-access": "*",
-    "@org/cabinet-app-feature-auth": "*"
+    "@org/cabinet-app-feature-auth": "*",
+    "@org/cabinet-app-feature-settings": "*"
   }
 }
