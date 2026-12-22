@@ -11,5 +11,6 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "references": []
+  "references": [],
+  "exclude": ["vitest.config.mts", "src/**/*.spec.ts"]
 }

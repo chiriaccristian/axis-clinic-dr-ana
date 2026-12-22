@@ -2,8 +2,10 @@ import {
   AuthService,
   createAuthRouter,
   createGoogleVerifier,
+  createRequireUser,
   parseAllowedUsers,
 } from '@org/cabinet-api-auth';
+import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import { createCabinetApp, describeError } from '@org/cabinet-api-core';
 import { connectDb, readDbConfig } from '@org/cabinet-api-data';
 import type { Router } from 'express';
@@ -35,6 +37,10 @@ async function start() {
       api.use(
         createAuthRouter(auth, { ...httpOptions, googleClientId: clientId }),
       ),
+    );
+    const requireUser = createRequireUser(auth, httpOptions);
+    mounts.push((api) =>
+      api.use(createCatalogRouter(new Catalog(connection.db), requireUser)),
     );
   }
 

@@ -1,12 +1,16 @@
 import {
   bigserial,
+  boolean,
+  check,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 const createdAt = () =>
   timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -83,4 +87,47 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
+const tenantId = () =>
+  uuid('tenant_id')
+    .notNull()
+    .references(() => tenants.id);
+
+/** A place where the doctor works: a partner clinic or her own practice. */
+export const locations = pgTable(
+  'locations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    address: text('address'),
+    mapsUrl: text('maps_url'),
+    color: text('color').notNull(),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index('locations_tenant_idx').on(t.tenantId)],
+);
+
+export const practiceLine = pgEnum('practice_line', ['surgery', 'aesthetic']);
+
+/** What the doctor does: line of work, usual length, price and follow-up. */
+export const procedures = pgTable(
+  'procedures',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    line: practiceLine('line').notNull(),
+    durationMin: integer('duration_min').notNull(),
+    priceBani: integer('price_bani'),
+    recallDays: integer('recall_days'),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('procedures_tenant_idx').on(t.tenantId),
+    check('procedures_duration_positive', sql`${t.durationMin} > 0`),
+  ],
 );
