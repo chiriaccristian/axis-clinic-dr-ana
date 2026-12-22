@@ -268,4 +268,23 @@ describe('evening digest', () => {
       (await quiet.sendTomorrow(new Date('2027-01-05T20:00:00Z'))).failed,
     ).toBe(1);
   });
+
+  it('passes the recall count for the day into the e-mail', async () => {
+    const asked: string[] = [];
+    const mails: Email[] = [];
+    const withRecalls = new DigestService(
+      db,
+      { send: async (email) => void mails.push(email) },
+      () => undefined,
+      async (tenant, day) => {
+        asked.push(day);
+        expect(tenant).toBe(tenantId);
+        return 2;
+      },
+    );
+    await withRecalls.sendTomorrow(new Date('2027-02-10T20:00:00Z'));
+    expect(asked).toEqual(['2027-02-11']);
+    const mine = mails.find((email) => email.to === 'doctor@example.com');
+    expect(mine?.text).toContain('De rechemat: 2 pacienți.');
+  });
 });

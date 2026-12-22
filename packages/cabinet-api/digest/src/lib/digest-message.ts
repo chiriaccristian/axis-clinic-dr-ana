@@ -11,6 +11,10 @@ const copy = {
   surgery: 'chirurgie',
   aesthetic: 'estetică',
   map: 'Hartă',
+  recalls: (count: number) =>
+    count === 1
+      ? 'De rechemat: un pacient. Vezi lista în aplicație.'
+      : `De rechemat: ${count} pacienți. Vezi lista în aplicație.`,
 };
 
 const time = new Intl.DateTimeFormat('ro-RO', {
@@ -42,15 +46,24 @@ function escapeHtml(value: string): string {
 const lineLabel = (line: PracticeLine | null) => (line ? copy[line] : null);
 
 /**
- * Tomorrow's agenda in Romanian: time, procedure and where to go. Sent
- * even when the day is empty, so silence never means a missed e-mail.
+ * Tomorrow's agenda in Romanian: time, procedure and where to go, and how
+ * many patients are due for a recall (a count, never who). Sent even when
+ * the day is empty, so silence never means a missed e-mail.
  */
-export function digestMessage(dayTitle: string, items: DigestItem[]) {
+export function digestMessage(
+  dayTitle: string,
+  items: DigestItem[],
+  recallsDue = 0,
+) {
+  const recallText = recallsDue > 0 ? copy.recalls(recallsDue) : null;
+  const recallHtml = recallText ? [`<p>${escapeHtml(recallText)}</p>`] : [];
   if (items.length === 0)
     return {
       subject: copy.subjectEmpty(dayTitle),
-      text: `${copy.empty}\n`,
-      html: `<p>${escapeHtml(copy.empty)}</p>`,
+      text: [copy.empty, ...(recallText ? ['', recallText] : []), ''].join(
+        '\n',
+      ),
+      html: [`<p>${escapeHtml(copy.empty)}</p>`, ...recallHtml].join('\n'),
     };
   const subject = copy.subject(dayTitle, items.length);
 
@@ -72,6 +85,7 @@ export function digestMessage(dayTitle: string, items: DigestItem[]) {
         ...(row.mapsUrl ? [`   ${row.mapsUrl}`] : []),
       ].join('\n'),
     ),
+    ...(recallText ? ['', recallText] : []),
     '',
   ].join('\n');
 
@@ -89,6 +103,7 @@ export function digestMessage(dayTitle: string, items: DigestItem[]) {
         }</li>`,
     ),
     '</ul>',
+    ...recallHtml,
   ].join('\n');
 
   return { subject, text, html };

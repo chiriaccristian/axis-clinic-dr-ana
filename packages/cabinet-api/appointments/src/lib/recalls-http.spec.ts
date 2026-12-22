@@ -199,6 +199,11 @@ describe('recall routes', () => {
       (await otherDoctor.get('/api/recalls').expect(200)).body.data,
     ).toEqual([]);
 
+    const service = new RecallsService(db, {} as PatientsService);
+    expect(await service.dueCount(tenantId, '2026-12-29')).toBe(0);
+    expect(await service.dueCount(tenantId, '2026-12-30')).toBe(1);
+    expect(await service.dueCount(tenantId, '2027-12-31')).toBe(2);
+
     await otherDoctor.post(`/api/recalls/${lastBotox}/dismiss`).expect(404);
     await doctor.post('/api/recalls/nope/dismiss').expect(404);
     await doctor.post(`/api/recalls/${lastBotox}/dismiss`).expect(204);

@@ -81,13 +81,9 @@ async function start() {
     mounts.push((api) =>
       api.use(createAppointmentsRouter(appointmentsService, requireUser)),
     );
+    const recallsService = new RecallsService(connection.db, patientsService);
     mounts.push((api) =>
-      api.use(
-        createRecallsRouter(
-          new RecallsService(connection.db, patientsService),
-          requireUser,
-        ),
-      ),
+      api.use(createRecallsRouter(recallsService, requireUser)),
     );
     mounts.push((api) =>
       api.use(createMoneyRouter(new MoneyService(connection.db), requireUser)),
@@ -120,6 +116,7 @@ async function start() {
         send: () => Promise.reject(new Error('mail_not_configured')),
       },
       (message) => console.error(`[ error ] ${message}`),
+      (tenantId, day) => recallsService.dueCount(tenantId, day),
     );
     mounts.push((api) =>
       api.use(createDigestRouter(digest, requireUser, scheduler)),

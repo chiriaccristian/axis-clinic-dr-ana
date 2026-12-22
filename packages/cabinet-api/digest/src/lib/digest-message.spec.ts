@@ -40,4 +40,25 @@ describe('digestMessage', () => {
       'Acid &quot;hialuronic&quot; <em>(estetică)</em>',
     );
   });
+
+  it('adds how many patients are due for a recall, never who', () => {
+    const empty = digestMessage('joi', [], 1);
+    expect(empty.text).toBe(
+      'Mâine nu ai programări.\n\nDe rechemat: un pacient. Vezi lista în aplicație.\n',
+    );
+    expect(empty.html).toBe(
+      '<p>Mâine nu ai programări.</p>\n<p>De rechemat: un pacient. Vezi lista în aplicație.</p>',
+    );
+    const busy = digestMessage('joi', [item], 3);
+    expect(
+      busy.text.endsWith(
+        '\n\nDe rechemat: 3 pacienți. Vezi lista în aplicație.\n',
+      ),
+    ).toBe(true);
+    expect(
+      busy.html.endsWith(
+        '</ul>\n<p>De rechemat: 3 pacienți. Vezi lista în aplicație.</p>',
+      ),
+    ).toBe(true);
+  });
 });

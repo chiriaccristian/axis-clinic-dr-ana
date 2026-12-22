@@ -98,6 +98,24 @@ export class RecallsService {
       .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
   }
 
+  /**
+   * How many open recalls are due on or before `day` (YYYY-MM-DD). Reads
+   * no patient data: the evening e-mail shows only this count.
+   */
+  async dueCount(tenantId: string, day: string): Promise<number> {
+    const rows = await this.db
+      .select({
+        startsAt: appointments.startsAt,
+        recallDays: procedures.recallDays,
+      })
+      .from(appointments)
+      .innerJoin(procedures, eq(procedures.id, appointments.procedureId))
+      .where(this.open(tenantId));
+    return rows.filter(
+      (row) => recallDueOn(row.startsAt, row.recallDays as number) <= day,
+    ).length;
+  }
+
   /** Marks a recall dealt with. False when it is not an open recall. */
   async dismiss(actor: Actor, appointmentId: string): Promise<boolean> {
     const [open] = await this.db
