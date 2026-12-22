@@ -97,6 +97,8 @@ async function start() {
 
   const app = createCabinetApp({
     mount: (api) => mounts.forEach((mount) => mount(api)),
+    // In the container image the app build sits next to main.js.
+    appDir: join(__dirname, 'app'),
   });
   app.listen(port, host, () => {
     console.log(`[ ready ] http://${host}:${port}`);
