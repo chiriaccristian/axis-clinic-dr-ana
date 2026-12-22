@@ -65,6 +65,12 @@
     },
     {
       "path": "./apps/dentaxlab-app-e2e"
+    },
+    {
+      "path": "./apps/cabinet-api"
+    },
+    {
+      "path": "./packages/cabinet-api/core"
     }
   ]
 }

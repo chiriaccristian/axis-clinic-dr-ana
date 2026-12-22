@@ -86,7 +86,8 @@
     "packages/api/*",
     "packages/shared/*",
     "libs/*",
-    "libs/dentaxlab-app/*"
+    "libs/dentaxlab-app/*",
+    "packages/cabinet-api/*"
   ],
   "overrides": {
     "undici": "7.30.1"

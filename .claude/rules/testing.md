@@ -23,5 +23,7 @@ paths:
   90% lines / 70% branches, `@org/api-data` at 71% / 68%, and each
   `@org/models` file at 85% / 80% through the API specs that use it. Raise a
   threshold when coverage rises; never lower one to get a build green.
-  UI libs and `apps/dentaxlab-api` only report.
+  UI libs and `apps/dentaxlab-api` only report. Cabinet projects
+  (`apps/cabinet-*`, `packages/cabinet-api/*`, `libs/cabinet-app/*`) gate at
+  90% on lines, branches, functions and statements; only `main.ts` is excluded.
 - CRM screens are covered by Playwright flows in `apps/dentaxlab-app-e2e`.

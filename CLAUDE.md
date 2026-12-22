@@ -8,14 +8,15 @@ Specialised subagents, one per product: `.claude/agents/` (see "Subagents" below
 
 ## What this repository holds
 
-One Nx monorepo, two businesses, three products. The owner (Cristian) talks in
+One Nx monorepo, two businesses, four products (the fourth in progress). The owner (Cristian) talks in
 **Romanian**; answer him in Romanian, keep code and code comments in English.
 
-| Product                                   | Folder                                                                               | Nx project                                    | Domain                                            | Deploy                                                                                                             |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **drana.ro** – Facial Harmony Clinic site | `apps/drana-website`                                                                 | `@org/drana-website`                          | drana.ro                                          | `deploy-drana-website.yml` → cPanel (FTP), on `main`                                                               |
-| **DentaXLab website** – presentation page | `apps/dentaxlab-website`                                                             | `@org/dentaxlab-website`                      | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                                |
-| **DentaXLab app** – CRM for dental labs   | `apps/dentaxlab-app`, `libs/dentaxlab-app/*`, `apps/dentaxlab-api`, `packages/api/*` | `@org/dentaxlab-app`, `@org/dentaxlab-api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-dentaxlab-api.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
+| Product                                                | Folder                                                                               | Nx project                                    | Domain                                            | Deploy                                                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **drana.ro** – Facial Harmony Clinic site              | `apps/drana-website`                                                                 | `@org/drana-website`                          | drana.ro                                          | `deploy-drana-website.yml` → cPanel (FTP), on `main`                                                               |
+| **DentaXLab website** – presentation page              | `apps/dentaxlab-website`                                                             | `@org/dentaxlab-website`                      | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                                |
+| **DentaXLab app** – CRM for dental labs                | `apps/dentaxlab-app`, `libs/dentaxlab-app/*`, `apps/dentaxlab-api`, `packages/api/*` | `@org/dentaxlab-app`, `@org/dentaxlab-api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-dentaxlab-api.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
+| **Cabinet app** – Dr. Ana's practice app (in progress) | `apps/cabinet-api`, `packages/cabinet-api/*`                                         | `@org/cabinet-api`, `@org/cabinet-api-*`      | cabinet.drana.ro (planned)                        | not deployed yet                                                                                                   |
 
 Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
 `packages/shared/models` (`@org/models`, types + validation shared by CRM and API),
@@ -53,6 +54,18 @@ Shared code: `libs/ui` (`ui`, `@org/ui`, used by **both** drana.ro and the CRM),
   `super_admin` (platform owner, no tenant), `manager` (lab manager), `technician`.
 - **Mobile-first**: it is used mostly on phones.
 - The Express API (`apps/dentaxlab-api`) also serves the CRM build in the container image.
+
+### 4. Cabinet app – cabinet.drana.ro (in progress)
+
+- Dr. Ana's own practice app: appointments at the partner clinics where she
+  works (surgery and aesthetics), patient history with photos, an internal
+  income/expense register and a 22:00 (Europe/Bucharest) e-mail with the next
+  day's agenda. Users: Dr. Ana and Cristian (her assistant, full access).
+- **Separate from DentaXLab**: own database, bucket and Google Cloud projects.
+  Patient data is health data (GDPR art. 9): see `.claude/rules/gdpr.md`.
+- **Coverage gate 90%** on lines, branches, functions and statements for every
+  cabinet project (Cristian, 2026-12-22); only `main.ts` wiring is excluded.
+- Plan (Romanian): https://claude.ai/artifact/GCua2R3teKzNVLM9v3VmBT
 
 ## Stack and limits
 
