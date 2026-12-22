@@ -9,6 +9,11 @@ export const appointmentsApi = {
     ),
   create: (input: AppointmentInput) =>
     apiRequest<Appointment>('/appointments', { method: 'POST', body: input }),
+  /** One patient's visits, newest first (the record's history). */
+  forPatient: (patientId: string) =>
+    apiRequest<Appointment[]>(
+      `/patients/${encodeURIComponent(patientId)}/appointments`,
+    ),
   update: (id: string, input: AppointmentInput) =>
     apiRequest<Appointment>(`/appointments/${id}`, {
       method: 'PUT',

@@ -38,4 +38,9 @@ describe('appointmentsApi', () => {
       expect.objectContaining({ method: 'PUT', body: JSON.stringify(input) }),
     ]);
   });
+
+  it("reads a patient's history", async () => {
+    await appointmentsApi.forPatient('p1');
+    expect(call(0)[0]).toBe('/api/patients/p1/appointments');
+  });
 });

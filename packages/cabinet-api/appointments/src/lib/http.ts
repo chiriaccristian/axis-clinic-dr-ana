@@ -19,7 +19,8 @@ function input(body: unknown) {
 /**
  * Routes, mounted under /api, for logged-in users of the practice:
  *   GET /appointments?from=&to= (ISO date-times, at most 62 days),
- *   POST /appointments, PUT /appointments/:id.
+ *   POST /appointments, PUT /appointments/:id,
+ *   GET /patients/:id/appointments (that patient's visits, newest first).
  * Cancel by setting `status: "cancelled"`; nothing is deleted.
  */
 export function createAppointmentsRouter(
@@ -36,6 +37,19 @@ export function createAppointmentsRouter(
       if (!range.ok) throw new HttpError(400, range.code, 'Invalid range');
       const { from, to } = range.value;
       res.json({ data: await service.list(actorOf(res).tenantId, from, to) });
+    }),
+  );
+  // The history on a patient record; the patient's own record read is
+  // audited by the patients routes.
+  router.get(
+    '/patients/:id/appointments',
+    requireUser,
+    handle(async (req, res) => {
+      const id = req.params['id'];
+      if (!isUuid(id)) throw new HttpError(404, 'not_found', 'Not found');
+      const history = await service.forPatient(actorOf(res).tenantId, id);
+      if (!history) throw new HttpError(404, 'not_found', 'Not found');
+      res.json({ data: history });
     }),
   );
   router.post(

@@ -8,7 +8,7 @@ import {
 } from '@org/cabinet-api-data';
 import type { Actor, PatientsService } from '@org/cabinet-api-patients';
 import type { Appointment, AppointmentInput } from '@org/cabinet-models';
-import { and, asc, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm';
 
 const columns = {
   id: appointments.id,
@@ -23,6 +23,9 @@ const columns = {
   procedureName: procedures.name,
   procedureLine: procedures.line,
 };
+
+/** The history on a patient record shows at most this many visits. */
+export const HISTORY_LIMIT = 200;
 
 /**
  * The practice's agenda. Every query filters by the practice, and a
@@ -102,6 +105,27 @@ export class AppointmentsService {
         ),
       )
       .orderBy(asc(appointments.startsAt));
+    return this.toAppointments(tenantId, rows);
+  }
+
+  /**
+   * One patient's appointments, newest first: the history shown on the
+   * record. Null when the patient is not in this practice.
+   */
+  async forPatient(
+    tenantId: string,
+    patientId: string,
+  ): Promise<Appointment[] | null> {
+    if (!(await this.patients.exists(tenantId, patientId))) return null;
+    const rows = await this.select(tenantId)
+      .where(
+        and(
+          eq(appointments.tenantId, tenantId),
+          eq(appointments.patientId, patientId),
+        ),
+      )
+      .orderBy(desc(appointments.startsAt))
+      .limit(HISTORY_LIMIT);
     return this.toAppointments(tenantId, rows);
   }
 
