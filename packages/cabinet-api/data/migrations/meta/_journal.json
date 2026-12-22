@@ -43,6 +43,13 @@
       "when": 1797962940951,
       "tag": "0005_digest",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797965833158,
+      "tag": "0006_money",
+      "breakpoints": true
     }
   ]
 }

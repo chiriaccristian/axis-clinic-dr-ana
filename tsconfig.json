@@ -113,6 +113,9 @@
     },
     {
       "path": "./packages/cabinet-api/digest"
+    },
+    {
+      "path": "./packages/cabinet-api/money"
     }
   ]
 }

@@ -3,7 +3,9 @@ import {
   appointments,
   auditLog,
   digestRuns,
+  expenseCategories,
   locations,
+  moneyEntries,
   patients,
   procedures,
   sessions,
@@ -50,6 +52,18 @@ describe('schema', () => {
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
     expect(getTableConfig(digestRuns).primaryKeys).toHaveLength(1);
+    expect(foreignKeys(expenseCategories)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+    ]);
+    expect(foreignKeys(moneyEntries)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      {
+        columns: ['category_id'],
+        to: 'expense_categories',
+        onDelete: 'no action',
+      },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -68,6 +82,8 @@ describe('schema', () => {
       procedures,
       patients,
       appointments,
+      expenseCategories,
+      moneyEntries,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -81,6 +97,12 @@ describe('schema', () => {
       'patients_search_idx',
       'appointments_tenant_starts_idx',
       'appointments_patient_idx',
+      'expense_categories_tenant_name_idx',
+      'money_entries_tenant_occurred_idx',
+    ]);
+    expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([
+      'money_entries_amount_positive',
+      'money_entries_kind_fields',
     ]);
     expect(getTableConfig(appointments).checks.map((c) => c.name)).toEqual([
       'appointments_ends_after_start',

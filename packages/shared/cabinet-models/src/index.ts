@@ -5,3 +5,4 @@ export * from './lib/validation.js';
 export * from './lib/patient.model.js';
 export * from './lib/appointment.model.js';
 export * from './lib/zoned-time.js';
+export * from './lib/money.model.js';

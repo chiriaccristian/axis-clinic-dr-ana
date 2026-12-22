@@ -10,6 +10,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -213,4 +214,58 @@ export const digestRuns = pgTable(
     sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.tenantId, t.day] })],
+);
+
+/**
+ * Kinds of expenses (consumables, transport, ...). The practice adds its
+ * own; a kind in use is deactivated, never deleted.
+ */
+export const expenseCategories = pgTable(
+  'expense_categories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('expense_categories_tenant_name_idx').on(
+      t.tenantId,
+      sql`lower(${t.name})`,
+    ),
+  ],
+);
+
+export const moneyKind = pgEnum('money_kind', ['income', 'expense']);
+
+/**
+ * The internal money register (no invoices): what the doctor collected,
+ * per line of work, and what she spent, per kind. `occurred_at` is set by
+ * the server when the entry is saved.
+ */
+export const moneyEntries = pgTable(
+  'money_entries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    kind: moneyKind('kind').notNull(),
+    line: practiceLine('line'),
+    categoryId: uuid('category_id').references(() => expenseCategories.id),
+    amountBani: integer('amount_bani').notNull(),
+    note: text('note'),
+    occurredAt: timestamp('occurred_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('money_entries_tenant_occurred_idx').on(t.tenantId, t.occurredAt),
+    check('money_entries_amount_positive', sql`${t.amountBani} > 0`),
+    check(
+      'money_entries_kind_fields',
+      sql`(${t.kind} = 'income' and ${t.line} is not null and ${t.categoryId} is null) or (${t.kind} = 'expense' and ${t.categoryId} is not null and ${t.line} is null)`,
+    ),
+  ],
 );
