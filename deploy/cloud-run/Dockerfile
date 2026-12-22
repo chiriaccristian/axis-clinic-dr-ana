@@ -15,6 +15,7 @@ COPY apps/drana-website/package.json apps/drana-website/
 COPY apps/dentaxlab-app/package.json apps/dentaxlab-app/
 COPY apps/dentaxlab-app-e2e/package.json apps/dentaxlab-app-e2e/
 COPY apps/dentaxlab-website/package.json apps/dentaxlab-website/
+COPY apps/cabinet-api/package.json apps/cabinet-api/
 COPY libs/dentaxlab-app/util-i18n/package.json libs/dentaxlab-app/util-i18n/
 COPY libs/dentaxlab-app/data-access-auth/package.json libs/dentaxlab-app/data-access-auth/
 COPY libs/dentaxlab-app/feature-auth/package.json libs/dentaxlab-app/feature-auth/
@@ -29,6 +30,7 @@ COPY packages/api/doctors/package.json packages/api/doctors/
 COPY packages/api/products/package.json packages/api/products/
 COPY packages/api/services/package.json packages/api/services/
 COPY packages/api/works/package.json packages/api/works/
+COPY packages/cabinet-api/core/package.json packages/cabinet-api/core/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY packages/shared/test-utils/package.json packages/shared/test-utils/
 RUN npm ci
