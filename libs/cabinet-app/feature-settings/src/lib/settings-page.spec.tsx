@@ -58,7 +58,11 @@ type Handler = (body: unknown) => Response | Promise<Response>;
 function serve(routes: Record<string, Handler>) {
   fetchMock.mockImplementation(async (input, init) => {
     const key = `${init?.method ?? 'GET'} ${String(input)}`;
-    const handler = routes[key];
+    const handler =
+      routes[key] ??
+      (key === 'GET /api/settings/digest'
+        ? () => json(200, { data: { email: null } })
+        : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
   });
@@ -104,7 +108,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => fail('internal_error', 500),
     });
     render(<SettingsPage />);
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(2);
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(3);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();
@@ -157,7 +161,9 @@ describe('SettingsPage', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
 
     expect(await screen.findByText('Clinica Gama')).toBeTruthy();
-    expect(screen.queryByRole('form')).toBeNull();
+    expect(
+      screen.queryByRole('form', { name: /^(Adaugă|Editează)/ }),
+    ).toBeNull();
     expect(sentBody('POST', '/api/locations')).toEqual({
       name: 'Clinica Gama',
       address: 'Bd. Test 2',
@@ -197,13 +203,19 @@ describe('SettingsPage', () => {
 
     answer = json(200, { data: { ...alfa, active: false } });
     fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
-    await waitFor(() => expect(screen.queryByRole('form')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('form', { name: /^(Adaugă|Editează)/ }),
+      ).toBeNull(),
+    );
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Editează Clinica Alfa' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Renunță' }));
-    expect(screen.queryByRole('form')).toBeNull();
+    expect(
+      screen.queryByRole('form', { name: /^(Adaugă|Editează)/ }),
+    ).toBeNull();
   });
 
   it('adds a procedure with a price in lei', async () => {
@@ -244,7 +256,11 @@ describe('SettingsPage', () => {
     field(form, 'Durată (minute)', '40');
     field(form, 'Direcție', 'aesthetic');
     save();
-    await waitFor(() => expect(screen.queryByRole('form')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('form', { name: /^(Adaugă|Editează)/ }),
+      ).toBeNull(),
+    );
     expect(sentBody('POST', '/api/procedures')).toEqual({
       name: 'Toxină botulinică',
       line: 'aesthetic',
@@ -283,6 +299,68 @@ describe('SettingsPage', () => {
       active: false,
     });
     fireEvent.click(within(form).getByRole('button', { name: 'Renunță' }));
-    expect(screen.queryByRole('form')).toBeNull();
+    expect(
+      screen.queryByRole('form', { name: /^(Adaugă|Editează)/ }),
+    ).toBeNull();
+  });
+
+  it('sets, changes and turns off the evening e-mail', async () => {
+    let stored: string | null = null;
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/digest': () => json(200, { data: { email: stored } }),
+      'PUT /api/settings/digest': (body) => {
+        stored = (body as { email: string | null }).email;
+        return stored === 'refuz@example.com'
+          ? fail('invalid_email')
+          : json(200, { data: { email: stored } });
+      },
+    });
+    render(<SettingsPage />);
+    const form = screen.getByRole('form', { name: 'Emailul de seară' });
+    expect(within(form).getByText('Se încarcă…')).toBeTruthy();
+    const input = (await within(form).findByLabelText(
+      'Adresa de e-mail',
+    )) as HTMLInputElement;
+    expect(within(form).getByText(/Emailul este oprit/)).toBeTruthy();
+    const save = () =>
+      fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+
+    fireEvent.change(input, { target: { value: 'nu-e-adresa' } });
+    save();
+    expect(within(form).getByRole('alert').textContent).toBe(
+      'Adresa de e-mail nu este validă.',
+    );
+    fireEvent.change(input, { target: { value: ' doctor@example.com ' } });
+    save();
+    expect(
+      await within(form).findByText('Se trimite la doctor@example.com.'),
+    ).toBeTruthy();
+    expect(within(form).queryByRole('alert')).toBeNull();
+
+    fireEvent.change(input, { target: { value: 'refuz@example.com' } });
+    save();
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'Adresa de e-mail nu este validă.',
+    );
+
+    fireEvent.change(input, { target: { value: '' } });
+    save();
+    expect(await within(form).findByText(/Emailul este oprit/)).toBeTruthy();
+    expect(stored).toBeNull();
+  });
+
+  it('shows why the e-mail setting could not load', async () => {
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/digest': () => fail('internal_error', 500),
+    });
+    render(<SettingsPage />);
+    const form = screen.getByRole('form', { name: 'Emailul de seară' });
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
   });
 });

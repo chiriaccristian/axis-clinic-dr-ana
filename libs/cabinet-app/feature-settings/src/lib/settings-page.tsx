@@ -1,4 +1,5 @@
 import { t } from '@org/cabinet-app-util-i18n';
+import { DigestSection } from './digest-section';
 import { LocationsSection } from './locations-section';
 import { ProceduresSection } from './procedures-section';
 
@@ -12,6 +13,7 @@ export function SettingsPage() {
       <p className="mt-2 text-muted">{t('settings.intro')}</p>
       <LocationsSection />
       <ProceduresSection />
+      <DigestSection />
     </div>
   );
 }

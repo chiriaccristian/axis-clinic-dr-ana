@@ -60,4 +60,14 @@ describe('catalogApi', () => {
       }),
     ]);
   });
+
+  it('reads and sets the evening e-mail address', async () => {
+    await catalogApi.digest();
+    await catalogApi.setDigest(null);
+    expect(call(0)[0]).toBe('/api/settings/digest');
+    expect(call(1)).toEqual([
+      '/api/settings/digest',
+      expect.objectContaining({ method: 'PUT', body: '{"email":null}' }),
+    ]);
+  });
 });
