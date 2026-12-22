@@ -3,6 +3,7 @@ import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import type { Patient } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PatientPhotos } from './patient-photos';
 import {
   ageOn,
   BackLink,
@@ -108,6 +109,10 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
           }
         />
       </dl>
+      <PatientPhotos
+        patientId={patient.id}
+        hasConsent={patient.photoConsentOn !== null}
+      />
     </div>
   );
 }

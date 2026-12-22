@@ -48,7 +48,11 @@ type Handler = (body: unknown) => Response | Promise<Response>;
 function serve(routes: Record<string, Handler>) {
   fetchMock.mockImplementation(async (input, init) => {
     const key = `${init?.method ?? 'GET'} ${String(input)}`;
-    const handler = routes[key];
+    const handler =
+      routes[key] ??
+      (/^GET \/api\/patients\/[^/]+\/photos$/.test(key)
+        ? () => json(200, { data: [] })
+        : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
   });

@@ -11,6 +11,16 @@ export const ro = {
   'page.patients.title': 'Pacienți',
   'page.money.title': 'Încasări și cheltuieli',
   'page.settings.title': 'Setări',
+  'photos.title': 'Fotografii',
+  'photos.needConsent':
+    'Pacientul nu are trecută data acordului pentru fotografii. Adaug-o în fișă după ce semnează pe hârtie.',
+  'photos.take': 'Fă o fotografie',
+  'photos.pick': 'Alege din galerie',
+  'photos.uploading': 'Se încarcă fotografia {current} din {total}…',
+  'photos.empty': 'Nu există fotografii.',
+  'photos.open': 'Deschide fotografia din {when}',
+  'photos.alt': 'Fotografie clinică din {when}',
+  'photos.delete': 'Șterge fotografia din {when}',
   'money.intro':
     'Ce ai încasat și ce ai cheltuit. Ora se pune singură când salvezi.',
   'money.previous': 'Luna anterioară',
@@ -130,6 +140,16 @@ export const ro = {
   'error.invalid_birth_date': 'Data nașterii nu este validă.',
   'error.invalid_allergies': 'Textul despre alergii este prea lung.',
   'error.invalid_medical_notes': 'Notele medicale sunt prea lungi.',
+  'error.invalid_photo_type':
+    'Formatul pozei nu este acceptat. Folosește JPEG sau PNG.',
+  'error.invalid_photo_size': 'Fotografia este prea mare (maximum 15 MB).',
+  'error.photo_consent_missing': 'Pacientul nu are acord pentru fotografii.',
+  'error.too_many_photos': 'Pacientul are deja numărul maxim de fotografii.',
+  'error.upload_failed': 'Fotografia nu s-a putut trimite. Încearcă din nou.',
+  'error.upload_missing': 'Fotografia nu a ajuns. Încearcă din nou.',
+  'error.upload_invalid':
+    'Fotografia primită nu se potrivește. Încearcă din nou.',
+  'error.photos_unavailable': 'Fotografiile nu sunt încă pornite pe server.',
   'error.invalid_photo_consent': 'Data acordului nu este validă.',
   'error.invalid_query': 'Căutarea nu este validă.',
   'agenda.add': 'Programare nouă',
