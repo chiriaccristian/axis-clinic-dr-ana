@@ -41,6 +41,13 @@ export const ro = {
   'settings.locations.address': 'Adresă (opțional)',
   'settings.locations.mapsUrl': 'Link Google Maps (opțional)',
   'settings.locations.color': 'Culoare în agendă',
+  'settings.digest.title': 'Emailul de seară',
+  'settings.digest.intro':
+    'În fiecare seară la 22:00 primești programările de a doua zi: ora, procedura și locația, fără numele pacienților.',
+  'settings.digest.email': 'Adresa de e-mail',
+  'settings.digest.on': 'Se trimite la {email}.',
+  'settings.digest.off':
+    'Emailul este oprit. Completează o adresă ca să-l pornești.',
   'settings.procedures.title': 'Proceduri',
   'settings.procedures.add': 'Adaugă procedură',
   'settings.procedures.edit': 'Editează procedura',
