@@ -1,19 +1,14 @@
 import { HttpError } from '@org/cabinet-api-core';
 import { sessions, tenants, users, type Db } from '@org/cabinet-api-data';
 import { and, asc, eq, gt } from 'drizzle-orm';
-import type { AllowedUser, Role } from './allowed-users';
+import type { SessionUser } from '@org/cabinet-models';
+import type { AllowedUser } from './allowed-users';
 import type { GoogleVerifier } from './google-verifier';
 import { hashToken, newToken } from './tokens';
 
 export const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
-export interface SessionUser {
-  id: string;
-  tenantId: string;
-  role: Role;
-  email: string;
-  name: string | null;
-}
+export type { SessionUser };
 
 export interface SetupInput {
   /** Name of the practice, used only when it is created. */

@@ -1,16 +1,61 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { SessionProvider } from '@org/cabinet-app-data-access';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { App, routes } from './app';
 
-function renderAt(path: string) {
+const fetchMock = vi.fn<typeof fetch>();
+const user = {
+  id: 'u1',
+  tenantId: 't1',
+  role: 'owner',
+  email: 'doctor@example.com',
+  name: 'Dr. Test',
+};
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function loggedIn() {
+  fetchMock.mockImplementation(async (input) => {
+    const path = String(input);
+    if (path === '/api/auth/me') return json(200, { data: user });
+    if (path === '/api/auth/logout') return new Response(null, { status: 204 });
+    return json(404, { error: { code: 'not_found', message: 'x' } });
+  });
+}
+
+async function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  render(
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>,
+  );
+  await screen.findByRole('navigation', { name: 'Navigare principală' });
   return router;
 }
 
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  loggedIn();
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe('App', () => {
-  it('opens on the agenda with the four sections in the navigation', () => {
-    renderAt('/');
+  it('opens on the agenda with the four sections in the navigation', async () => {
+    await renderAt('/');
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Agenda' }),
@@ -25,8 +70,8 @@ describe('App', () => {
     ).toContain('text-wine');
   });
 
-  it('moves between sections from the navigation', () => {
-    const router = renderAt('/');
+  it('moves between sections from the navigation', async () => {
+    const router = await renderAt('/');
     const nav = screen.getByRole('navigation', { name: 'Navigare principală' });
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Pacienți' }));
@@ -45,8 +90,8 @@ describe('App', () => {
     ).toContain('text-muted');
   });
 
-  it('shows a not-found page with a way back for unknown addresses', () => {
-    const router = renderAt('/nothing-here');
+  it('shows a not-found page with a way back for unknown addresses', async () => {
+    const router = await renderAt('/nothing-here');
 
     expect(
       screen.getByRole('heading', { name: 'Pagina nu există' }),
@@ -55,8 +100,19 @@ describe('App', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('renders with the browser router', () => {
+  it('logs out and sends the user to the login page', async () => {
+    const router = await renderAt('/patients');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ieșire' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/logout',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('renders with the browser router and its own session', async () => {
     render(<App />);
-    expect(screen.getByRole('link', { name: 'Cabinet' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Cabinet' })).toBeTruthy();
   });
 });

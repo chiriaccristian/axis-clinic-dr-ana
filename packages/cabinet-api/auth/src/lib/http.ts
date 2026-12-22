@@ -1,4 +1,5 @@
 import { HttpError } from '@org/cabinet-api-core';
+import type { AuthConfig } from '@org/cabinet-models';
 import {
   Router,
   type Request,
@@ -14,6 +15,11 @@ import {
 export interface AuthHttpOptions {
   /** False only for local development over plain HTTP. */
   secureCookies: boolean;
+}
+
+export interface AuthRouterOptions extends AuthHttpOptions {
+  /** OAuth client ID the login page needs for the Google button. */
+  googleClientId: string;
 }
 
 /** `__Host-` binds the cookie to this exact origin over HTTPS. */
@@ -93,15 +99,22 @@ export function createRequireUser(
 
 /**
  * Routes, mounted under /api:
- *   POST /auth/google { credential }, POST /auth/logout, GET /auth/me
+ *   GET /auth/config, POST /auth/google { credential }, POST /auth/logout,
+ *   GET /auth/me
  */
 export function createAuthRouter(
   auth: AuthService,
-  options: AuthHttpOptions,
+  options: AuthRouterOptions,
 ): Router {
   const router = Router();
   const cookieName = sessionCookieName(options.secureCookies);
   const requireUser = createRequireUser(auth, options);
+
+  // Public: the client ID is not a secret, it names this app to Google.
+  router.get('/auth/config', (req, res) => {
+    const config: AuthConfig = { googleClientId: options.googleClientId };
+    res.json({ data: config });
+  });
 
   router.post(
     '/auth/google',

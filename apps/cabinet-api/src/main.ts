@@ -31,7 +31,11 @@ async function start() {
     const httpOptions = {
       secureCookies: process.env.NODE_ENV === 'production',
     };
-    mounts.push((api) => api.use(createAuthRouter(auth, httpOptions)));
+    mounts.push((api) =>
+      api.use(
+        createAuthRouter(auth, { ...httpOptions, googleClientId: clientId }),
+      ),
+    );
   }
 
   const app = createCabinetApp({

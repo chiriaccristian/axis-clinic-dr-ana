@@ -15,6 +15,18 @@ export const ro = {
   'page.comingSoon': 'Secțiunea aceasta este în lucru.',
   'notFound.title': 'Pagina nu există',
   'notFound.back': 'Înapoi la agendă',
+  'login.title': 'Intră în cabinet',
+  'login.intro': 'Folosește contul Google cu care ai acces.',
+  'login.loading': 'Se încarcă butonul Google…',
+  'login.unavailable':
+    'Butonul Google nu s-a putut încărca. Verifică internetul și reîncarcă pagina.',
+  'session.loading': 'Se verifică sesiunea…',
+  'session.logout': 'Ieșire',
+  'error.not_allowed': 'Contul acesta Google nu are acces la cabinet.',
+  'error.invalid_credential':
+    'Autentificarea Google nu a reușit. Încearcă din nou.',
+  'error.too_many_requests': 'Prea multe încercări. Așteaptă un minut.',
+  'error.network': 'Nu există conexiune la internet.',
   'error.internal_error': 'A apărut o eroare. Încearcă din nou.',
   'error.not_found': 'Nu am găsit ce ai căutat.',
   'error.generic': 'Ceva nu a mers. Încearcă din nou.',

@@ -35,6 +35,12 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
+      "path": "../../libs/cabinet-app/feature-auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/cabinet-app/data-access/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/ui/tsconfig.lib.json"
     },
     {

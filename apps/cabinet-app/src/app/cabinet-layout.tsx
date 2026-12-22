@@ -1,3 +1,4 @@
+import { useSession } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
@@ -24,6 +25,7 @@ const links: { to: string; label: MessageKey; icon: ReactNode }[] = [
 ];
 
 export function CabinetLayout() {
+  const { logout } = useSession();
   return (
     <div className="min-h-dvh bg-blush pb-[calc(56px+env(safe-area-inset-bottom))] text-ink sm:pb-0">
       <header className="border-b border-line bg-ivory">
@@ -40,7 +42,7 @@ export function CabinetLayout() {
           </Link>
           <nav
             aria-label={t('nav.label')}
-            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:gap-6 sm:border-0 sm:pb-0"
+            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:ml-auto sm:gap-6 sm:border-0 sm:pb-0"
           >
             {links.map((link) => (
               <NavLink
@@ -54,6 +56,13 @@ export function CabinetLayout() {
               </NavLink>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="min-h-[44px] px-2 text-[15px] text-muted hover:text-wine sm:ml-6"
+          >
+            {t('session.logout')}
+          </button>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
