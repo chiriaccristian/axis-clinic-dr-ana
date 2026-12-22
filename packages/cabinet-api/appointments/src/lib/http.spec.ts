@@ -194,6 +194,32 @@ describe('appointment routes', () => {
     expect(history.map((entry) => entry.action)).toEqual(['create']);
   });
 
+  it("lists a patient's visits for the record, newest first", async () => {
+    await doctor
+      .post('/api/appointments')
+      .send({
+        startsAt: '2026-11-02T09:00:00+02:00',
+        durationMin: 30,
+        locationId: clinic,
+        patientId,
+      })
+      .expect(201);
+    const history = await doctor
+      .get(`/api/patients/${patientId}/appointments`)
+      .expect(200);
+    expect(
+      history.body.data.map((a: { startsAt: string }) => a.startsAt),
+    ).toEqual(['2026-12-23T08:00:00.000Z', '2026-11-02T07:00:00.000Z']);
+    expect(history.body.data[0].procedure.name).toBe('Extracție');
+    await otherDoctor
+      .get(`/api/patients/${patientId}/appointments`)
+      .expect(404);
+    await doctor.get('/api/patients/nope/appointments').expect(404);
+    await request(app)
+      .get(`/api/patients/${patientId}/appointments`)
+      .expect(401);
+  });
+
   it('moves and cancels an appointment', async () => {
     const [, booked] = (await doctor.get(`/api/appointments${day}`)).body.data;
     const moved = await doctor

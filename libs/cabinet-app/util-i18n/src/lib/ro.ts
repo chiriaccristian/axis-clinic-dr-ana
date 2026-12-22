@@ -11,6 +11,10 @@ export const ro = {
   'page.patients.title': 'Pacienți',
   'page.money.title': 'Încasări și cheltuieli',
   'page.settings.title': 'Setări',
+  'history.title': 'Istoric',
+  'history.empty': 'Pacientul nu are încă programări.',
+  'history.noProcedure': 'Fără procedură trecută',
+  'history.upcoming': 'Urmează',
   'photos.title': 'Fotografii',
   'photos.needConsent':
     'Pacientul nu are trecută data acordului pentru fotografii. Adaug-o în fișă după ce semnează pe hârtie.',
