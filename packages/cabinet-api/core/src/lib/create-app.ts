@@ -1,11 +1,14 @@
 import express, { type Express, type Router } from 'express';
 import { createErrorHandler, type ErrorLogger } from './error-handler';
+import { serveApp } from './static-app';
 
 export interface CabinetAppOptions {
   /** Adds the feature routes under `/api`. */
   mount?: (api: Router) => void;
   /** Where unexpected errors are written; the server log by default. */
   logError?: ErrorLogger;
+  /** The built app to serve on the same origin, when it exists there. */
+  appDir?: string;
 }
 
 /**
@@ -45,6 +48,7 @@ export function createCabinetApp(options: CabinetAppOptions = {}): Express {
       .json({ error: { code: 'not_found', message: 'Route not found' } });
   });
   app.use('/api', api);
+  if (options.appDir) serveApp(app, options.appDir);
 
   app.use(createErrorHandler(options.logError ?? console.error));
   return app;
