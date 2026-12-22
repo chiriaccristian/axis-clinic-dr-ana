@@ -32,6 +32,7 @@ COPY packages/api/doctors/package.json packages/api/doctors/
 COPY packages/api/products/package.json packages/api/products/
 COPY packages/api/services/package.json packages/api/services/
 COPY packages/api/works/package.json packages/api/works/
+COPY packages/cabinet-api/appointments/package.json packages/cabinet-api/appointments/
 COPY packages/cabinet-api/auth/package.json packages/cabinet-api/auth/
 COPY packages/cabinet-api/catalog/package.json packages/cabinet-api/catalog/
 COPY packages/cabinet-api/patients/package.json packages/cabinet-api/patients/

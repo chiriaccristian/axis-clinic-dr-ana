@@ -1,5 +1,6 @@
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
+  appointments,
   auditLog,
   locations,
   patients,
@@ -37,6 +38,13 @@ describe('schema', () => {
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
       { columns: ['created_by'], to: 'users', onDelete: 'no action' },
     ]);
+    expect(foreignKeys(appointments)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['location_id'], to: 'locations', onDelete: 'no action' },
+      { columns: ['procedure_id'], to: 'procedures', onDelete: 'no action' },
+      { columns: ['patient_id'], to: 'patients', onDelete: 'no action' },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -54,6 +62,7 @@ describe('schema', () => {
       locations,
       procedures,
       patients,
+      appointments,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -65,6 +74,11 @@ describe('schema', () => {
       'procedures_tenant_idx',
       'patients_tenant_idx',
       'patients_search_idx',
+      'appointments_tenant_starts_idx',
+      'appointments_patient_idx',
+    ]);
+    expect(getTableConfig(appointments).checks.map((c) => c.name)).toEqual([
+      'appointments_ends_after_start',
     ]);
     expect(getTableConfig(procedures).checks.map((c) => c.name)).toEqual([
       'procedures_duration_positive',

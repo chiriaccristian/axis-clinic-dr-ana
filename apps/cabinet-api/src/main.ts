@@ -1,4 +1,8 @@
 import {
+  AppointmentsService,
+  createAppointmentsRouter,
+} from '@org/cabinet-api-appointments';
+import {
   AuthService,
   createAuthRouter,
   createGoogleVerifier,
@@ -55,6 +59,13 @@ async function start() {
     );
     mounts.push((api) =>
       api.use(createPatientsRouter(patientsService, requireUser)),
+    );
+    const appointmentsService = new AppointmentsService(
+      connection.db,
+      patientsService,
+    );
+    mounts.push((api) =>
+      api.use(createAppointmentsRouter(appointmentsService, requireUser)),
     );
   }
 

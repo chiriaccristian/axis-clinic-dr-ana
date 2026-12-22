@@ -159,3 +159,40 @@ export const patients = pgTable(
     index('patients_search_idx').using('gin', t.search),
   ],
 );
+
+export const appointmentStatus = pgEnum('appointment_status', [
+  'scheduled',
+  'done',
+  'cancelled',
+  'no_show',
+]);
+
+/**
+ * The agenda. No personal data here: the patient is only referenced, and
+ * the evening e-mail reads procedure and location, never the patient.
+ */
+export const appointments = pgTable(
+  'appointments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    locationId: uuid('location_id')
+      .notNull()
+      .references(() => locations.id),
+    procedureId: uuid('procedure_id').references(() => procedures.id),
+    patientId: uuid('patient_id').references(() => patients.id),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    status: appointmentStatus('status').notNull().default('scheduled'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('appointments_tenant_starts_idx').on(t.tenantId, t.startsAt),
+    index('appointments_patient_idx').on(t.patientId),
+    check('appointments_ends_after_start', sql`${t.endsAt} > ${t.startsAt}`),
+  ],
+);

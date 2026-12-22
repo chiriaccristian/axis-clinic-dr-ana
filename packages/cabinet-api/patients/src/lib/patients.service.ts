@@ -4,7 +4,7 @@ import type {
   PatientInput,
   PatientSummary,
 } from '@org/cabinet-models';
-import { and, arrayContains, desc, eq, sql } from 'drizzle-orm';
+import { and, arrayContains, desc, eq, inArray, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { PatientCrypto } from './patient-crypto';
 
@@ -83,6 +83,31 @@ export class PatientsService {
       )
       .limit(LIST_LIMIT);
     return rows.map((row) => this.toSummary(row)).sort(byName);
+  }
+
+  /** Names of the given patients of one practice, for the agenda. */
+  async names(
+    tenantId: string,
+    ids: string[],
+  ): Promise<Map<string, PatientSummary>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Map();
+    const rows = await this.db
+      .select()
+      .from(patients)
+      .where(
+        and(eq(patients.tenantId, tenantId), inArray(patients.id, unique)),
+      );
+    return new Map(rows.map((row) => [row.id, this.toSummary(row)]));
+  }
+
+  /** Whether the patient exists in this practice; no audit entry. */
+  async exists(tenantId: string, id: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: patients.id })
+      .from(patients)
+      .where(and(eq(patients.tenantId, tenantId), eq(patients.id, id)));
+    return Boolean(row);
   }
 
   async get(actor: Actor, id: string): Promise<Patient | null> {
