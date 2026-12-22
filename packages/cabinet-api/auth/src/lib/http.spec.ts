@@ -21,7 +21,12 @@ describe('auth routes', () => {
     return createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
-        api.use(createAuthRouter(auth, { secureCookies }));
+        api.use(
+          createAuthRouter(auth, {
+            secureCookies,
+            googleClientId: 'client-id',
+          }),
+        );
         api.get(
           '/private',
           createRequireUser(auth, { secureCookies }),
@@ -71,6 +76,11 @@ describe('auth routes', () => {
     const after = await agent.get('/api/auth/me');
     expect(after.status).toBe(401);
     expect(after.body.error.code).toBe('unauthenticated');
+  });
+
+  it('gives the login page the Google client ID without a session', async () => {
+    const res = await request(app()).get('/api/auth/config');
+    expect(res.body).toEqual({ data: { googleClientId: 'client-id' } });
   });
 
   it('uses a __Host- secure cookie over HTTPS', async () => {

@@ -1,4 +1,6 @@
-export type Role = 'owner' | 'admin';
+import type { Role } from '@org/cabinet-models';
+
+export type { Role };
 
 export interface AllowedUser {
   email: string;

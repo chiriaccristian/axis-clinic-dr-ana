@@ -1,10 +1,17 @@
+import { SessionProvider } from '@org/cabinet-app-data-access';
+import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { CabinetLayout, NotFoundPage, PlaceholderPage } from './cabinet-layout';
 
 export const routes = [
+  { path: '/login', element: <LoginPage /> },
   {
     path: '/',
-    element: <CabinetLayout />,
+    element: (
+      <RequireAuth>
+        <CabinetLayout />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <PlaceholderPage title="page.agenda.title" /> },
       {
@@ -22,7 +29,11 @@ export const routes = [
 ];
 
 export function App() {
-  return <RouterProvider router={createBrowserRouter(routes)} />;
+  return (
+    <SessionProvider>
+      <RouterProvider router={createBrowserRouter(routes)} />
+    </SessionProvider>
+  );
 }
 
 export default App;

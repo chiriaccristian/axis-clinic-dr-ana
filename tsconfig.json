@@ -83,6 +83,15 @@
     },
     {
       "path": "./packages/cabinet-api/auth"
+    },
+    {
+      "path": "./packages/shared/cabinet-models"
+    },
+    {
+      "path": "./libs/cabinet-app/data-access"
+    },
+    {
+      "path": "./libs/cabinet-app/feature-auth"
     }
   ]
 }

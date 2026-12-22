@@ -16,4 +16,4 @@ export {
   rateLimit,
   sessionCookieName,
 } from './lib/http';
-export type { AuthHttpOptions } from './lib/http';
+export type { AuthHttpOptions, AuthRouterOptions } from './lib/http';
