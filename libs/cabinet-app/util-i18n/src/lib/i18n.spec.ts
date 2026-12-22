@@ -14,8 +14,10 @@ describe('t', () => {
   });
 
   it('fills placeholders and leaves missing ones in place', () => {
-    expect(t('agenda.count', { count: 3 })).toBe('3 programări');
-    expect(t('agenda.count')).toBe('{count} programări');
+    expect(t('agenda.editAt', { time: '09:30' })).toBe(
+      'Editează programarea de la 09:30',
+    );
+    expect(t('agenda.editAt')).toBe('Editează programarea de la {time}');
   });
 });
 

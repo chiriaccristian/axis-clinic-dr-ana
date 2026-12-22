@@ -107,6 +107,9 @@
     },
     {
       "path": "./packages/cabinet-api/appointments"
+    },
+    {
+      "path": "./libs/cabinet-app/feature-agenda"
     }
   ]
 }

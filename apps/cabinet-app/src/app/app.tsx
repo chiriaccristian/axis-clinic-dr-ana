@@ -1,4 +1,5 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
+import { AgendaPage } from '@org/cabinet-app-feature-agenda';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
 import {
   EditPatientPage,
@@ -20,7 +21,7 @@ export const routes = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <PlaceholderPage title="page.agenda.title" /> },
+      { index: true, element: <AgendaPage /> },
       { path: 'patients', element: <PatientsPage /> },
       { path: 'patients/new', element: <NewPatientPage /> },
       { path: 'patients/:id', element: <PatientDetailPage /> },
