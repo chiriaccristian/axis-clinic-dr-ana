@@ -3,6 +3,7 @@ import { formatShortDate, formatTime, t } from '@org/cabinet-app-util-i18n';
 import { PHOTO_TYPES, type PatientPhoto } from '@org/cabinet-models';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { PhotoCompare } from './photo-compare';
 import { shrinkForUpload } from './photo-shrink';
 import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 
@@ -30,6 +31,8 @@ export function PatientPhotos({
   const [progress, setProgress] = useState<{ done: number; total: number }>();
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  // Photos picked for a comparison; null when not picking.
+  const [picked, setPicked] = useState<string[] | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
 
@@ -93,6 +96,18 @@ export function PatientPhotos({
   }
 
   const busy = progress !== undefined;
+  const photos = state.status === 'ready' ? state.photos : [];
+  const pair =
+    picked?.length === 2 ? photos.filter((p) => picked.includes(p.id)) : [];
+
+  function pick(id: string) {
+    setPicked((current) => {
+      const list = current ?? [];
+      if (list.includes(id)) return list.filter((x) => x !== id);
+      return list.length < 2 ? [...list, id] : list;
+    });
+  }
+
   return (
     <section className="mt-8" aria-labelledby="photos-title">
       <h2 id="photos-title" className="font-serif text-[24px] text-wine">
@@ -158,6 +173,36 @@ export function PatientPhotos({
         <ErrorNote code={error} />
       </div>
 
+      {photos.length >= 2 &&
+        (picked === null ? (
+          <button
+            type="button"
+            className={`${secondaryButton} mt-1`}
+            onClick={() => setPicked([])}
+          >
+            {t('photos.compare')}
+          </button>
+        ) : (
+          pair.length < 2 && (
+            <p className="mt-1 flex items-center gap-3 text-ink">
+              {t('photos.compareHint')}
+              <button
+                type="button"
+                className="min-h-[44px] px-2 text-wine underline"
+                onClick={() => setPicked(null)}
+              >
+                {t('photos.cancelCompare')}
+              </button>
+            </p>
+          )
+        ))}
+      {pair.length === 2 && (
+        <PhotoCompare
+          photos={[pair[0], pair[1]]}
+          onClose={() => setPicked(null)}
+        />
+      )}
+
       {state.status === 'loading' && (
         <p className="mt-3 text-muted">{t('patients.loading')}</p>
       )}
@@ -169,24 +214,39 @@ export function PatientPhotos({
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {state.photos.map((photo) => {
               const when = `${formatShortDate(photo.takenAt)}, ${formatTime(photo.takenAt)}`;
+              const image = (
+                <img
+                  src={photo.url}
+                  alt={t('photos.alt', { when })}
+                  loading="lazy"
+                  className="aspect-square w-full object-cover"
+                />
+              );
               return (
                 <li
                   key={photo.id}
                   className="overflow-hidden rounded-2xl border border-line bg-white"
                 >
-                  <a
-                    href={photo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t('photos.open', { when })}
-                  >
-                    <img
-                      src={photo.url}
-                      alt={t('photos.alt', { when })}
-                      loading="lazy"
-                      className="aspect-square w-full object-cover"
-                    />
-                  </a>
+                  {picked === null ? (
+                    <a
+                      href={photo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('photos.open', { when })}
+                    >
+                      {image}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-pressed={picked.includes(photo.id)}
+                      aria-label={t('photos.select', { when })}
+                      onClick={() => pick(photo.id)}
+                      className={`block w-full ${picked.includes(photo.id) ? 'outline outline-4 -outline-offset-4 outline-wine' : ''}`}
+                    >
+                      {image}
+                    </button>
+                  )}
                   <div className="flex items-center justify-between gap-2 px-3 py-1">
                     <span className="text-[14px] text-muted">{when}</span>
                     {confirming === photo.id ? (
