@@ -40,6 +40,11 @@ export class DigestService {
     private readonly db: Db,
     private readonly mailer: Mailer,
     private readonly logError: (message: string) => void = () => undefined,
+    /** How many recalls are due by `day` (a count: no patient is read). */
+    private readonly recallsDue: (
+      tenantId: string,
+      day: string,
+    ) => Promise<number> = async () => 0,
   ) {}
 
   /** Tomorrow's slots, cancelled ones left out. Patients are never read. */
@@ -95,6 +100,7 @@ export class DigestService {
         const message = digestMessage(
           title,
           await this.items(practice.id, day),
+          await this.recallsDue(practice.id, day),
         );
         await this.mailer.send({ to: practice.email as string, ...message });
         await this.db.insert(digestRuns).values({ tenantId: practice.id, day });
