@@ -11,13 +11,22 @@ import {
   toUtcIso,
   weekStart,
 } from '@org/cabinet-models';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AppointmentForm, statusLabel } from './appointment-form';
+import {
+  AppointmentForm,
+  statusLabel,
+  type AppointmentPreset,
+} from './appointment-form';
+import { RecallsPanel } from './recalls-panel';
 import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 
 type View = 'day' | 'week';
-type Editing = { appointment: Appointment | null } | null;
+type Editing = {
+  appointment: Appointment | null;
+  preset?: AppointmentPreset;
+  date?: string;
+} | null;
 type State =
   | { status: 'loading' }
   | { status: 'error'; code: string }
@@ -100,6 +109,13 @@ export function AgendaPage({
   const [state, setState] = useState<State>({ status: 'loading' });
   const [editing, setEditing] = useState<Editing>(null);
   const [version, setVersion] = useState(0);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // The form opens at the top; bring it into view when it is opened from
+  // further down (a recall below the agenda).
+  useEffect(() => {
+    if (editing) formRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [editing]);
 
   useEffect(() => {
     let active = true;
@@ -218,10 +234,11 @@ export function AgendaPage({
       )}
 
       {editing && catalog && (
-        <div className="mt-4">
+        <div className="mt-4 scroll-mt-4" ref={formRef}>
           <AppointmentForm
             appointment={editing.appointment}
-            date={date}
+            preset={editing.preset}
+            date={editing.date ?? date}
             locations={catalog.locations}
             procedures={catalog.procedures}
             searchDelayMs={searchDelayMs}
@@ -269,6 +286,22 @@ export function AgendaPage({
             </section>
           );
         })}
+      {!editing && (
+        <RecallsPanel
+          today={today}
+          version={version}
+          onBook={(recall) =>
+            setEditing({
+              appointment: null,
+              preset: {
+                patient: recall.patient,
+                procedureId: recall.procedure.id,
+              },
+              date: recall.dueOn < today ? today : recall.dueOn,
+            })
+          }
+        />
+      )}
     </div>
   );
 }
