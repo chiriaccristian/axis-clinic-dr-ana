@@ -10,6 +10,7 @@ import {
 } from '@org/cabinet-models';
 import { Router, type RequestHandler, type Response } from 'express';
 import type { Actor, MoneyService } from './money.service';
+import type { ReportsService } from './reports.service';
 
 function actorOf(res: Response): Actor {
   const user = currentUser(res);
@@ -30,15 +31,29 @@ function existingId(value: string): string {
  * Routes, mounted under /api, for logged-in users of the practice:
  *   GET /money?month=YYYY-MM (entries and totals),
  *   POST /money/income, POST /money/expenses, DELETE /money/:id,
- *   GET/POST /money/categories, PUT /money/categories/:id.
+ *   GET/POST /money/categories, PUT /money/categories/:id,
+ *   GET /reports/monthly?month=YYYY-MM (when a ReportsService is given).
  * The entry time is set by the server.
  */
 export function createMoneyRouter(
   service: MoneyService,
   requireUser: RequestHandler,
+  reports?: ReportsService,
 ): Router {
   const router = Router();
   router.use('/money', requireUser);
+
+  if (reports)
+    router.get(
+      '/reports/monthly',
+      requireUser,
+      handle(async (req, res) => {
+        const { month } = valid(parseMonth(req.query['month']));
+        res.json({
+          data: await reports.monthly(actorOf(res).tenantId, month),
+        });
+      }),
+    );
 
   router.get(
     '/money',
