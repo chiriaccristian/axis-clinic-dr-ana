@@ -5,6 +5,7 @@ import type {
   IncomeInput,
   MoneyEntry,
   MoneyMonth,
+  MonthlyReport,
 } from '@org/cabinet-models';
 import { apiRequest } from './api-client';
 
@@ -18,6 +19,11 @@ export const moneyApi = {
     apiRequest<MoneyEntry>('/money/expenses', { method: 'POST', body: input }),
   remove: (id: string) =>
     apiRequest<void>(`/money/${id}`, { method: 'DELETE' }),
+  /** Totals, the month before and the agenda's counts: no names. */
+  report: (month: string) =>
+    apiRequest<MonthlyReport>(
+      `/reports/monthly?month=${encodeURIComponent(month)}`,
+    ),
   categories: () => apiRequest<ExpenseCategory[]>('/money/categories'),
   createCategory: (input: ExpenseCategoryInput) =>
     apiRequest<ExpenseCategory>('/money/categories', {

@@ -1,7 +1,7 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
 import { AgendaPage } from '@org/cabinet-app-feature-agenda';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
-import { MoneyPage } from '@org/cabinet-app-feature-money';
+import { MoneyPage, ReportPage } from '@org/cabinet-app-feature-money';
 import {
   EditPatientPage,
   NewPatientPage,
@@ -28,6 +28,7 @@ export const routes = [
       { path: 'patients/:id', element: <PatientDetailPage /> },
       { path: 'patients/:id/edit', element: <EditPatientPage /> },
       { path: 'money', element: <MoneyPage /> },
+      { path: 'money/report', element: <ReportPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

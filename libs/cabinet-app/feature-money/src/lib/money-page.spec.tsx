@@ -139,6 +139,9 @@ describe('MoneyPage', () => {
       .map((item) => text(item));
     expect(amounts[0]).toContain('−120,00 RON');
     expect(amounts[1]).toContain('+1.500,00 RON');
+    expect(
+      screen.getByRole('link', { name: 'Raport lunar' }).getAttribute('href'),
+    ).toBe('/money/report?month=2026-12');
   });
 
   it('moves between months through the address', async () => {
