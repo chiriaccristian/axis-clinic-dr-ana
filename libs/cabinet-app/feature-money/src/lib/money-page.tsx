@@ -16,7 +16,7 @@ import {
   type MoneyMonth,
 } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { EntryForm } from './entry-form';
 import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 
@@ -103,6 +103,12 @@ export function MoneyPage({
         >
           ›
         </button>
+        <Link
+          to={`/money/report?month=${month}`}
+          className="ml-auto text-wine underline"
+        >
+          {t('money.reportLink')}
+        </Link>
       </div>
 
       {state.status === 'ready' && (

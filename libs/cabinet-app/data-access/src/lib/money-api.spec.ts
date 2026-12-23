@@ -52,4 +52,11 @@ describe('moneyApi', () => {
       body: '{"name":"Cursuri","active":true}',
     });
   });
+
+  it('reads the monthly report', async () => {
+    await moneyApi.report('2026-11');
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/reports/monthly?month=2026-11',
+    );
+  });
 });

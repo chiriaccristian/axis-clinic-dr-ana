@@ -42,7 +42,7 @@ export function CabinetLayout() {
           </Link>
           <nav
             aria-label={t('nav.label')}
-            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:ml-auto sm:gap-6 sm:border-0 sm:pb-0"
+            className="fixed inset-x-0 bottom-0 z-20 flex border-t print:hidden border-line bg-ivory pb-[env(safe-area-inset-bottom)] sm:static sm:ml-auto sm:gap-6 sm:border-0 sm:pb-0"
           >
             {links.map((link) => (
               <NavLink
