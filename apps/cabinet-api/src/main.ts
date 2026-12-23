@@ -12,7 +12,11 @@ import {
   parseAllowedUsers,
 } from '@org/cabinet-api-auth';
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
-import { createMoneyRouter, MoneyService } from '@org/cabinet-api-money';
+import {
+  createMoneyRouter,
+  MoneyService,
+  ReportsService,
+} from '@org/cabinet-api-money';
 import {
   createPhotosRouter,
   GcsPhotoStorage,
@@ -85,8 +89,15 @@ async function start() {
     mounts.push((api) =>
       api.use(createRecallsRouter(recallsService, requireUser)),
     );
+    const moneyService = new MoneyService(connection.db);
     mounts.push((api) =>
-      api.use(createMoneyRouter(new MoneyService(connection.db), requireUser)),
+      api.use(
+        createMoneyRouter(
+          moneyService,
+          requireUser,
+          new ReportsService(connection.db, moneyService),
+        ),
+      ),
     );
     // Clinical photos: a private bucket, reached through signed links.
     // Without PHOTOS_BUCKET the routes answer photos_unavailable.
