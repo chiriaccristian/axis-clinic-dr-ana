@@ -8,3 +8,4 @@ export * from './lib/zoned-time.js';
 export * from './lib/money.model.js';
 export * from './lib/lei.js';
 export * from './lib/photo.model.js';
+export * from './lib/recall.model.js';
