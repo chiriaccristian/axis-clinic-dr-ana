@@ -186,15 +186,19 @@ for **Google Cloud Storage** (who opened which file).
 
 ## 4. Google login (console)
 
-1. APIs & Services → **OAuth consent screen** → User type **External** →
-   app name "Cabinet Dr. Ana", support e-mail, then **Publish app** (only
-   name, e-mail and profile are read, so no Google review is needed).
-2. APIs & Services → **Credentials** → Create credentials → **OAuth client
-   ID** → type **Web application**.
-3. Authorized JavaScript origins: `https://cabinet-test.drana.ro`
+1. APIs & Services → **OAuth consent screen** (Google Auth Platform) →
+   **Get started**: app name "Cabinet Dr. Ana", support e-mail, audience
+   **External**, contact e-mail.
+2. **Audience** → leave the app in **Testing** and add both Gmail accounts
+   under **Test users**. That is enough for Google login (the app lets in
+   only the accounts in `CABINET_USERS` anyway). Publishing needs a homepage
+   and a privacy policy link on the **Branding** page.
+3. **Clients** (or APIs & Services → **Credentials**) → **Create client** →
+   type **Web application**.
+4. Authorized JavaScript origins: `https://cabinet-test.drana.ro`
    (production: `https://cabinet.drana.ro`), and for the test project also
    `http://localhost:4500`. No redirect URIs are needed.
-4. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`; it is
+5. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`; it is
    not a secret).
 
 ## 5. GitHub variables
@@ -222,7 +226,10 @@ reviewer** there so each production deploy waits for you). Add these as
 | `PHOTOS_BUCKET`             | from step 3b                                                             |
 | `APP_URL`                   | `https://cabinet-test.drana.ro` (production: `https://cabinet.drana.ro`) |
 
-Then Actions → "Deploy cabinet-api" → **Run workflow** on `develop`. The run
+Then start a deploy. GitHub shows the **Run workflow** button only for
+workflows that are on the default branch (`main`); until the practice app
+reaches `main`, the first test deploy starts with the next merge into
+`develop` that touches the app. The run
 builds the image, starts the service, applies the database migrations and
 creates the Cloud Scheduler job `cabinet-digest` (every day at 22:00,
 Europe/Bucharest).
