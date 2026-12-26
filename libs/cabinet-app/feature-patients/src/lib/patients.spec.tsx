@@ -51,7 +51,9 @@ function serve(routes: Record<string, Handler>) {
     const key = `${init?.method ?? 'GET'} ${String(input)}`;
     const handler =
       routes[key] ??
-      (/^GET \/api\/patients\/[^/]+\/(photos|appointments)$/.test(key)
+      (/^GET \/api\/patients\/[^/]+\/(photos|appointments|consents)$/.test(
+        key,
+      ) || key === 'GET /api/consent-templates'
         ? () => json(200, { data: [] })
         : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);

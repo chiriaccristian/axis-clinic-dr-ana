@@ -1,4 +1,8 @@
 import type {
+  ConsentAnswers,
+  ConsentDocument,
+  ConsentDocumentSummary,
+  ConsentStage,
   ConsentTemplate,
   ConsentTemplateDetail,
 } from '@org/cabinet-models';
@@ -20,4 +24,32 @@ export const consentsApi = {
       method: 'PUT',
       body: { active },
     }),
+
+  /** A patient's filled forms, newest first. */
+  forPatient: (patientId: string) =>
+    apiRequest<ConsentDocumentSummary[]>(`/patients/${patientId}/consents`),
+  /** Starts a form for a patient on the template's latest version. */
+  start: (patientId: string, templateId: string) =>
+    apiRequest<ConsentDocument>(`/patients/${patientId}/consents`, {
+      method: 'POST',
+      body: { templateId },
+    }),
+  document: (id: string) => apiRequest<ConsentDocument>(`/consents/${id}`),
+  /** Saves the answers given; an empty value clears one. */
+  saveAnswers: (id: string, stage: ConsentStage, answers: ConsentAnswers) =>
+    apiRequest<ConsentDocument>(`/consents/${id}/answers`, {
+      method: 'PUT',
+      body: { stage, answers },
+    }),
+  /** The patient signs with a drawing; the doctor's saved signature is used for hers. */
+  sign: (id: string, blockId: string, image?: string) =>
+    apiRequest<ConsentDocument>(`/consents/${id}/signatures`, {
+      method: 'POST',
+      body: image === undefined ? { blockId } : { blockId, image },
+    }),
+  /** Throws away a draft nobody signed yet. */
+  discard: (id: string) =>
+    apiRequest<void>(`/consents/${id}`, { method: 'DELETE' }),
+  /** Where the signed copy opens (same origin, cookie session). */
+  pdfUrl: (id: string) => `/api/consents/${id}/pdf`,
 };
