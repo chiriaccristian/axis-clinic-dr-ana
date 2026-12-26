@@ -92,7 +92,13 @@ jobs:
           FLAGS=""
           ENV_VARS=""
           SECRETS="CABINET_DATA_KEY=cabinet-data-key:latest"$'\n'
-          add_env() { [ -n "$2" ] && ENV_VARS="$ENV_VARS$1=$2"$'\n'; return 0; }
+          # deploy-cloudrun splits env_vars on commas and newlines, so commas
+          # inside a value (CABINET_USERS lists two accounts) are escaped.
+          add_env() {
+            [ -z "$2" ] && return 0
+            local value="${2//\\/\\\\}"
+            ENV_VARS="$ENV_VARS$1=${value//,/\\,}"$'\n'
+          }
           if [ -n "$RUNTIME_SA" ]; then
             FLAGS="$FLAGS --service-account=$RUNTIME_SA"
           fi
