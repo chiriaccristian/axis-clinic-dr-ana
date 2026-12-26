@@ -8,3 +8,4 @@ export type { SessionContextValue, SessionState } from './lib/session';
 export { moneyApi } from './lib/money-api';
 export { photosApi } from './lib/photos-api';
 export { recallsApi } from './lib/recalls-api';
+export { signatureApi } from './lib/signature-api';

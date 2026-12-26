@@ -12,6 +12,7 @@ import {
   sessions,
   tenants,
   users,
+  userSignatures,
 } from './schema';
 
 function foreignKeys(table: Parameters<typeof getTableConfig>[0]) {
@@ -73,9 +74,13 @@ describe('schema', () => {
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
-  it('drops the sessions of a deleted user', () => {
+  it('drops the sessions and signature of a deleted user', () => {
     expect(foreignKeys(sessions)).toEqual([
       { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
+    ]);
+    expect(foreignKeys(userSignatures)).toEqual([
+      { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
   });
 

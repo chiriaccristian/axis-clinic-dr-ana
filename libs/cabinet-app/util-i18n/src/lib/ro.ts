@@ -138,6 +138,15 @@ export const ro = {
   'settings.practice.doctorName': 'Numele medicului (cum apare la semnătură)',
   'settings.practice.doctorTitle': 'Specialitatea medicului',
   'settings.practice.saved': 'Salvat.',
+  'settings.signature.title': 'Semnătura mea',
+  'settings.signature.intro':
+    'Semnează o singură dată, în chenar. Semnătura apare pe consimțămintele pe care le confirmi tu, la fiecare document. Doar tu o vezi și o poți schimba.',
+  'settings.signature.pad': 'Chenar pentru semnătură',
+  'settings.signature.clear': 'Șterge și reia',
+  'settings.signature.saved': 'Semnătura salvată',
+  'settings.signature.savedOn': 'Salvată {date}.',
+  'settings.signature.redraw': 'Semnează din nou',
+  'settings.signature.remove': 'Șterge semnătura',
   'settings.procedures.title': 'Proceduri',
   'settings.procedures.add': 'Adaugă procedură',
   'settings.procedures.edit': 'Editează procedura',
@@ -151,6 +160,7 @@ export const ro = {
   'settings.procedures.recallAfter': 'control după {count} zile',
   'error.invalid_name': 'Completează numele.',
   'error.invalid_address': 'Adresa este prea lungă.',
+  'error.invalid_signature': 'Semnătura nu a putut fi salvată. Reia desenul.',
   'error.invalid_practice_legalName': 'Denumirea firmei este prea lungă.',
   'error.invalid_practice_taxId': 'CUI-ul este prea lung.',
   'error.invalid_practice_tradeRegister':

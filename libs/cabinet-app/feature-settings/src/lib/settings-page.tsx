@@ -2,6 +2,7 @@ import { t } from '@org/cabinet-app-util-i18n';
 import { DigestSection } from './digest-section';
 import { LocationsSection } from './locations-section';
 import { PracticeSection } from './practice-section';
+import { SignatureSection } from './signature-section';
 import { ProceduresSection } from './procedures-section';
 
 /** Where Dr. Ana works and what she does there. */
@@ -16,6 +17,7 @@ export function SettingsPage() {
       <ProceduresSection />
       <DigestSection />
       <PracticeSection />
+      <SignatureSection />
     </div>
   );
 }
