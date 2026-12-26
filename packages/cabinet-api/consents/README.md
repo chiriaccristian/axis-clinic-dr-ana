@@ -11,3 +11,8 @@ So far:
   user's own handwritten signature (PNG), drawn once in Settings and placed
   on the forms they sign. Only its owner can read or change it; changes
   are audited.
+- `TemplatesService` + `/api/consent-templates`: the practice's forms,
+  imported as files (`{ key, name, body }`, body = sections of typed blocks,
+  see `ConsentTemplateBody` in `@org/cabinet-models`). The same key with a
+  changed body becomes a new version; versions are never edited, since
+  signed documents point at them. Form texts are data, never code.

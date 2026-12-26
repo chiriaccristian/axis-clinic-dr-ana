@@ -1,4 +1,5 @@
 import { t } from '@org/cabinet-app-util-i18n';
+import { ConsentFormsSection } from './consent-forms-section';
 import { DigestSection } from './digest-section';
 import { LocationsSection } from './locations-section';
 import { PracticeSection } from './practice-section';
@@ -18,6 +19,7 @@ export function SettingsPage() {
       <DigestSection />
       <PracticeSection />
       <SignatureSection />
+      <ConsentFormsSection />
     </div>
   );
 }

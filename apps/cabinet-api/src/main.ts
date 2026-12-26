@@ -16,6 +16,7 @@ import {
   ConsentCrypto,
   createConsentsRouter,
   SignaturesService,
+  TemplatesService,
 } from '@org/cabinet-api-consents';
 import {
   createMoneyRouter,
@@ -122,6 +123,7 @@ async function start() {
       api.use(
         createConsentsRouter(
           new SignaturesService(connection.db, consentCrypto),
+          new TemplatesService(connection.db),
           requireUser,
         ),
       ),

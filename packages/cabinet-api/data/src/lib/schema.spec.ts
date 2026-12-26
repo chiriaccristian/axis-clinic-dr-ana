@@ -2,6 +2,8 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   appointments,
   auditLog,
+  consentTemplates,
+  consentTemplateVersions,
   digestRuns,
   expenseCategories,
   locations,
@@ -71,6 +73,18 @@ describe('schema', () => {
       },
       { columns: ['created_by'], to: 'users', onDelete: 'no action' },
     ]);
+    expect(foreignKeys(consentTemplates)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+    ]);
+    expect(foreignKeys(consentTemplateVersions)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      {
+        columns: ['template_id'],
+        to: 'consent_templates',
+        onDelete: 'no action',
+      },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -96,6 +110,8 @@ describe('schema', () => {
       expenseCategories,
       moneyEntries,
       patientPhotos,
+      consentTemplates,
+      consentTemplateVersions,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -112,6 +128,8 @@ describe('schema', () => {
       'expense_categories_tenant_name_idx',
       'money_entries_tenant_occurred_idx',
       'patient_photos_patient_idx',
+      'consent_templates_tenant_key_idx',
+      'consent_template_versions_template_version_idx',
     ]);
     expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([
       'money_entries_amount_positive',
