@@ -2,6 +2,8 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   appointments,
   auditLog,
+  consentDocuments,
+  consentSignatures,
   consentTemplates,
   consentTemplateVersions,
   digestRuns,
@@ -85,6 +87,25 @@ describe('schema', () => {
       },
       { columns: ['created_by'], to: 'users', onDelete: 'no action' },
     ]);
+    expect(foreignKeys(consentDocuments)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['patient_id'], to: 'patients', onDelete: 'no action' },
+      {
+        columns: ['template_version_id'],
+        to: 'consent_template_versions',
+        onDelete: 'no action',
+      },
+      { columns: ['created_by'], to: 'users', onDelete: 'no action' },
+    ]);
+    expect(foreignKeys(consentSignatures)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      {
+        columns: ['document_id'],
+        to: 'consent_documents',
+        onDelete: 'cascade',
+      },
+      { columns: ['user_id'], to: 'users', onDelete: 'no action' },
+    ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });
 
@@ -112,6 +133,8 @@ describe('schema', () => {
       patientPhotos,
       consentTemplates,
       consentTemplateVersions,
+      consentDocuments,
+      consentSignatures,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -130,6 +153,8 @@ describe('schema', () => {
       'patient_photos_patient_idx',
       'consent_templates_tenant_key_idx',
       'consent_template_versions_template_version_idx',
+      'consent_documents_patient_idx',
+      'consent_signatures_document_block_idx',
     ]);
     expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([
       'money_entries_amount_positive',

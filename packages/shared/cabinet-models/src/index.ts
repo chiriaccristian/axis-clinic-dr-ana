@@ -14,3 +14,4 @@ export * from './lib/digest.model.js';
 export * from './lib/practice.model.js';
 export * from './lib/signature.model.js';
 export * from './lib/consent-template.model.js';
+export * from './lib/consent-document.model.js';

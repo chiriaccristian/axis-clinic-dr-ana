@@ -32,7 +32,7 @@ const sampleBody = {
           label: 'Decizia pacientului',
           by: 'patient',
           stage: 'before',
-          options: yesNo,
+          options: [yesNo[0], { ...yesNo[1], refuses: true }],
           required: true,
         },
         {
@@ -90,6 +90,12 @@ describe('parseConsentTemplateBody', () => {
       required: true,
       multiline: false,
       defaultValue: null,
+    });
+    expect(first.blocks[3]).toMatchObject({
+      options: [
+        { id: 'da', refuses: false },
+        { id: 'nu', refuses: true },
+      ],
     });
     expect(second.blocks[1]).toMatchObject({
       prefill: null,

@@ -20,6 +20,8 @@ export type ConsentPrefill =
 export interface ConsentOption {
   id: string;
   label: string;
+  /** Picking it refuses the procedure: no post-procedure sheet follows. */
+  refuses: boolean;
 }
 
 interface Filled {
@@ -138,6 +140,7 @@ function options(value: unknown): ConsentOption[] {
     return {
       id: id(option['id'], seen),
       label: check(requiredText(option['label'], 200)),
+      refuses: option['refuses'] === true,
     };
   });
 }

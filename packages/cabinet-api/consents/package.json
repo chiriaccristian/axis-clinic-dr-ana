@@ -26,7 +26,8 @@
     "@org/cabinet-api-core": "*",
     "@org/cabinet-api-data": "*",
     "drizzle-orm": "^0.45.4",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "@org/cabinet-api-patients": "*"
   },
   "devDependencies": {
     "@org/cabinet-models": "*"

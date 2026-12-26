@@ -12,7 +12,8 @@ export type AuditEntityType =
   | 'money_entry'
   | 'photo'
   | 'signature'
-  | 'consent_template';
+  | 'consent_template'
+  | 'consent';
 
 export interface AuditEntry {
   tenantId: string;

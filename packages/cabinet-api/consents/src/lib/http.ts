@@ -1,6 +1,7 @@
 import { currentUser, handle } from '@org/cabinet-api-auth';
 import { HttpError } from '@org/cabinet-api-core';
 import {
+  asRecord,
   isUuid,
   parseConsentTemplateInput,
   parseSignatureImage,
@@ -8,8 +9,14 @@ import {
 import { Router, type RequestHandler, type Response } from 'express';
 import type { SignatureOwner, SignaturesService } from './signatures.service';
 import type { TemplatesService } from './templates.service';
+import type { ConsentActor, DocumentsService } from './documents.service';
 
-function templateId(value: string): string {
+function actorOf(res: Response): ConsentActor {
+  const user = currentUser(res);
+  return { tenantId: user.tenantId, userId: user.id, role: user.role };
+}
+
+function uuidParam(value: string): string {
   if (!isUuid(value)) throw new HttpError(404, 'not_found', 'Not found');
   return value;
 }
@@ -33,15 +40,30 @@ function ownerOf(res: Response): SignatureOwner {
  *   GET /consent-templates (latest version of each),
  *   GET /consent-templates/:id (with its body),
  *   POST /consent-templates (import: { key, name, body }; same key = new version),
- *   PUT /consent-templates/:id/active { active }.
+ *   PUT /consent-templates/:id/active { active };
+ * and for the forms filled for patients:
+ *   GET/POST /patients/:id/consents ({ templateId } starts one),
+ *   GET/DELETE /consents/:id (delete: only an unsigned draft),
+ *   PUT /consents/:id/answers { stage, answers },
+ *   POST /consents/:id/signatures { blockId, image? } (the doctor's block
+ *   takes her saved signature; owner only).
  */
 export function createConsentsRouter(
   signatures: SignaturesService,
   templates: TemplatesService,
+  documents: DocumentsService,
   requireUser: RequestHandler,
 ): Router {
   const router = Router();
-  router.use(['/settings/signature', '/consent-templates'], requireUser);
+  router.use(
+    [
+      '/settings/signature',
+      '/consent-templates',
+      '/consents',
+      '/patients/:id/consents',
+    ],
+    requireUser,
+  );
 
   router.get(
     '/settings/signature',
@@ -74,7 +96,7 @@ export function createConsentsRouter(
   router.get(
     '/consent-templates/:id',
     handle(async (req, res) => {
-      const id = templateId(req.params['id']);
+      const id = uuidParam(req.params['id']);
       res.json({ data: found(await templates.get(ownerOf(res).tenantId, id)) });
     }),
   );
@@ -89,12 +111,82 @@ export function createConsentsRouter(
   router.put(
     '/consent-templates/:id/active',
     handle(async (req, res) => {
-      const id = templateId(req.params['id']);
+      const id = uuidParam(req.params['id']);
       const active = (req.body as { active?: unknown } | undefined)?.active;
       if (typeof active !== 'boolean')
         throw new HttpError(400, 'invalid_active', 'Invalid input');
       res.json({
         data: found(await templates.setActive(ownerOf(res), id, active)),
+      });
+    }),
+  );
+
+  router.get(
+    '/patients/:id/consents',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      res.json({ data: found(await documents.list(actorOf(res), id)) });
+    }),
+  );
+  router.post(
+    '/patients/:id/consents',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const templateId = asRecord(req.body)['templateId'];
+      if (!isUuid(templateId))
+        throw new HttpError(404, 'template_not_found', 'Not found');
+      res.status(201).json({
+        data: found(await documents.create(actorOf(res), id, templateId)),
+      });
+    }),
+  );
+  router.get(
+    '/consents/:id',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      res.json({ data: found(await documents.get(actorOf(res), id)) });
+    }),
+  );
+  router.delete(
+    '/consents/:id',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      if (!(await documents.discard(actorOf(res), id)))
+        throw new HttpError(404, 'not_found', 'Not found');
+      res.status(204).end();
+    }),
+  );
+  router.put(
+    '/consents/:id/answers',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const body = asRecord(req.body);
+      const stage = body['stage'];
+      if (stage !== 'before' && stage !== 'after')
+        throw new HttpError(400, 'invalid_stage', 'Invalid input');
+      res.json({
+        data: found(
+          await documents.saveAnswers(actorOf(res), id, stage, body['answers']),
+        ),
+      });
+    }),
+  );
+  router.post(
+    '/consents/:id/signatures',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const body = asRecord(req.body);
+      const blockId = body['blockId'];
+      if (typeof blockId !== 'string')
+        throw new HttpError(400, 'invalid_signature_block', 'Invalid input');
+      let image: string | null = null;
+      if (body['image'] !== undefined) {
+        const parsed = parseSignatureImage(body);
+        if (!parsed.ok) throw new HttpError(400, parsed.code, 'Invalid input');
+        image = parsed.value;
+      }
+      res.status(201).json({
+        data: found(await documents.sign(actorOf(res), id, blockId, image)),
       });
     }),
   );

@@ -1,0 +1,449 @@
+import {
+  AuthService,
+  createAuthRouter,
+  createRequireUser,
+  type GoogleVerifier,
+} from '@org/cabinet-api-auth';
+import { createCabinetApp } from '@org/cabinet-api-core';
+import {
+  AuditRepository,
+  consentDocuments,
+  consentSignatures,
+  tenants,
+  users,
+  type Db,
+} from '@org/cabinet-api-data';
+import { createTestDb } from '@org/cabinet-api-data/testing';
+import { PatientCrypto, PatientsService } from '@org/cabinet-api-patients';
+import { randomBytes } from 'node:crypto';
+import request from 'supertest';
+import { ConsentCrypto } from './consent-crypto';
+import { DocumentsService } from './documents.service';
+import { createConsentsRouter } from './http';
+import { SignaturesService } from './signatures.service';
+import { TemplatesService } from './templates.service';
+
+type Agent = ReturnType<typeof request.agent>;
+
+/** Accepts a credential equal to a listed, fictional address. */
+const google: GoogleVerifier = {
+  verify: async (credential) => ({
+    email: credential,
+    emailVerified: true,
+    name: null,
+  }),
+};
+
+const png = (tail: string) =>
+  `data:image/png;base64,iVBORw0KGgoAAAANSUhEUg${tail}==`;
+
+/** A fictional form: patient fields and decision, doctor plan, a post sheet. */
+const form = {
+  key: 'formular-test',
+  name: 'Formular test',
+  body: {
+    sections: [
+      {
+        id: 'consimtamant',
+        title: 'Consimțământ',
+        blocks: [
+          {
+            type: 'field',
+            id: 'pacient',
+            label: 'Pacient',
+            by: 'patient',
+            stage: 'before',
+            prefill: 'patient.name',
+            required: true,
+          },
+          {
+            type: 'field',
+            id: 'azi',
+            label: 'Data',
+            by: 'doctor',
+            stage: 'before',
+            prefill: 'today',
+          },
+          {
+            type: 'choice',
+            id: 'decizie',
+            label: 'Decizia',
+            by: 'patient',
+            stage: 'before',
+            required: true,
+            options: [
+              { id: 'acord', label: 'Accept' },
+              { id: 'refuz', label: 'Refuz', refuses: true },
+            ],
+          },
+          {
+            type: 'field',
+            id: 'plan',
+            label: 'Plan',
+            by: 'doctor',
+            stage: 'before',
+            required: true,
+          },
+          {
+            type: 'signature',
+            id: 'semn-pacient',
+            label: 'Semnătura pacientului',
+            by: 'patient',
+            stage: 'before',
+          },
+          {
+            type: 'signature',
+            id: 'semn-medic',
+            label: 'Semnătura medicului',
+            by: 'doctor',
+            stage: 'before',
+          },
+        ],
+      },
+      {
+        id: 'post',
+        title: 'Fișa post procedură',
+        blocks: [
+          {
+            type: 'field',
+            id: 'lot',
+            label: 'Lot',
+            by: 'doctor',
+            stage: 'after',
+            required: true,
+          },
+          {
+            type: 'signature',
+            id: 'post-pacient',
+            label: 'Semnătura pacientului',
+            by: 'patient',
+            stage: 'after',
+          },
+          {
+            type: 'signature',
+            id: 'post-medic',
+            label: 'Semnătura medicului',
+            by: 'doctor',
+            stage: 'after',
+          },
+        ],
+      },
+    ],
+  },
+};
+
+describe('consent documents', () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let app: ReturnType<typeof createCabinetApp>;
+  let doctor: Agent;
+  let assistant: Agent;
+  let otherDoctor: Agent;
+  let documents: DocumentsService;
+  let patientId: string;
+  let templateId: string;
+  let actor: { tenantId: string; userId: string; role: 'owner' };
+
+  async function login(email: string): Promise<Agent> {
+    const agent = request.agent(app);
+    await agent
+      .post('/api/auth/google')
+      .send({ credential: email })
+      .expect(200);
+    return agent;
+  }
+
+  async function start(): Promise<string> {
+    const created = await doctor
+      .post(`/api/patients/${patientId}/consents`)
+      .send({ templateId })
+      .expect(201);
+    return created.body.data.id;
+  }
+
+  const answer = (id: string, stage: string, answers: object) =>
+    doctor.put(`/api/consents/${id}/answers`).send({ stage, answers });
+  const sign = (agent: Agent, id: string, blockId: string, image?: string) =>
+    agent.post(`/api/consents/${id}/signatures`).send({ blockId, image });
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDb());
+    const auth = new AuthService(db, google);
+    await auth.ensureSetup({
+      practiceName: 'Cabinet Test',
+      users: [
+        { email: 'doctor@example.com', role: 'owner' },
+        { email: 'asistent@example.com', role: 'admin' },
+      ],
+    });
+    const [other] = await db
+      .insert(tenants)
+      .values({ name: 'Alt cabinet' })
+      .returning();
+    await db
+      .insert(users)
+      .values({ tenantId: other.id, email: 'alt@example.com', role: 'owner' });
+    const options = { secureCookies: false, googleClientId: 'id' };
+    const crypto = new ConsentCrypto(randomBytes(32));
+    const signatures = new SignaturesService(db, crypto);
+    const patients = new PatientsService(
+      db,
+      new PatientCrypto(randomBytes(32)),
+    );
+    // Saturday 26 Dec 2026, 23:30 in Bucharest.
+    documents = new DocumentsService(
+      db,
+      crypto,
+      patients,
+      signatures,
+      () => new Date('2026-12-26T21:30:00Z'),
+    );
+    app = createCabinetApp({
+      logError: () => undefined,
+      mount: (api) => {
+        api.use(createAuthRouter(auth, options));
+        api.use(
+          createConsentsRouter(
+            signatures,
+            new TemplatesService(db),
+            documents,
+            createRequireUser(auth, options),
+          ),
+        );
+      },
+    });
+    doctor = await login('doctor@example.com');
+    assistant = await login('asistent@example.com');
+    otherDoctor = await login('alt@example.com');
+    const me = (await doctor.get('/api/auth/me')).body.data;
+    actor = { tenantId: me.tenantId, userId: me.id, role: 'owner' };
+    patientId = (
+      await patients.create(actor, {
+        lastName: 'Popescu',
+        firstName: 'Ioana',
+        phone: null,
+        email: null,
+        birthDate: null,
+        address: null,
+        allergies: null,
+        medicalNotes: null,
+        photoConsentOn: null,
+      })
+    ).id;
+    templateId = (
+      await doctor.post('/api/consent-templates').send(form).expect(200)
+    ).body.data.id;
+  });
+
+  afterAll(() => close());
+
+  it('needs a session', async () => {
+    const id = '00000000-0000-4000-8000-000000000001';
+    expect(
+      (await request(app).get(`/api/patients/${id}/consents`)).status,
+    ).toBe(401);
+    expect((await request(app).get(`/api/consents/${id}`)).status).toBe(401);
+  });
+
+  it('goes from draft to signed to completed, in order', async () => {
+    const id = await start();
+    const opened = (await doctor.get(`/api/consents/${id}`)).body.data;
+    expect(opened).toMatchObject({
+      status: 'draft',
+      templateName: 'Formular test',
+      version: 1,
+      answers: { pacient: 'Popescu Ioana', azi: '26.12.2026' },
+      signatures: [],
+    });
+    // Answers are sealed in the database.
+    const [row] = await db.select().from(consentDocuments);
+    expect(row.answers).not.toContain('Popescu');
+
+    expect(
+      (await sign(doctor, id, 'semn-pacient', png('a'))).body.error.code,
+    ).toBe('answers_missing');
+    expect((await sign(doctor, id, 'semn-pacient')).body.error.code).toBe(
+      'invalid_signature',
+    );
+    expect(
+      (await sign(doctor, id, 'semn-pacient', 'data:image/png;base64,x'))
+        .status,
+    ).toBe(400);
+    await answer(id, 'before', { decizie: 'acord' }).expect(200);
+    await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
+    expect(
+      (await sign(doctor, id, 'semn-pacient', png('a'))).body.error.code,
+    ).toBe('already_signed');
+    // What the patient signed no longer changes; the doctor's part still does.
+    expect(
+      (await answer(id, 'before', { decizie: 'refuz' })).body.error.code,
+    ).toBe('consent_locked');
+
+    expect((await sign(doctor, id, 'semn-medic')).body.error.code).toBe(
+      'answers_missing',
+    );
+    await answer(id, 'before', { plan: '1 ml, buza superioară' }).expect(200);
+    // Only the doctor (owner) signs as the doctor, with her saved signature.
+    expect((await sign(assistant, id, 'semn-medic')).status).toBe(403);
+    expect((await sign(doctor, id, 'semn-medic')).body.error.code).toBe(
+      'doctor_signature_missing',
+    );
+    await doctor
+      .put('/api/settings/signature')
+      .send({ image: png('medic') })
+      .expect(200);
+    const signed = await sign(doctor, id, 'semn-medic').expect(201);
+    expect(signed.body.data.status).toBe('signed');
+    expect(signed.body.data.signedAt).toBe('2026-12-26T21:30:00.000Z');
+
+    // Before-procedure answers are closed; the post sheet opens.
+    expect(
+      (await answer(id, 'before', { plan: 'altul' })).body.error.code,
+    ).toBe('consent_locked');
+    expect((await sign(doctor, id, 'post-medic')).body.error.code).toBe(
+      'answers_missing',
+    );
+    await answer(id, 'after', { lot: 'L-123' }).expect(200);
+    expect((await sign(doctor, id, 'post-medic')).body.error.code).toBe(
+      'patient_signature_missing',
+    );
+    await sign(assistant, id, 'post-pacient', png('b')).expect(201);
+    const completed = await sign(doctor, id, 'post-medic').expect(201);
+    expect(completed.body.data).toMatchObject({
+      status: 'completed',
+      completedAt: '2026-12-26T21:30:00.000Z',
+    });
+    expect(
+      completed.body.data.signatures.map((s: { blockId: string }) => s.blockId),
+    ).toEqual(['semn-pacient', 'semn-medic', 'post-pacient', 'post-medic']);
+    expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
+      'consent_locked',
+    );
+    expect(
+      (await sign(doctor, id, 'post-pacient', png('c'))).body.error.code,
+    ).toBe('consent_locked');
+
+    // The doctor's signature is a copy: changing the saved one later
+    // leaves the signed document as it was.
+    await doctor
+      .put('/api/settings/signature')
+      .send({ image: png('nou') })
+      .expect(200);
+    const images = await documents.signatureImages(actor, id);
+    expect(images?.get('semn-medic')).toBe(png('medic'));
+    expect(images?.get('post-pacient')).toBe(png('b'));
+    const sealed = await db.select().from(consentSignatures);
+    expect(sealed.every((s) => s.image.startsWith('v1.'))).toBe(true);
+
+    const history = await new AuditRepository(db).history(
+      actor.tenantId,
+      'consent',
+      id,
+    );
+    expect(history.map((h) => h.action).slice(0, 2)).toEqual([
+      'create',
+      'read',
+    ]);
+    await doctor.delete(`/api/consents/${id}`).expect(409);
+  });
+
+  it('ends at refused when the patient refuses', async () => {
+    const id = await start();
+    await answer(id, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
+    await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
+    const refused = await sign(doctor, id, 'semn-medic').expect(201);
+    expect(refused.body.data.status).toBe('refused');
+    expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
+      'consent_locked',
+    );
+  });
+
+  it('lists the patient forms and discards an unsigned draft', async () => {
+    const id = await start();
+    const list = await doctor
+      .get(`/api/patients/${patientId}/consents`)
+      .expect(200);
+    expect(list.body.data[0]).toMatchObject({ id, status: 'draft' });
+    expect(list.body.data).toHaveLength(3);
+    await doctor.delete(`/api/consents/${id}`).expect(204);
+    await doctor.get(`/api/consents/${id}`).expect(404);
+    await doctor.delete(`/api/consents/${id}`).expect(404);
+  });
+
+  it('refuses bad input and unknown forms', async () => {
+    const id = await start();
+    expect(
+      (await doctor.put(`/api/consents/${id}/answers`).send({ stage: 'x' }))
+        .body.error.code,
+    ).toBe('invalid_stage');
+    expect(
+      (await answer(id, 'before', { necunoscut: 'x' })).body.error.code,
+    ).toBe('invalid_answers');
+    expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
+      'consent_locked',
+    );
+    expect((await sign(doctor, id, 'nu-exista')).body.error.code).toBe(
+      'invalid_signature_block',
+    );
+    expect(
+      (await doctor.post(`/api/consents/${id}/signatures`).send({})).body.error
+        .code,
+    ).toBe('invalid_signature_block');
+    const missing = '00000000-0000-4000-8000-000000000001';
+    expect(
+      (
+        await doctor
+          .post(`/api/patients/${patientId}/consents`)
+          .send({ templateId: 'x' })
+      ).body.error.code,
+    ).toBe('template_not_found');
+    expect(
+      (
+        await doctor
+          .post(`/api/patients/${patientId}/consents`)
+          .send({ templateId: missing })
+      ).body.error.code,
+    ).toBe('template_not_found');
+    await doctor
+      .post(`/api/patients/${missing}/consents`)
+      .send({ templateId })
+      .expect(404);
+    await doctor.get(`/api/patients/${missing}/consents`).expect(404);
+    await doctor.get('/api/consents/abc').expect(404);
+    await answer(missing, 'before', {}).expect(404);
+    await sign(doctor, missing, 'semn-pacient', png('a')).expect(404);
+    expect(await documents.signatureImages(actor, missing)).toBeNull();
+
+    // A hidden form starts no new documents.
+    await doctor
+      .put(`/api/consent-templates/${templateId}/active`)
+      .send({ active: false })
+      .expect(200);
+    expect(
+      (
+        await doctor
+          .post(`/api/patients/${patientId}/consents`)
+          .send({ templateId })
+      ).body.error.code,
+    ).toBe('template_not_found');
+    await doctor
+      .put(`/api/consent-templates/${templateId}/active`)
+      .send({ active: true })
+      .expect(200);
+  });
+
+  it("never shows another practice's documents", async () => {
+    const id = await start();
+    await otherDoctor.get(`/api/consents/${id}`).expect(404);
+    await otherDoctor.get(`/api/patients/${patientId}/consents`).expect(404);
+    await otherDoctor
+      .put(`/api/consents/${id}/answers`)
+      .send({ stage: 'before', answers: {} })
+      .expect(404);
+    await otherDoctor.delete(`/api/consents/${id}`).expect(404);
+    await otherDoctor
+      .post(`/api/patients/${patientId}/consents`)
+      .send({ templateId })
+      .expect(404);
+  });
+});
