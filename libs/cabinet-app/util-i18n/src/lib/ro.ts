@@ -113,9 +113,20 @@ export const ro = {
   'settings.digest.intro':
     'În fiecare seară la 22:00 primești programările de a doua zi: ora, procedura și locația, fără numele pacienților.',
   'settings.digest.email': 'Adresa de e-mail',
-  'settings.digest.on': 'Se trimite la {email}.',
+  'settings.digest.active': 'Activ · zilnic la 22:00',
+  'settings.digest.inactive': 'Oprit',
+  'settings.digest.to': 'Se trimite la',
+  'settings.digest.change': 'Schimbă',
+  'settings.digest.last': 'Ultima trimitere',
+  'settings.digest.lastAt': '{date}, {time} · trimis ✓',
+  'settings.digest.never': 'Încă nu s-a trimis niciun e-mail.',
+  'settings.digest.nextTonight':
+    'Următoarea: azi la 22:00, cu programările de mâine.',
+  'settings.digest.nextTomorrow':
+    'Următoarea: mâine la 22:00, cu programările de poimâine.',
   'settings.digest.off':
     'Emailul este oprit. Completează o adresă ca să-l pornești.',
+  'settings.digest.clear': 'Lasă câmpul gol ca să oprești emailul.',
   'settings.procedures.title': 'Proceduri',
   'settings.procedures.add': 'Adaugă procedură',
   'settings.procedures.edit': 'Editează procedura',

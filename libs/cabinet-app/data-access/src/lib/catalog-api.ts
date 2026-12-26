@@ -1,4 +1,5 @@
 import type {
+  DigestSettings,
   Location,
   LocationInput,
   Procedure,
@@ -18,10 +19,10 @@ export const catalogApi = {
     apiRequest<Procedure>('/procedures', { method: 'POST', body: input }),
   updateProcedure: (id: string, input: ProcedureInput) =>
     apiRequest<Procedure>(`/procedures/${id}`, { method: 'PUT', body: input }),
-  /** Where the 22:00 e-mail goes; null when it is off. */
-  digest: () => apiRequest<{ email: string | null }>('/settings/digest'),
+  /** Where the 22:00 e-mail goes (null when off) and when it last went. */
+  digest: () => apiRequest<DigestSettings>('/settings/digest'),
   setDigest: (email: string | null) =>
-    apiRequest<{ email: string | null }>('/settings/digest', {
+    apiRequest<DigestSettings>('/settings/digest', {
       method: 'PUT',
       body: { email },
     }),

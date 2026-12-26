@@ -7,6 +7,12 @@
 @source '../../../libs/ui/src';
 @source '../../../libs/cabinet-app';
 
+/* Practice-app only: a calm green for "on" states (not in @org/ui). */
+@theme {
+  --color-ok: #2f5d3a;
+  --color-ok-soft: #e6efe6;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }

@@ -20,7 +20,8 @@ export interface SchedulerAuth {
 /**
  * Routes, mounted under /api:
  *   POST /internal/digest: Cloud Scheduler at 22:00 (OIDC token only);
- *   GET/PUT /settings/digest { email }: for logged-in users.
+ *   GET/PUT /settings/digest: for logged-in users; PUT takes { email },
+ *   both answer { email, lastSentAt, lastDay }.
  * Without `scheduler` the internal route answers 503.
  */
 export function createDigestRouter(
@@ -51,9 +52,7 @@ export function createDigestRouter(
   router.get(
     '/settings/digest',
     handle(async (req, res) => {
-      res.json({
-        data: { email: await service.getEmail(currentUser(res).tenantId) },
-      });
+      res.json({ data: await service.settings(currentUser(res).tenantId) });
     }),
   );
   router.put(
@@ -62,9 +61,9 @@ export function createDigestRouter(
       const email = optionalText(asRecord(req.body)['email'], 200);
       if (email === undefined || (email !== null && !EMAIL.test(email)))
         throw new HttpError(400, 'invalid_email', 'Invalid e-mail');
-      const value = email?.toLowerCase() ?? null;
-      await service.setEmail(currentUser(res).tenantId, value);
-      res.json({ data: { email: value } });
+      const { tenantId } = currentUser(res);
+      await service.setEmail(tenantId, email?.toLowerCase() ?? null);
+      res.json({ data: await service.settings(tenantId) });
     }),
   );
 
