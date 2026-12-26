@@ -6,7 +6,13 @@ export type AuditAction = 'create' | 'read' | 'update' | 'delete' | 'export';
 
 /** The kinds of records whose access is audited; more come with each domain. */
 export type AuditEntityType =
-  'tenant' | 'patient' | 'appointment' | 'money_entry' | 'photo' | 'signature';
+  | 'tenant'
+  | 'patient'
+  | 'appointment'
+  | 'money_entry'
+  | 'photo'
+  | 'signature'
+  | 'consent_template';
 
 export interface AuditEntry {
   tenantId: string;

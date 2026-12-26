@@ -9,3 +9,4 @@ export { moneyApi } from './lib/money-api';
 export { photosApi } from './lib/photos-api';
 export { recallsApi } from './lib/recalls-api';
 export { signatureApi } from './lib/signature-api';
+export { consentsApi } from './lib/consents-api';

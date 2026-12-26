@@ -78,6 +78,13 @@
       "when": 1798323461191,
       "tag": "0010_user_signatures",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798324030433,
+      "tag": "0011_consent_templates",
+      "breakpoints": true
     }
   ]
 }

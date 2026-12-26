@@ -70,7 +70,9 @@ function serve(routes: Record<string, Handler>) {
           ? () => json(200, { data: EMPTY_PRACTICE_PROFILE })
           : key === 'GET /api/settings/signature'
             ? () => json(200, { data: { image: null, updatedAt: null } })
-            : undefined);
+            : key === 'GET /api/consent-templates'
+              ? () => json(200, { data: [] })
+              : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
   });
@@ -86,8 +88,13 @@ function sentBody(method: string, path: string): unknown {
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
+  // jsdom cannot draw: the signature pad gets no context.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function field(form: HTMLElement, label: string, value: string) {
   fireEvent.change(within(form).getByLabelText(label), { target: { value } });
@@ -116,7 +123,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => fail('internal_error', 500),
     });
     render(<SettingsPage />);
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(5);
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(6);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();
@@ -578,5 +585,83 @@ describe('SettingsPage', () => {
         'A apărut o eroare. Încearcă din nou.',
       );
     });
+  });
+
+  it('imports a form file, shows its version and hides it', async () => {
+    let forms = [
+      {
+        id: 't1',
+        key: 'toxina',
+        name: 'Toxină botulinică',
+        active: true,
+        version: 1,
+        versionId: 'v1',
+        sha256: 'a'.repeat(64),
+        publishedAt: '2026-12-27T10:00:00Z',
+      },
+    ];
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/consent-templates': () => json(200, { data: forms }),
+      'POST /api/consent-templates': (body) => {
+        if ((body as { key?: string }).key !== 'buze')
+          return fail('invalid_template_body');
+        const added = { ...forms[0], id: 't2', key: 'buze', name: 'Buze' };
+        forms = [added, ...forms];
+        return json(200, { data: added });
+      },
+      'PUT /api/consent-templates/t1/active': () => {
+        forms = forms.map((f) => (f.id === 't1' ? { ...f, active: false } : f));
+        return json(200, { data: forms[1] });
+      },
+    });
+    render(<SettingsPage />);
+    expect(await screen.findByText('versiunea 1 · 27 dec.')).toBeTruthy();
+    const file = screen.getByLabelText(
+      'Fișierul formularului (JSON)',
+    ) as HTMLInputElement;
+    const click = vi.spyOn(file, 'click').mockImplementation(() => undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Importă formular' }));
+    expect(click).toHaveBeenCalled();
+
+    const pick = (text: string) =>
+      fireEvent.change(file, {
+        target: { files: [new File([text], 'f.json')] },
+      });
+    pick('nu e json');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Fișierul nu este un formular (JSON).',
+    );
+    pick('{"key":"alt"}');
+    expect(
+      await screen.findByText(
+        'Conținutul formularului nu este valid. Verifică fișierul.',
+      ),
+    ).toBeTruthy();
+    pick('{"key":"buze"}');
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Importat: Buze, versiunea 1.',
+    );
+    expect(await screen.findByText('Buze')).toBeTruthy();
+    fireEvent.change(file, { target: { files: [] } });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ascunde Toxină botulinică' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Arată Toxină botulinică' }),
+    ).toBeTruthy();
+  });
+
+  it('says when there are no forms', async () => {
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+    });
+    render(<SettingsPage />);
+    expect(
+      await screen.findByText('Nu ai importat încă niciun formular.'),
+    ).toBeTruthy();
   });
 });

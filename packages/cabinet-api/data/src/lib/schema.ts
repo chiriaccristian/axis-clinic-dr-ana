@@ -5,6 +5,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -327,3 +328,52 @@ export const userSignatures = pgTable('user_signatures', {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * A consent form of the practice (e.g. one per procedure). Its texts live
+ * in versions; the key stays the same across versions.
+ */
+export const consentTemplates = pgTable(
+  'consent_templates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('consent_templates_tenant_key_idx').on(t.tenantId, t.key),
+  ],
+);
+
+/**
+ * One published version of a form. Never changed once written: a signed
+ * document points at the exact version its patient read.
+ */
+export const consentTemplateVersions = pgTable(
+  'consent_template_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    templateId: uuid('template_id')
+      .notNull()
+      .references(() => consentTemplates.id),
+    version: integer('version').notNull(),
+    /** The form's sections and blocks (ConsentTemplateBody). */
+    body: jsonb('body').notNull(),
+    /** SHA-256 (hex) of the canonical JSON of `body`. */
+    sha256: text('sha256').notNull(),
+    createdBy: uuid('created_by').references(() => users.id),
+    publishedAt: timestamp('published_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('consent_template_versions_template_version_idx').on(
+      t.templateId,
+      t.version,
+    ),
+  ],
+);
