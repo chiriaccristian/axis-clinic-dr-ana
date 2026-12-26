@@ -11,3 +11,4 @@ export * from './lib/photo.model.js';
 export * from './lib/recall.model.js';
 export type * from './lib/report.model.js';
 export * from './lib/digest.model.js';
+export * from './lib/practice.model.js';

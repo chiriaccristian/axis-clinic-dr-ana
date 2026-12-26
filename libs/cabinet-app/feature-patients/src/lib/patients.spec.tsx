@@ -30,6 +30,7 @@ const ioana = {
   phone: '0712 345 678',
   email: 'ioana@example.com',
   birthDate: '1990-12-23',
+  address: 'Str. Exemplu nr. 1, Galați',
   allergies: 'Penicilină',
   medicalNotes: 'Hipertensiune\nTratament zilnic',
   photoConsentOn: '2026-12-01',
@@ -177,6 +178,7 @@ describe('PatientDetailPage', () => {
     // Birthday is tomorrow: still 35.
     expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
     expect(screen.getByText(/Tratament zilnic/)).toBeTruthy();
+    expect(screen.getByText('Str. Exemplu nr. 1, Galați')).toBeTruthy();
     expect(screen.getByText('semnat pe hârtie la 01.12.2026')).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Editează' }).getAttribute('href'),
@@ -191,6 +193,7 @@ describe('PatientDetailPage', () => {
             ...ioana,
             ...andrei,
             email: null,
+            address: null,
             allergies: null,
             medicalNotes: null,
             photoConsentOn: null,
@@ -200,7 +203,7 @@ describe('PatientDetailPage', () => {
     renderAt('/patients/p2');
     await screen.findByRole('heading', { name: 'Popa Andrei' });
     expect(screen.queryByRole('note')).toBeNull();
-    expect(screen.getAllByText('—')).toHaveLength(5);
+    expect(screen.getAllByText('—')).toHaveLength(6);
     expect(screen.getByText('nesemnat (nu se fac fotografii)')).toBeTruthy();
   });
 
@@ -244,6 +247,7 @@ describe('patient form', () => {
     set('E-mail', '');
     set('Telefon', '0712345678');
     set('Data nașterii', '1990-12-23');
+    set('Domiciliu / reședință', 'Str. Exemplu nr. 1, Galați');
     set('Alergii', 'Penicilină');
     set('Antecedente și note medicale', 'Hipertensiune');
     save();
@@ -257,6 +261,7 @@ describe('patient form', () => {
       phone: '0712345678',
       email: null,
       birthDate: '1990-12-23',
+      address: 'Str. Exemplu nr. 1, Galați',
       allergies: 'Penicilină',
       medicalNotes: 'Hipertensiune',
       photoConsentOn: null,

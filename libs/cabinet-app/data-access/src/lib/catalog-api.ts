@@ -2,6 +2,7 @@ import type {
   DigestSettings,
   Location,
   LocationInput,
+  PracticeProfile,
   Procedure,
   ProcedureInput,
 } from '@org/cabinet-models';
@@ -25,5 +26,12 @@ export const catalogApi = {
     apiRequest<DigestSettings>('/settings/digest', {
       method: 'PUT',
       body: { email },
+    }),
+  /** Company and doctor printed on consent forms. */
+  practice: () => apiRequest<PracticeProfile>('/settings/practice'),
+  setPractice: (profile: PracticeProfile) =>
+    apiRequest<PracticeProfile>('/settings/practice', {
+      method: 'PUT',
+      body: profile,
     }),
 };

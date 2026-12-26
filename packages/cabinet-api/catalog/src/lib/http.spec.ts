@@ -74,6 +74,7 @@ describe('catalog routes', () => {
   afterAll(() => close());
 
   it('needs a session', async () => {
+    expect((await request(app).get('/api/settings/practice')).status).toBe(401);
     for (const path of ['/api/locations', '/api/procedures']) {
       expect((await request(app).get(path)).status).toBe(401);
       expect((await request(app).post(path).send({})).status).toBe(401);
@@ -171,6 +172,44 @@ describe('catalog routes', () => {
       .send({ name: 'Furat', line: 'surgery', durationMin: 30 })
       .expect(404);
     expect((await otherDoctor.get('/api/procedures')).body.data).toEqual([]);
+  });
+
+  it('keeps the practice profile per practice', async () => {
+    expect((await doctor.get('/api/settings/practice')).body.data).toEqual({
+      legalName: null,
+      taxId: null,
+      tradeRegister: null,
+      address: null,
+      phone: null,
+      doctorName: null,
+      doctorTitle: null,
+    });
+    const profile = {
+      legalName: 'Cabinet Exemplu S.R.L.',
+      taxId: '12345678',
+      tradeRegister: 'J00/000/2026',
+      address: 'Str. Exemplu nr. 1, Galați',
+      phone: '0700 000 000',
+      doctorName: 'Dr. Maria Exemplu',
+      doctorTitle: 'medic specialist',
+    };
+    const saved = await doctor
+      .put('/api/settings/practice')
+      .send(profile)
+      .expect(200);
+    expect(saved.body.data).toEqual(profile);
+    expect((await doctor.get('/api/settings/practice')).body.data).toEqual(
+      profile,
+    );
+    expect(
+      (await otherDoctor.get('/api/settings/practice')).body.data.legalName,
+    ).toBeNull();
+
+    const bad = await doctor
+      .put('/api/settings/practice')
+      .send({ phone: 'x'.repeat(21) });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe('invalid_practice_phone');
   });
 
   it('answers 404 for an id that is not a UUID', async () => {

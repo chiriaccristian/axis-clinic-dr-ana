@@ -5,6 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
 import { SettingsPage } from './settings-page';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -65,7 +66,9 @@ function serve(routes: Record<string, Handler>) {
             json(200, {
               data: { email: null, lastSentAt: null, lastDay: null },
             })
-        : undefined);
+        : key === 'GET /api/settings/practice'
+          ? () => json(200, { data: EMPTY_PRACTICE_PROFILE })
+          : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
   });
@@ -111,7 +114,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => fail('internal_error', 500),
     });
     render(<SettingsPage />);
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(3);
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(4);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();
@@ -408,6 +411,68 @@ describe('SettingsPage', () => {
     });
     render(<SettingsPage />);
     const form = screen.getByRole('form', { name: 'Emailul de seară' });
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+  });
+
+  it('saves the company and doctor shown on forms', async () => {
+    let stored = { ...EMPTY_PRACTICE_PROFILE, legalName: 'Cabinet Exemplu' };
+    let refuse = true;
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/practice': () => json(200, { data: stored }),
+      'PUT /api/settings/practice': (body) => {
+        if (refuse) return fail('internal_error', 500);
+        stored = body as typeof stored;
+        return json(200, { data: stored });
+      },
+    });
+    render(<SettingsPage />);
+    const form = screen.getByRole('form', { name: 'Datele de pe formulare' });
+    expect(within(form).getByText('Se încarcă…')).toBeTruthy();
+    const name = (await within(form).findByLabelText(
+      'Denumirea firmei',
+    )) as HTMLInputElement;
+    expect(name.value).toBe('Cabinet Exemplu');
+    const save = () =>
+      fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+
+    field(form, 'CUI / CIF', 'x'.repeat(21));
+    save();
+    expect(within(form).getByRole('alert').textContent).toBe(
+      'CUI-ul este prea lung.',
+    );
+    field(form, 'CUI / CIF', ' 12345678 ');
+    field(form, 'Numele medicului (cum apare la semnătură)', 'Dr. Exemplu');
+    save();
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+    refuse = false;
+    save();
+    expect((await within(form).findByRole('status')).textContent).toBe(
+      'Salvat.',
+    );
+    expect(sentBody('PUT', '/api/settings/practice')).toMatchObject({
+      legalName: 'Cabinet Exemplu',
+      taxId: '12345678',
+      doctorName: 'Dr. Exemplu',
+      phone: null,
+    });
+    field(form, 'Telefon', '0700 000 000');
+    expect(within(form).queryByRole('status')).toBeNull();
+  });
+
+  it('shows why the practice data could not load', async () => {
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/practice': () => fail('internal_error', 500),
+    });
+    render(<SettingsPage />);
+    const form = screen.getByRole('form', { name: 'Datele de pe formulare' });
     expect((await within(form).findByRole('alert')).textContent).toBe(
       'A apărut o eroare. Încearcă din nou.',
     );
