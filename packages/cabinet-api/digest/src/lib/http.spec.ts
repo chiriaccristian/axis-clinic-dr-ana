@@ -142,7 +142,7 @@ describe('evening digest', () => {
     await doctor
       .post('/api/auth/google')
       .send({ credential: 'doctor@example.com' });
-    expect((await doctor.get('/api/settings/digest')).body.data).toEqual({
+    expect((await doctor.get('/api/settings/digest')).body.data).toMatchObject({
       email: null,
     });
     const bad = await doctor.put('/api/settings/digest').send({ email: 'nu' });
@@ -150,11 +150,12 @@ describe('evening digest', () => {
     expect(
       (await doctor.put('/api/settings/digest').send({ email: 7 })).status,
     ).toBe(400);
-    await doctor
+    const put = await doctor
       .put('/api/settings/digest')
       .send({ email: 'Doctor@Example.com' })
       .expect(200);
-    expect((await doctor.get('/api/settings/digest')).body.data).toEqual({
+    expect(put.body.data).toMatchObject({ email: 'doctor@example.com' });
+    expect((await doctor.get('/api/settings/digest')).body.data).toMatchObject({
       email: 'doctor@example.com',
     });
   });
@@ -231,6 +232,9 @@ describe('evening digest', () => {
       '2026-12-24',
       '2026-12-24',
     ]);
+    const settings = await service.settings(tenantId);
+    expect(settings.lastDay).toBe('2026-12-24');
+    expect(settings.lastSentAt).toEqual(expect.any(String));
   });
 
   it('answers the scheduler with the counts and skips practices without address', async () => {
@@ -244,7 +248,11 @@ describe('evening digest', () => {
       failed: 0,
     });
     expect(sent.every((email) => email.to === 'doctor@example.com')).toBe(true);
-    expect(await service.getEmail(crypto.randomUUID())).toBeNull();
+    expect(await service.settings(crypto.randomUUID())).toEqual({
+      email: null,
+      lastSentAt: null,
+      lastDay: null,
+    });
   });
 
   it('logs unknown failures without details', async () => {

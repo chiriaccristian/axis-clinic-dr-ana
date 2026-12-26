@@ -11,8 +11,9 @@ import {
   dateKey,
   PRACTICE_TIME_ZONE,
   range,
+  type DigestSettings,
 } from '@org/cabinet-models';
-import { and, asc, eq, gt, isNotNull, lt, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNotNull, lt, ne } from 'drizzle-orm';
 import { digestMessage, type DigestItem } from './digest-message';
 import type { Mailer } from './mailer';
 
@@ -116,12 +117,23 @@ export class DigestService {
     return result;
   }
 
-  async getEmail(tenantId: string): Promise<string | null> {
+  /** The address and the last e-mail sent, for Settings. */
+  async settings(tenantId: string): Promise<DigestSettings> {
     const [row] = await this.db
       .select({ email: tenants.digestEmail })
       .from(tenants)
       .where(eq(tenants.id, tenantId));
-    return row?.email ?? null;
+    const [last] = await this.db
+      .select({ day: digestRuns.day, sentAt: digestRuns.sentAt })
+      .from(digestRuns)
+      .where(eq(digestRuns.tenantId, tenantId))
+      .orderBy(desc(digestRuns.sentAt))
+      .limit(1);
+    return {
+      email: row?.email ?? null,
+      lastSentAt: last ? last.sentAt.toISOString() : null,
+      lastDay: last?.day ?? null,
+    };
   }
 
   async setEmail(tenantId: string, email: string | null): Promise<void> {

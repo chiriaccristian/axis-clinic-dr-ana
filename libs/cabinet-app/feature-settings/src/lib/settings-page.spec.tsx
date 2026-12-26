@@ -61,7 +61,10 @@ function serve(routes: Record<string, Handler>) {
     const handler =
       routes[key] ??
       (key === 'GET /api/settings/digest'
-        ? () => json(200, { data: { email: null } })
+        ? () =>
+            json(200, {
+              data: { email: null, lastSentAt: null, lastDay: null },
+            })
         : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
@@ -305,16 +308,20 @@ describe('SettingsPage', () => {
   });
 
   it('sets, changes and turns off the evening e-mail', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // Saturday 26 Dec 2026, 21:00 in Bucharest.
+    vi.setSystemTime(new Date('2026-12-26T19:00:00Z'));
     let stored: string | null = null;
+    const settings = () => ({ email: stored, lastSentAt: null, lastDay: null });
     serve({
       'GET /api/locations': () => json(200, { data: [] }),
       'GET /api/procedures': () => json(200, { data: [] }),
-      'GET /api/settings/digest': () => json(200, { data: { email: stored } }),
+      'GET /api/settings/digest': () => json(200, { data: settings() }),
       'PUT /api/settings/digest': (body) => {
-        stored = (body as { email: string | null }).email;
-        return stored === 'refuz@example.com'
-          ? fail('invalid_email')
-          : json(200, { data: { email: stored } });
+        const email = (body as { email: string | null }).email;
+        if (email === 'refuz@example.com') return fail('invalid_email');
+        stored = email;
+        return json(200, { data: settings() });
       },
     });
     render(<SettingsPage />);
@@ -323,7 +330,9 @@ describe('SettingsPage', () => {
     const input = (await within(form).findByLabelText(
       'Adresa de e-mail',
     )) as HTMLInputElement;
+    expect(within(form).getByText('Oprit')).toBeTruthy();
     expect(within(form).getByText(/Emailul este oprit/)).toBeTruthy();
+    expect(within(form).queryByRole('button', { name: 'Renunță' })).toBeNull();
     const save = () =>
       fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
 
@@ -334,21 +343,61 @@ describe('SettingsPage', () => {
     );
     fireEvent.change(input, { target: { value: ' doctor@example.com ' } });
     save();
+    expect(await within(form).findByText('doctor@example.com')).toBeTruthy();
+    expect(within(form).getByText('Activ · zilnic la 22:00')).toBeTruthy();
     expect(
-      await within(form).findByText('Se trimite la doctor@example.com.'),
+      within(form).getByText('Încă nu s-a trimis niciun e-mail.'),
     ).toBeTruthy();
-    expect(within(form).queryByRole('alert')).toBeNull();
+    expect(within(form).getByText(/Următoarea: azi la 22:00/)).toBeTruthy();
+    expect(within(form).queryByLabelText('Adresa de e-mail')).toBeNull();
 
-    fireEvent.change(input, { target: { value: 'refuz@example.com' } });
+    // Change, then think better of it.
+    fireEvent.click(within(form).getByRole('button', { name: 'Schimbă' }));
+    expect(within(form).getByText(/Lasă câmpul gol/)).toBeTruthy();
+    fireEvent.click(within(form).getByRole('button', { name: 'Renunță' }));
+    expect(within(form).queryByLabelText('Adresa de e-mail')).toBeNull();
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Schimbă' }));
+    const edit = within(form).getByLabelText(
+      'Adresa de e-mail',
+    ) as HTMLInputElement;
+    expect(edit.value).toBe('doctor@example.com');
+    fireEvent.change(edit, { target: { value: 'refuz@example.com' } });
     save();
     expect((await within(form).findByRole('alert')).textContent).toBe(
       'Adresa de e-mail nu este validă.',
     );
 
-    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.change(edit, { target: { value: '' } });
     save();
-    expect(await within(form).findByText(/Emailul este oprit/)).toBeTruthy();
+    expect(await within(form).findByText('Oprit')).toBeTruthy();
     expect(stored).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('shows the last e-mail sent and the next one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // Saturday 26 Dec 2026, 10:00 in Bucharest; tonight's already went.
+    vi.setSystemTime(new Date('2026-12-26T08:00:00Z'));
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/digest': () =>
+        json(200, {
+          data: {
+            email: 'doctor@example.com',
+            lastSentAt: '2026-12-26T07:30:00Z',
+            lastDay: '2026-12-27',
+          },
+        }),
+    });
+    render(<SettingsPage />);
+    const form = screen.getByRole('form', { name: 'Emailul de seară' });
+    expect(
+      await within(form).findByText('Sâmbătă, 26 decembrie, 09:30 · trimis ✓'),
+    ).toBeTruthy();
+    expect(within(form).getByText(/Următoarea: mâine la 22:00/)).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it('shows why the e-mail setting could not load', async () => {
