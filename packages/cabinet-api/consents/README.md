@@ -16,3 +16,9 @@ So far:
   see `ConsentTemplateBody` in `@org/cabinet-models`). The same key with a
   changed body becomes a new version; versions are never edited, since
   signed documents point at them. Form texts are data, never code.
+- `DocumentsService` + `/api/patients/:id/consents`, `/api/consents/:id`:
+  a form filled for a patient on one template version. Status
+  `draft` → `signed` (or `refused`) → `completed`. Answers and signature
+  images are sealed. A side's answers lock once that side has signed the
+  stage; the doctor's block (owner only) takes a copy of her saved
+  signature and needs the patient's signatures of the stage first.

@@ -16,7 +16,9 @@ import {
 import { createTestDb } from '@org/cabinet-api-data/testing';
 import { randomBytes } from 'node:crypto';
 import request from 'supertest';
+import { PatientCrypto, PatientsService } from '@org/cabinet-api-patients';
 import { ConsentCrypto } from './consent-crypto';
+import { DocumentsService } from './documents.service';
 import { createConsentsRouter } from './http';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
@@ -91,14 +93,22 @@ describe('consent routes', () => {
       .insert(users)
       .values({ tenantId: other.id, email: 'alt@example.com', role: 'owner' });
     const options = { secureCookies: false, googleClientId: 'id' };
+    const crypto = new ConsentCrypto(randomBytes(32));
+    const signatures = new SignaturesService(db, crypto);
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
         api.use(createAuthRouter(auth, options));
         api.use(
           createConsentsRouter(
-            new SignaturesService(db, new ConsentCrypto(randomBytes(32))),
+            signatures,
             new TemplatesService(db),
+            new DocumentsService(
+              db,
+              crypto,
+              new PatientsService(db, new PatientCrypto(randomBytes(32))),
+              signatures,
+            ),
             createRequireUser(auth, options),
           ),
         );

@@ -15,6 +15,7 @@ import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import {
   ConsentCrypto,
   createConsentsRouter,
+  DocumentsService,
   SignaturesService,
   TemplatesService,
 } from '@org/cabinet-api-consents';
@@ -119,11 +120,18 @@ async function start() {
 
     // Consent forms: each user's signature, sealed with CABINET_DATA_KEY.
     const consentCrypto = new ConsentCrypto(dataKey);
+    const signatures = new SignaturesService(connection.db, consentCrypto);
     mounts.push((api) =>
       api.use(
         createConsentsRouter(
-          new SignaturesService(connection.db, consentCrypto),
+          signatures,
           new TemplatesService(connection.db),
+          new DocumentsService(
+            connection.db,
+            consentCrypto,
+            patientsService,
+            signatures,
+          ),
           requireUser,
         ),
       ),

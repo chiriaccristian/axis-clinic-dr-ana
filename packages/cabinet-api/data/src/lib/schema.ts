@@ -377,3 +377,75 @@ export const consentTemplateVersions = pgTable(
     ),
   ],
 );
+
+export const consentStatus = pgEnum('consent_status', [
+  'draft',
+  'signed',
+  'refused',
+  'completed',
+]);
+
+/**
+ * A consent form filled for one patient, on one version of a template.
+ * Answers are personal and medical: sealed by the API (AES-256-GCM, bound
+ * to tenant and row), never stored in plain text.
+ */
+export const consentDocuments = pgTable(
+  'consent_documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    patientId: uuid('patient_id')
+      .notNull()
+      .references(() => patients.id),
+    templateVersionId: uuid('template_version_id')
+      .notNull()
+      .references(() => consentTemplateVersions.id),
+    status: consentStatus('status').notNull().default('draft'),
+    answers: text('answers').notNull(),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+    signedAt: timestamp('signed_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('consent_documents_patient_idx').on(
+      t.tenantId,
+      t.patientId,
+      t.createdAt,
+    ),
+  ],
+);
+
+export const consentSigner = pgEnum('consent_signer', ['patient', 'doctor']);
+
+/**
+ * One signature on a document, at one signature block. The image (PNG) is
+ * sealed; a doctor's is a copy of her saved signature at that moment.
+ */
+export const consentSignatures = pgTable(
+  'consent_signatures',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => consentDocuments.id, { onDelete: 'cascade' }),
+    blockId: text('block_id').notNull(),
+    role: consentSigner('role').notNull(),
+    /** Who was logged in: the doctor herself, or who held the tablet. */
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    image: text('image').notNull(),
+    signedAt: timestamp('signed_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('consent_signatures_document_block_idx').on(
+      t.documentId,
+      t.blockId,
+    ),
+  ],
+);
