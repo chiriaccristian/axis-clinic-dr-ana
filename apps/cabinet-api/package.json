@@ -25,6 +25,11 @@
               "input": "packages/cabinet-api/data/migrations",
               "glob": "**/*",
               "output": "migrations"
+            },
+            {
+              "input": "packages/cabinet-api/consents/fonts",
+              "glob": "**/*",
+              "output": "fonts"
             }
           ],
           "esbuildOptions": {

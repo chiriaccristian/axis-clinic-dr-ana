@@ -22,3 +22,13 @@ So far:
   images are sealed. A side's answers lock once that side has signed the
   stage; the doctor's block (owner only) takes a copy of her saved
   signature and needs the patient's signatures of the stage first.
+- `ConsentPdfService` + `GET /api/consents/:id/pdf`: the signed form as a
+  PDF (pdf-lib), made on request from the sealed data, so no plain copy is
+  stored. One page per section, the post-procedure sheet only once
+  completed, and a last page with the document id, form version, SHA-256
+  of the form text, dates and signatures. The file's dates are the
+  document's own. Each download is audited as `export`; the file name holds
+  only the document id.
+- Fonts: Liberation Sans (`fonts/`, SIL OFL, see `fonts/OFL.txt`), for the
+  Romanian diacritics. The API build copies them to `dist/fonts`, the
+  image to `/app/fonts`.

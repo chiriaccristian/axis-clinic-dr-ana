@@ -5,3 +5,6 @@ export type { SignatureOwner } from './lib/signatures.service';
 export { bodyHash, TemplatesService } from './lib/templates.service';
 export { DocumentsService } from './lib/documents.service';
 export type { ConsentActor } from './lib/documents.service';
+export { renderConsentPdf } from './lib/consent-pdf';
+export type { ConsentFonts, ConsentPdfInput } from './lib/consent-pdf';
+export { ConsentPdfService, readConsentFonts } from './lib/pdf.service';
