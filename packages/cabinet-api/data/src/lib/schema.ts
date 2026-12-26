@@ -310,3 +310,20 @@ export const patientPhotos = pgTable(
     ),
   ],
 );
+
+/**
+ * A user's own handwritten signature, drawn once in Settings and placed on
+ * the consent forms they sign. The PNG is stored encrypted; only its owner
+ * may set or remove it.
+ */
+export const userSignatures = pgTable('user_signatures', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  tenantId: tenantId(),
+  /** AES-256-GCM blob of the PNG data URL, bound to tenant and user. */
+  image: text('image').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

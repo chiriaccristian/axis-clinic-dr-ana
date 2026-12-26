@@ -40,6 +40,7 @@ COPY packages/cabinet-api/core/package.json packages/cabinet-api/core/
 COPY packages/cabinet-api/digest/package.json packages/cabinet-api/digest/
 COPY packages/cabinet-api/money/package.json packages/cabinet-api/money/
 COPY packages/cabinet-api/photos/package.json packages/cabinet-api/photos/
+COPY packages/cabinet-api/consents/package.json packages/cabinet-api/consents/
 COPY packages/cabinet-api/data/package.json packages/cabinet-api/data/
 COPY packages/shared/models/package.json packages/shared/models/
 COPY libs/cabinet-app/data-access/package.json libs/cabinet-app/data-access/
@@ -48,6 +49,7 @@ COPY libs/cabinet-app/feature-money/package.json libs/cabinet-app/feature-money/
 COPY libs/cabinet-app/feature-auth/package.json libs/cabinet-app/feature-auth/
 COPY libs/cabinet-app/feature-patients/package.json libs/cabinet-app/feature-patients/
 COPY libs/cabinet-app/feature-settings/package.json libs/cabinet-app/feature-settings/
+COPY libs/cabinet-app/ui-signature/package.json libs/cabinet-app/ui-signature/
 COPY packages/shared/cabinet-models/package.json packages/shared/cabinet-models/
 COPY packages/shared/test-utils/package.json packages/shared/test-utils/
 RUN npm ci

@@ -71,6 +71,13 @@
       "when": 1798323141730,
       "tag": "0009_practice_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798323461191,
+      "tag": "0010_user_signatures",
+      "breakpoints": true
     }
   ]
 }

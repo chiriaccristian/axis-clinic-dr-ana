@@ -122,6 +122,12 @@
     },
     {
       "path": "./packages/cabinet-api/photos"
+    },
+    {
+      "path": "./packages/cabinet-api/consents"
+    },
+    {
+      "path": "./libs/cabinet-app/ui-signature"
     }
   ]
 }

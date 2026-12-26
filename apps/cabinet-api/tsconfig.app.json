@@ -30,6 +30,9 @@
   ],
   "references": [
     {
+      "path": "../../packages/cabinet-api/consents/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/cabinet-api/photos/tsconfig.lib.json"
     },
     {

@@ -122,6 +122,7 @@
     "@org/cabinet-api-digest": "*",
     "@org/cabinet-api-money": "*",
     "@org/cabinet-api-photos": "*",
+    "@org/cabinet-api-consents": "*",
     "@google-cloud/storage": "~8.2.0"
   }
 }

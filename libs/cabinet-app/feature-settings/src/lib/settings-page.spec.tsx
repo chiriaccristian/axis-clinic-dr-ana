@@ -68,7 +68,9 @@ function serve(routes: Record<string, Handler>) {
             })
         : key === 'GET /api/settings/practice'
           ? () => json(200, { data: EMPTY_PRACTICE_PROFILE })
-          : undefined);
+          : key === 'GET /api/settings/signature'
+            ? () => json(200, { data: { image: null, updatedAt: null } })
+            : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
   });
@@ -114,7 +116,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => fail('internal_error', 500),
     });
     render(<SettingsPage />);
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(4);
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(5);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();
@@ -476,5 +478,105 @@ describe('SettingsPage', () => {
     expect((await within(form).findByRole('alert')).textContent).toBe(
       'A apărut o eroare. Încearcă din nou.',
     );
+  });
+
+  describe('my signature', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo';
+    beforeEach(() => {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+      vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(png);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    /** A stroke on the pad; jsdom cannot draw, so the PNG is faked. */
+    function sign(pad: HTMLElement) {
+      // getContext is null in jsdom: let the pad start a stroke anyway.
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({
+        scale: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        stroke: vi.fn(),
+        clearRect: vi.fn(),
+      } as unknown as CanvasRenderingContext2D);
+      fireEvent.pointerDown(pad);
+      fireEvent.pointerUp(pad);
+    }
+
+    it('draws, saves, redraws and removes it', async () => {
+      let stored: string | null = null;
+      let refuse = true;
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [] }),
+        'GET /api/settings/signature': () =>
+          json(200, { data: { image: stored, updatedAt: null } }),
+        'PUT /api/settings/signature': (body) => {
+          if (refuse) return fail('invalid_signature');
+          stored = (body as { image: string }).image;
+          return json(200, {
+            data: { image: stored, updatedAt: '2026-12-27T10:00:00Z' },
+          });
+        },
+        'DELETE /api/settings/signature': () =>
+          new Response(null, { status: 204 }),
+      });
+      render(<SettingsPage />);
+      const pad = await screen.findByRole('img', {
+        name: 'Chenar pentru semnătură',
+      });
+      const save = () =>
+        screen
+          .getAllByRole('button', { name: 'Salvează' })
+          .find((b) =>
+            b.closest('section')?.textContent?.includes('Semnătura mea'),
+          );
+      expect((save() as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.queryByRole('button', { name: 'Renunță' })).toBeNull();
+
+      sign(pad);
+      fireEvent.click(save() as HTMLElement);
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Semnătura nu a putut fi salvată. Reia desenul.',
+      );
+      refuse = false;
+      fireEvent.click(save() as HTMLElement);
+      const saved = (await screen.findByRole('img', {
+        name: 'Semnătura salvată',
+      })) as HTMLImageElement;
+      expect(saved.src).toBe(png);
+      expect(
+        screen.getByText(/Salvată duminică, 27 decembrie 2026/),
+      ).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Semnează din nou' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Renunță' }));
+      expect(
+        screen.getByRole('img', { name: 'Semnătura salvată' }),
+      ).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Șterge semnătura' }));
+      expect(
+        await screen.findByRole('img', { name: 'Chenar pentru semnătură' }),
+      ).toBeTruthy();
+      expect(sentBody('PUT', '/api/settings/signature')).toEqual({
+        image: png,
+      });
+    });
+
+    it('shows why it could not load', async () => {
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [] }),
+        'GET /api/settings/signature': () => fail('internal_error', 500),
+      });
+      render(<SettingsPage />);
+      const section = (
+        await screen.findByRole('heading', { name: 'Semnătura mea' })
+      ).closest('section') as HTMLElement;
+      expect((await within(section).findByRole('alert')).textContent).toBe(
+        'A apărut o eroare. Încearcă din nou.',
+      );
+    });
   });
 });

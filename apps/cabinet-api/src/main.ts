@@ -13,6 +13,11 @@ import {
 } from '@org/cabinet-api-auth';
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import {
+  ConsentCrypto,
+  createConsentsRouter,
+  SignaturesService,
+} from '@org/cabinet-api-consents';
+import {
   createMoneyRouter,
   MoneyService,
   ReportsService,
@@ -110,6 +115,17 @@ async function start() {
         )
       : null;
     mounts.push((api) => api.use(createPhotosRouter(photos, requireUser)));
+
+    // Consent forms: each user's signature, sealed with CABINET_DATA_KEY.
+    const consentCrypto = new ConsentCrypto(dataKey);
+    mounts.push((api) =>
+      api.use(
+        createConsentsRouter(
+          new SignaturesService(connection.db, consentCrypto),
+          requireUser,
+        ),
+      ),
+    );
 
     // The 22:00 e-mail: Brevo sends it, Cloud Scheduler calls it with an
     // OIDC token for DIGEST_AUDIENCE (this service's URL) signed as
