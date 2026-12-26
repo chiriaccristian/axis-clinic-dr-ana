@@ -11,6 +11,7 @@ const patient: PatientInput = {
   phone: '0712 345 678',
   email: null,
   birthDate: '1990-01-01',
+  address: 'Str. Exemplu nr. 1',
   allergies: 'Penicilină',
   medicalNotes: null,
   photoConsentOn: null,
@@ -43,6 +44,13 @@ describe('PatientCrypto', () => {
     expect(photoConsentOn).toBeNull();
     const stored = crypto.encrypt(older as PatientInput, tenant, id);
     expect(crypto.decrypt(stored, tenant, id).photoConsentOn).toBeNull();
+  });
+
+  it('reads a record saved before the address field as without address', () => {
+    const { address, ...older } = patient;
+    expect(address).not.toBeNull();
+    const stored = crypto.encrypt(older as PatientInput, tenant, id);
+    expect(crypto.decrypt(stored, tenant, id).address).toBeNull();
   });
 
   it('round-trips a record without the text in the stored form', () => {

@@ -1,3 +1,4 @@
+import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
 import { jsonResponse } from '../test-utils';
 import { catalogApi } from './catalog-api';
 
@@ -68,6 +69,16 @@ describe('catalogApi', () => {
     expect(call(1)).toEqual([
       '/api/settings/digest',
       expect.objectContaining({ method: 'PUT', body: '{"email":null}' }),
+    ]);
+  });
+
+  it('reads and saves the practice profile', async () => {
+    await catalogApi.practice();
+    await catalogApi.setPractice(EMPTY_PRACTICE_PROFILE);
+    expect(call(0)[0]).toBe('/api/settings/practice');
+    expect(call(1)).toEqual([
+      '/api/settings/practice',
+      expect.objectContaining({ method: 'PUT' }),
     ]);
   });
 });

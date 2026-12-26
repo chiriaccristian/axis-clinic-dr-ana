@@ -20,6 +20,7 @@ type Values = Record<
   | 'phone'
   | 'email'
   | 'birthDate'
+  | 'address'
   | 'allergies'
   | 'medicalNotes'
   | 'photoConsentOn',
@@ -33,6 +34,7 @@ function valuesOf(patient: Patient | null): Values {
     phone: patient?.phone ?? '',
     email: patient?.email ?? '',
     birthDate: patient?.birthDate ?? '',
+    address: patient?.address ?? '',
     allergies: patient?.allergies ?? '',
     medicalNotes: patient?.medicalNotes ?? '',
     photoConsentOn: patient?.photoConsentOn ?? '',
@@ -117,6 +119,9 @@ function PatientForm({ patient }: { patient: Patient | null }) {
             inputMode: 'email',
           })}
           {text('birthDate', 'patients.field.birthDate', { type: 'date' })}
+          {text('address', 'patients.field.address', {
+            autoComplete: 'off',
+          })}
         </div>
         <Field label={t('patients.field.allergies')}>
           <textarea

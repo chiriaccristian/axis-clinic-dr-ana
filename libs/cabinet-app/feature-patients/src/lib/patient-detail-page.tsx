@@ -97,6 +97,7 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         <Row label="patients.field.phone" value={patient.phone} />
         <Row label="patients.field.email" value={patient.email} />
         <Row label="patients.field.birthDate" value={birth} />
+        <Row label="patients.field.address" value={patient.address} />
         <Row label="patients.field.allergies" value={patient.allergies} />
         <Row label="patients.field.medicalNotes" value={patient.medicalNotes} />
         <Row

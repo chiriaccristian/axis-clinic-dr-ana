@@ -56,6 +56,7 @@ const person = {
   phone: null,
   email: null,
   birthDate: null,
+  address: null,
   allergies: null,
   medicalNotes: null,
 };

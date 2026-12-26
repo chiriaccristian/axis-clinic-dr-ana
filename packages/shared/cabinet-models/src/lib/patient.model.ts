@@ -19,6 +19,8 @@ export interface PatientInput {
   email: string | null;
   /** YYYY-MM-DD. */
   birthDate: string | null;
+  /** Home or residence address, as written on consent forms. */
+  address: string | null;
   allergies: string | null;
   /** Conditions, treatments, anything medical worth knowing up front. */
   medicalNotes: string | null;
@@ -78,6 +80,8 @@ export function parsePatientInput(
     (birthDate !== null && !isPastDate(birthDate, today))
   )
     return fail('invalid_birth_date');
+  const address = optionalText(body['address'], 300);
+  if (address === undefined) return fail('invalid_address');
   const allergies = optionalText(body['allergies'], 2000);
   if (allergies === undefined) return fail('invalid_allergies');
   const medicalNotes = optionalText(body['medicalNotes'], 10000);
@@ -94,6 +98,7 @@ export function parsePatientInput(
     phone,
     email: email?.toLowerCase() ?? null,
     birthDate,
+    address,
     allergies,
     medicalNotes,
     photoConsentOn,

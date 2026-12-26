@@ -89,6 +89,7 @@ export class PatientCrypto {
     const record = JSON.parse(text) as Partial<PatientInput>;
     return {
       ...record,
+      address: record.address ?? null,
       photoConsentOn: record.photoConsentOn ?? null,
     } as PatientInput;
   }

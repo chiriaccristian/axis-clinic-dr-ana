@@ -3,6 +3,7 @@ import { HttpError } from '@org/cabinet-api-core';
 import {
   isUuid,
   parseLocationInput,
+  parsePracticeProfile,
   parseProcedureInput,
   type Parsed,
 } from '@org/cabinet-models';
@@ -27,7 +28,8 @@ function found<T>(row: T | null): T {
 /**
  * Routes, mounted under /api, for any logged-in user of the practice:
  *   GET/POST /locations, PUT /locations/:id,
- *   GET/POST /procedures, PUT /procedures/:id
+ *   GET/POST /procedures, PUT /procedures/:id,
+ *   GET/PUT /settings/practice (company and doctor shown on forms)
  * Deactivate with PUT `active: false`; rows are kept for past appointments.
  */
 export function createCatalogRouter(
@@ -35,7 +37,7 @@ export function createCatalogRouter(
   requireUser: RequestHandler,
 ): Router {
   const router = Router();
-  router.use(['/locations', '/procedures'], requireUser);
+  router.use(['/locations', '/procedures', '/settings/practice'], requireUser);
   const tenant = (res: Parameters<typeof currentUser>[0]) =>
     currentUser(res).tenantId;
 
@@ -88,6 +90,20 @@ export function createCatalogRouter(
       res.json({
         data: found(await catalog.updateProcedure(tenant(res), id, input)),
       });
+    }),
+  );
+
+  router.get(
+    '/settings/practice',
+    handle(async (req, res) => {
+      res.json({ data: await catalog.profile(tenant(res)) });
+    }),
+  );
+  router.put(
+    '/settings/practice',
+    handle(async (req, res) => {
+      const profile = valid(parsePracticeProfile(req.body));
+      res.json({ data: await catalog.setProfile(tenant(res), profile) });
     }),
   );
 

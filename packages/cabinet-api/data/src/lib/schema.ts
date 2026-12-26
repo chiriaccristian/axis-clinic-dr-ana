@@ -27,6 +27,14 @@ export const tenants = pgTable('tenants', {
   name: text('name').notNull(),
   /** Where the 22:00 e-mail with tomorrow's agenda goes; null = not sent. */
   digestEmail: text('digest_email'),
+  /** Practice profile printed on consent forms (company and doctor). */
+  legalName: text('legal_name'),
+  taxId: text('tax_id'),
+  tradeRegister: text('trade_register'),
+  legalAddress: text('legal_address'),
+  phone: text('phone'),
+  doctorName: text('doctor_name'),
+  doctorTitle: text('doctor_title'),
   createdAt: createdAt(),
 });
 
