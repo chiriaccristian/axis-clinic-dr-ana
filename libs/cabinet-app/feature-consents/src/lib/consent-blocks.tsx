@@ -1,0 +1,159 @@
+import { t } from '@org/cabinet-app-util-i18n';
+import type {
+  ConsentActor,
+  ConsentBlock,
+  PracticeProfile,
+} from '@org/cabinet-models';
+import type { ChangeEvent, FocusEvent } from 'react';
+
+type Answer = string | string[] | undefined;
+type Filled = Extract<ConsentBlock, { type: 'choice' | 'multi' | 'field' }>;
+
+const inputClass =
+  'mt-1 block min-h-[52px] w-full rounded-xl border border-line bg-white px-3 text-[17px] text-ink focus:border-wine focus:outline-none disabled:bg-ivory';
+
+const optionClass =
+  'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-4 text-[17px] has-[:checked]:border-wine has-[:checked]:bg-ivory';
+
+/** The company and doctor, from Settings, as the form prints them. */
+export function ProviderBlock({ practice }: { practice: PracticeProfile }) {
+  const rows = [
+    ['consents.provider.legalName', practice.legalName],
+    ['consents.provider.taxId', practice.taxId],
+    ['consents.provider.tradeRegister', practice.tradeRegister],
+    ['consents.provider.phone', practice.phone],
+    ['consents.provider.address', practice.address],
+  ] as const;
+  const doctor = practice.doctorName
+    ? [practice.doctorName, practice.doctorTitle].filter(Boolean).join(', ')
+    : null;
+  return (
+    <div>
+      <h3 className="font-semibold text-ink">{t('consents.provider.title')}</h3>
+      <ul className="mt-1 text-ink">
+        {rows.map(
+          ([label, value]) =>
+            value && (
+              <li key={label}>
+                {t(label)}: {value}
+              </li>
+            ),
+        )}
+        {doctor && (
+          <li>
+            {t('consents.provider.doctor')}: {doctor}
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+function Label({ block }: { block: Filled }) {
+  const required = block.type !== 'multi' && block.required;
+  return (
+    <>
+      {block.label}
+      {required && (
+        <span className="ml-1 text-[13px] font-normal text-wine">
+          ({t('consents.required')})
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * One block that takes an answer. `editable` says whether the person
+ * holding the tablet may change it; otherwise the answer is only shown.
+ */
+export function AnswerBlock({
+  block,
+  value,
+  editable,
+  onChange,
+  onCommit,
+}: {
+  block: Filled;
+  value: Answer;
+  editable: boolean;
+  /** Every keystroke or tap. */
+  onChange: (value: string | string[]) => void;
+  /** When the answer is final enough to save (tap, or leaving a text box). */
+  onCommit: (value: string | string[]) => void;
+}) {
+  if (block.type === 'field') {
+    const text = typeof value === 'string' ? value : '';
+    if (!editable)
+      return (
+        <div>
+          <p className="font-medium text-ink">{block.label}</p>
+          <p className="whitespace-pre-line text-ink">
+            {text || t('consents.notFilled')}
+          </p>
+        </div>
+      );
+    const shared = {
+      value: text,
+      className: block.multiline ? `${inputClass} py-2` : inputClass,
+      onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        onChange(e.target.value),
+      onBlur: (e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        onCommit(e.target.value),
+    };
+    return (
+      <label className="block font-medium text-ink">
+        <Label block={block} />
+        {block.multiline ? (
+          <textarea rows={3} {...shared} />
+        ) : (
+          <input type="text" {...shared} />
+        )}
+      </label>
+    );
+  }
+
+  const picked = Array.isArray(value) ? value : value ? [value] : [];
+  const toggle = (optionId: string) => {
+    if (block.type === 'choice') return optionId;
+    return picked.includes(optionId)
+      ? picked.filter((id) => id !== optionId)
+      : [...picked, optionId];
+  };
+  return (
+    <fieldset>
+      <legend className="font-medium text-ink">
+        <Label block={block} />
+      </legend>
+      <div className="mt-2 space-y-2">
+        {block.options.map((option) => (
+          <label key={option.id} className={optionClass}>
+            <input
+              type={block.type === 'choice' ? 'radio' : 'checkbox'}
+              name={block.id}
+              className="size-6 accent-wine"
+              checked={picked.includes(option.id)}
+              disabled={!editable}
+              onChange={() => {
+                const next = toggle(option.id);
+                onChange(next);
+                onCommit(next);
+              }}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Whether a block is shown to whoever holds the tablet. */
+export function visibleTo(
+  block: Filled,
+  holder: ConsentActor,
+  value: Answer,
+): boolean {
+  if (block.by === holder) return true;
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
+}

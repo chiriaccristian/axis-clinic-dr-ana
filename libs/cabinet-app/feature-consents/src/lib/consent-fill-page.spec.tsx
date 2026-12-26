@@ -1,0 +1,476 @@
+import { SessionProvider } from '@org/cabinet-app-data-access';
+import {
+  EMPTY_PRACTICE_PROFILE,
+  parseConsentTemplateBody,
+  type ConsentDocument,
+} from '@org/cabinet-models';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { ConsentFillPage } from './consent-fill-page';
+
+const fetchMock = vi.fn<typeof fetch>();
+const json = (status: number, body: unknown) =>
+  new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+const fail = (code: string, status = 409) =>
+  json(status, { error: { code, message: 'x' } });
+
+const PNG = 'data:image/png;base64,iVBORw0KGgo';
+
+/** A fictional form: doctor plan, patient decision, a post sheet. */
+function body() {
+  const parsed = parseConsentTemplateBody({
+    sections: [
+      {
+        id: 'consimtamant',
+        title: 'Consimțământ',
+        intro: 'Citiți cu atenție',
+        blocks: [
+          { type: 'provider', id: 'furnizor' },
+          { type: 'text', id: 'risc', title: 'Riscuri', text: 'Pot apărea.' },
+          { type: 'text', id: 'nota', title: null, text: 'Fără titlu.' },
+          {
+            type: 'field',
+            id: 'nume',
+            label: 'Pacient',
+            by: 'patient',
+            stage: 'before',
+          },
+          {
+            type: 'field',
+            id: 'plan',
+            label: 'Plan',
+            by: 'doctor',
+            stage: 'before',
+            multiline: true,
+            required: true,
+          },
+          {
+            type: 'choice',
+            id: 'decizie',
+            label: 'Decizia',
+            by: 'patient',
+            stage: 'before',
+            required: true,
+            options: [
+              { id: 'acord', label: 'Accept' },
+              { id: 'refuz', label: 'Refuz', refuses: true },
+            ],
+          },
+          {
+            type: 'signature',
+            id: 'semn-p',
+            label: 'Semnătura pacientului',
+            by: 'patient',
+            stage: 'before',
+          },
+          {
+            type: 'signature',
+            id: 'semn-m',
+            label: 'Semnătura medicului',
+            by: 'doctor',
+            stage: 'before',
+          },
+        ],
+      },
+      {
+        id: 'post',
+        title: 'După procedură',
+        intro: null,
+        blocks: [
+          {
+            type: 'field',
+            id: 'lot',
+            label: 'Lot',
+            by: 'doctor',
+            stage: 'after',
+            required: true,
+          },
+          {
+            type: 'multi',
+            id: 'zone',
+            label: 'Zone',
+            by: 'doctor',
+            stage: 'after',
+            options: [
+              { id: 'frunte', label: 'frunte' },
+              { id: 'glabela', label: 'glabelă' },
+            ],
+          },
+          {
+            type: 'signature',
+            id: 'post-p',
+            label: 'Am primit recomandările',
+            by: 'patient',
+            stage: 'after',
+          },
+          {
+            type: 'signature',
+            id: 'post-m',
+            label: 'Medicul',
+            by: 'doctor',
+            stage: 'after',
+          },
+        ],
+      },
+    ],
+  });
+  if (!parsed.ok) throw new Error(parsed.code);
+  return parsed.value;
+}
+
+function newDocument(
+  overrides: Partial<ConsentDocument> = {},
+): ConsentDocument {
+  return {
+    id: 'd1',
+    patientId: 'p1',
+    templateId: 't1',
+    templateName: 'Toxină botulinică',
+    version: 3,
+    sha256: 'a'.repeat(64),
+    status: 'draft',
+    body: body(),
+    answers: { nume: 'Popescu Ioana' },
+    signatures: [],
+    createdAt: '2026-12-27T09:00:00Z',
+    signedAt: null,
+    completedAt: null,
+    ...overrides,
+  };
+}
+
+/** A small stand-in for the API: keeps one document and moves its status. */
+function server(
+  start: ConsentDocument,
+  options: { role?: 'owner' | 'admin'; refuse?: string[] } = {},
+) {
+  let doc = structuredClone(start);
+  const refuse = [...(options.refuse ?? [])];
+  const calls: { key: string; body: unknown }[] = [];
+  fetchMock.mockImplementation(async (input, init) => {
+    const key = `${init?.method ?? 'GET'} ${String(input)}`;
+    const sent: unknown = init?.body
+      ? JSON.parse(String(init.body))
+      : undefined;
+    calls.push({ key, body: sent });
+    if (key === 'GET /api/auth/me')
+      return json(200, {
+        data: {
+          id: 'u1',
+          tenantId: 'x',
+          role: options.role ?? 'owner',
+          email: 'medic@example.test',
+          name: null,
+        },
+      });
+    if (key === 'GET /api/settings/practice')
+      return json(200, {
+        data: {
+          ...EMPTY_PRACTICE_PROFILE,
+          legalName: 'Cabinet Exemplu S.R.L.',
+          taxId: 'RO1',
+          doctorName: 'Dr. Exemplu',
+          doctorTitle: 'medic specialist',
+        },
+      });
+    const next = refuse[0];
+    if (next && key.startsWith(next.split(' ').slice(0, 2).join(' '))) {
+      refuse.shift();
+      return fail(next.split(' ')[2]);
+    }
+    if (key === 'GET /api/consents/d1') return json(200, { data: doc });
+    if (key === 'DELETE /api/consents/d1') return json(204, undefined);
+    if (key === 'PUT /api/consents/d1/answers') {
+      const { answers } = sent as { answers: Record<string, string> };
+      doc = { ...doc, answers: { ...doc.answers, ...answers } };
+      return json(200, { data: doc });
+    }
+    if (key === 'POST /api/consents/d1/signatures') {
+      const { blockId } = sent as { blockId: string };
+      doc = {
+        ...doc,
+        signatures: [
+          ...doc.signatures,
+          {
+            blockId,
+            role: blockId.endsWith('-p') ? 'patient' : 'doctor',
+            signedAt: '2026-12-27T10:15:00Z',
+          },
+        ],
+      };
+      const done = (ids: string[]) =>
+        ids.every((id) => doc.signatures.some((s) => s.blockId === id));
+      if (doc.status === 'draft' && done(['semn-p', 'semn-m']))
+        doc.status = doc.answers['decizie'] === 'refuz' ? 'refused' : 'signed';
+      if (doc.status === 'signed' && done(['post-p', 'post-m']))
+        doc.status = 'completed';
+      return json(201, { data: doc });
+    }
+    throw new Error(`unexpected ${key}`);
+  });
+  return calls;
+}
+
+function renderIt() {
+  const router = createMemoryRouter(
+    [
+      { path: '/consents/:id', element: <ConsentFillPage /> },
+      { path: '/patients/:id', element: <p>fișa pacientului</p> },
+    ],
+    { initialEntries: ['/consents/d1'] },
+  );
+  render(
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>,
+  );
+  return router;
+}
+
+/** A stroke on a pad; jsdom cannot draw, so the PNG is faked. */
+function draw(name: string) {
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({
+    scale: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+    clearRect: vi.fn(),
+  } as unknown as CanvasRenderingContext2D);
+  const pad = screen.getByRole('img', { name });
+  fireEvent.pointerDown(pad);
+  fireEvent.pointerUp(pad);
+}
+
+const button = (name: string) =>
+  screen.getByRole('button', { name }) as HTMLButtonElement;
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(PNG);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('ConsentFillPage', () => {
+  it('goes doctor → patient → doctor, then through the post sheet', async () => {
+    const calls = server(newDocument());
+    renderIt();
+
+    // The doctor's turn: her plan is open, the patient's decision hidden.
+    expect(await screen.findByText('Toxină botulinică')).toBeTruthy();
+    expect(screen.getByText(/versiunea 3 · Completează medicul/)).toBeTruthy();
+    expect(screen.getByText('Furnizor: Cabinet Exemplu S.R.L.')).toBeTruthy();
+    expect(
+      screen.getByText('Medic: Dr. Exemplu, medic specialist'),
+    ).toBeTruthy();
+    expect(screen.getByText('Fără titlu.')).toBeTruthy();
+    expect(screen.queryByText('Decizia')).toBeNull();
+    expect(screen.getByRole('note').textContent).toBe('De completat: Plan');
+    expect(screen.getByText('Pacientul semnează primul.')).toBeTruthy();
+    const plan = screen.getByLabelText(/^Plan/);
+    fireEvent.change(plan, { target: { value: 'Glabelă, 20 U' } });
+    fireEvent.blur(plan);
+    await waitFor(() => expect(screen.queryByRole('note')).toBeNull());
+
+    // The patient's turn: the plan is shown, the decision is theirs.
+    fireEvent.click(button('Dă tableta pacientului'));
+    expect(screen.queryByText('← Înapoi la pacient')).toBeNull();
+    expect(screen.getByText('Glabelă, 20 U')).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toBe('De completat: Decizia');
+    expect(button('Semnează').disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText('Accept'));
+    draw('Semnează aici: Semnătura pacientului');
+    await waitFor(() => expect(button('Semnează').disabled).toBe(false));
+    fireEvent.click(button('Semnează'));
+    expect(await screen.findByRole('status')).toBeTruthy();
+    expect(screen.getByText(/Ați semnat/)).toBeTruthy();
+    expect(screen.getByText(/Semnat la 12:15/)).toBeTruthy();
+    expect((screen.getByLabelText('Accept') as HTMLInputElement).disabled).toBe(
+      true,
+    );
+
+    // Back to the doctor: confirm, then her saved signature goes on.
+    fireEvent.click(button('Dă tableta medicului'));
+    expect(button('Aplică semnătura mea').disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(/Am verificat formularul/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect(await screen.findByText('După procedură')).toBeTruthy();
+    expect(screen.getByText(/Fișa de după procedură/)).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: 'Deschide PDF-ul semnat' })
+        .getAttribute('href'),
+    ).toBe('/api/consents/d1/pdf');
+    expect(screen.queryByText('Consimțământ')).toBeNull();
+    expect(screen.queryByText('Renunță la formular')).toBeNull();
+
+    // The post sheet: lot and zones by the doctor, then both sign.
+    const lot = screen.getByLabelText(/^Lot/);
+    fireEvent.change(lot, { target: { value: 'L-123' } });
+    fireEvent.blur(lot);
+    fireEvent.click(screen.getByLabelText('frunte'));
+    fireEvent.click(screen.getByLabelText('glabelă'));
+    fireEvent.click(screen.getByLabelText('frunte'));
+    fireEvent.click(button('Dă tableta pacientului'));
+    draw('Semnează aici: Am primit recomandările');
+    await waitFor(() => expect(button('Semnează').disabled).toBe(false));
+    fireEvent.click(button('Semnează'));
+    await screen.findByRole('status');
+    fireEvent.click(button('Dă tableta medicului'));
+    fireEvent.click(screen.getByLabelText(/Am verificat formularul/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect(
+      await screen.findByText('Formularul este complet și semnat.'),
+    ).toBeTruthy();
+
+    const sent = calls
+      .filter((c) => c.key.startsWith('PUT') || c.key.startsWith('POST'))
+      .map((c) => [c.key.split(' ')[1].split('/').pop(), c.body]);
+    expect(sent).toEqual([
+      ['answers', { stage: 'before', answers: { plan: 'Glabelă, 20 U' } }],
+      ['answers', { stage: 'before', answers: { decizie: 'acord' } }],
+      ['signatures', { blockId: 'semn-p', image: PNG }],
+      ['signatures', { blockId: 'semn-m' }],
+      ['answers', { stage: 'after', answers: { lot: 'L-123' } }],
+      ['answers', { stage: 'after', answers: { zone: ['frunte'] } }],
+      ['answers', { stage: 'after', answers: { zone: ['frunte', 'glabela'] } }],
+      ['answers', { stage: 'after', answers: { zone: ['glabela'] } }],
+      ['signatures', { blockId: 'post-p', image: PNG }],
+      ['signatures', { blockId: 'post-m' }],
+    ]);
+  });
+
+  it('counts the missing answers when there are many', async () => {
+    const many = body();
+    const section = many.sections[0];
+    for (const n of [1, 2, 3])
+      section.blocks.push({
+        type: 'field',
+        id: `q${n}`,
+        label: `Întrebarea ${n}`,
+        by: 'doctor',
+        stage: 'before',
+        multiline: false,
+        required: true,
+        prefill: null,
+        defaultValue: null,
+      });
+    server(newDocument({ body: many }));
+    renderIt();
+    expect((await screen.findByRole('note')).textContent).toMatch(
+      /Mai sunt 4 întrebări obligatorii/,
+    );
+  });
+
+  it('ends at refused, with the PDF of the refusal', async () => {
+    server(
+      newDocument({
+        answers: { decizie: 'refuz', plan: 'x' },
+        signatures: [
+          {
+            blockId: 'semn-p',
+            role: 'patient',
+            signedAt: '2026-12-27T10:00:00Z',
+          },
+        ],
+      }),
+    );
+    renderIt();
+    fireEvent.click(await screen.findByLabelText(/Am verificat formularul/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect(
+      await screen.findByText(/Pacientul a refuzat procedura/),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Deschide PDF-ul semnat' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps the doctor signature to the owner and shows refusals', async () => {
+    server(
+      newDocument({
+        answers: { decizie: 'acord', plan: 'x' },
+        signatures: [
+          {
+            blockId: 'semn-p',
+            role: 'patient',
+            signedAt: '2026-12-27T10:00:00Z',
+          },
+        ],
+      }),
+      { role: 'admin' },
+    );
+    renderIt();
+    expect(
+      await screen.findByText('Doar medicul își poate aplica semnătura.'),
+    ).toBeTruthy();
+  });
+
+  it('says why a signature or a save failed', async () => {
+    server(
+      newDocument({
+        answers: { decizie: 'acord', plan: 'x' },
+        signatures: [
+          {
+            blockId: 'semn-p',
+            role: 'patient',
+            signedAt: '2026-12-27T10:00:00Z',
+          },
+        ],
+      }),
+      {
+        refuse: [
+          'POST /api/consents/d1/signatures doctor_signature_missing',
+          'PUT /api/consents/d1/answers consent_locked',
+        ],
+      },
+    );
+    renderIt();
+    fireEvent.click(await screen.findByLabelText(/Am verificat formularul/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /Nu ai o semnătură salvată/,
+    );
+    const plan = screen.getByLabelText(/^Plan/);
+    fireEvent.change(plan, { target: { value: 'y' } });
+    fireEvent.blur(plan);
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/e semnată/),
+    );
+  });
+
+  it('throws away an unsigned draft after asking', async () => {
+    const calls = server(newDocument(), {
+      refuse: ['DELETE /api/consents/d1 internal_error'],
+    });
+    const router = renderIt();
+    fireEvent.click(await screen.findByText('Renunță la formular'));
+    fireEvent.click(button('Nu'));
+    fireEvent.click(screen.getByText('Renunță la formular'));
+    fireEvent.click(button('Da, renunță'));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+    fireEvent.click(button('Da, renunță'));
+    expect(await screen.findByText('fișa pacientului')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/patients/p1');
+    expect(calls.filter((c) => c.key.startsWith('DELETE'))).toHaveLength(2);
+  });
+
+  it('shows why it could not load', async () => {
+    server(newDocument(), { refuse: ['GET /api/consents/d1 not_found'] });
+    renderIt();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Nu am găsit ce ai căutat.',
+    );
+  });
+});

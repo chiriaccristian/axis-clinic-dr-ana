@@ -1,6 +1,7 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
 import { AgendaPage } from '@org/cabinet-app-feature-agenda';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
+import { ConsentFillPage } from '@org/cabinet-app-feature-consents';
 import { MoneyPage, ReportPage } from '@org/cabinet-app-feature-money';
 import {
   EditPatientPage,
@@ -14,6 +15,15 @@ import { CabinetLayout, NotFoundPage } from './cabinet-layout';
 
 export const routes = [
   { path: '/login', element: <LoginPage /> },
+  {
+    // Full screen, without the menu: the tablet goes to the patient.
+    path: '/consents/:id',
+    element: (
+      <RequireAuth>
+        <ConsentFillPage />
+      </RequireAuth>
+    ),
+  },
   {
     path: '/',
     element: (

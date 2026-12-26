@@ -3,6 +3,7 @@ import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import type { Patient } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PatientConsents } from './patient-consents';
 import { PatientHistory } from './patient-history';
 import { PatientPhotos } from './patient-photos';
 import {
@@ -111,6 +112,7 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
           }
         />
       </dl>
+      <PatientConsents patientId={patient.id} />
       <PatientHistory patientId={patient.id} />
       <PatientPhotos
         patientId={patient.id}

@@ -28,4 +28,38 @@ describe('consentsApi', () => {
       ['/api/consent-templates/t1/active', 'PUT', '{"active":false}'],
     ]);
   });
+
+  it('starts, fills, signs and discards a patient form', async () => {
+    await consentsApi.forPatient('p1');
+    await consentsApi.start('p1', 't1');
+    await consentsApi.document('d1');
+    await consentsApi.saveAnswers('d1', 'before', { a: 'x' });
+    await consentsApi.sign('d1', 's1', 'data:image/png;base64,x');
+    await consentsApi.sign('d1', 's2');
+    await consentsApi.discard('d1');
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [
+        url,
+        init?.method,
+        init?.body,
+      ]),
+    ).toEqual([
+      ['/api/patients/p1/consents', 'GET', undefined],
+      ['/api/patients/p1/consents', 'POST', '{"templateId":"t1"}'],
+      ['/api/consents/d1', 'GET', undefined],
+      [
+        '/api/consents/d1/answers',
+        'PUT',
+        '{"stage":"before","answers":{"a":"x"}}',
+      ],
+      [
+        '/api/consents/d1/signatures',
+        'POST',
+        '{"blockId":"s1","image":"data:image/png;base64,x"}',
+      ],
+      ['/api/consents/d1/signatures', 'POST', '{"blockId":"s2"}'],
+      ['/api/consents/d1', 'DELETE', undefined],
+    ]);
+    expect(consentsApi.pdfUrl('d1')).toBe('/api/consents/d1/pdf');
+  });
 });

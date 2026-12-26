@@ -38,6 +38,9 @@
       "path": "../../libs/cabinet-app/feature-money/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/cabinet-app/feature-consents/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/cabinet-app/feature-agenda/tsconfig.lib.json"
     },
     {
