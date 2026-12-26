@@ -19,6 +19,7 @@ import request from 'supertest';
 import { PatientCrypto, PatientsService } from '@org/cabinet-api-patients';
 import { ConsentCrypto } from './consent-crypto';
 import { DocumentsService } from './documents.service';
+import { ConsentCopyService } from './copy.service';
 import { createConsentsRouter } from './http';
 import { ConsentPdfService, readConsentFonts } from './pdf.service';
 import { Catalog } from '@org/cabinet-api-catalog';
@@ -104,6 +105,12 @@ describe('consent routes', () => {
       new PatientsService(db, new PatientCrypto(randomBytes(32))),
       signatures,
     );
+    const pdfs = new ConsentPdfService(
+      db,
+      documents,
+      new Catalog(db),
+      readConsentFonts(join(__dirname, '../../fonts')),
+    );
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
@@ -113,11 +120,13 @@ describe('consent routes', () => {
             signatures,
             new TemplatesService(db),
             documents,
-            new ConsentPdfService(
-              db,
+            pdfs,
+            new ConsentCopyService(
               documents,
+              pdfs,
               new Catalog(db),
-              readConsentFonts(join(__dirname, '../../fonts')),
+              null,
+              () => undefined,
             ),
             createRequireUser(auth, options),
           ),

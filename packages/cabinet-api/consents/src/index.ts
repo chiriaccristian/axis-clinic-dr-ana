@@ -8,3 +8,5 @@ export type { ConsentActor } from './lib/documents.service';
 export { renderConsentPdf } from './lib/consent-pdf';
 export type { ConsentFonts, ConsentPdfInput } from './lib/consent-pdf';
 export { ConsentPdfService, readConsentFonts } from './lib/pdf.service';
+export { ConsentCopyService, copyMessage } from './lib/copy.service';
+export type { CopyEmail, CopyMailer } from './lib/copy.service';

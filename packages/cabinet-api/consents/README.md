@@ -32,3 +32,10 @@ So far:
 - Fonts: Liberation Sans (`fonts/`, SIL OFL, see `fonts/OFL.txt`), for the
   Romanian diacritics. The API build copies them to `dist/fonts`, the
   image to `/app/fonts`.
+- `ConsentCopyService` + `PUT /api/consents/:id/copy { email | null }`,
+  `POST /api/consents/:id/copy/send`: the patient confirms on the tablet
+  where the signed copy goes (sealed). The signature that ends the form
+  (refused, or completed) sends it once through Brevo (`BREVO_API_KEY`,
+  `MAIL_FROM`), with the PDF attached; refused forms carry only the consent
+  part. The message holds no medical data. A failed send is logged by
+  document id and can be retried.

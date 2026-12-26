@@ -16,8 +16,10 @@ import {
 import { createTestDb } from '@org/cabinet-api-data/testing';
 import { PatientCrypto, PatientsService } from '@org/cabinet-api-patients';
 import { randomBytes } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { ConsentCrypto } from './consent-crypto';
+import { ConsentCopyService, type CopyEmail } from './copy.service';
 import { DocumentsService } from './documents.service';
 import { createConsentsRouter } from './http';
 import { ConsentPdfService, readConsentFonts } from './pdf.service';
@@ -146,6 +148,10 @@ describe('consent documents', () => {
   let patientId: string;
   let templateId: string;
   let actor: { tenantId: string; userId: string; role: 'owner' };
+  let pdfs: ConsentPdfService;
+  const mail: CopyEmail[] = [];
+  const logged: string[] = [];
+  let mailFails = false;
 
   async function login(email: string): Promise<Agent> {
     const agent = request.agent(app);
@@ -201,6 +207,18 @@ describe('consent documents', () => {
       signatures,
       () => new Date('2026-12-26T21:30:00Z'),
     );
+    pdfs = new ConsentPdfService(
+      db,
+      documents,
+      new Catalog(db),
+      readConsentFonts(join(__dirname, '../../fonts')),
+    );
+    const mailer = {
+      send: async (email: CopyEmail) => {
+        if (mailFails) throw new Error('brevo_send_failed_500');
+        mail.push(email);
+      },
+    };
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
@@ -210,11 +228,13 @@ describe('consent documents', () => {
             signatures,
             new TemplatesService(db),
             documents,
-            new ConsentPdfService(
-              db,
+            pdfs,
+            new ConsentCopyService(
               documents,
+              pdfs,
               new Catalog(db),
-              readConsentFonts(join(__dirname, '../../fonts')),
+              mailer,
+              (message) => logged.push(message),
             ),
             createRequireUser(auth, options),
           ),
@@ -481,5 +501,89 @@ describe('consent documents', () => {
       .post(`/api/patients/${patientId}/consents`)
       .send({ templateId })
       .expect(404);
+  });
+
+  it('sends the signed copy once the form ends, to the confirmed address', async () => {
+    const refuse = async (id: string) => {
+      await answer(id, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
+      await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
+      return (await sign(doctor, id, 'semn-medic').expect(201)).body.data;
+    };
+    const copy = (id: string, email: unknown) =>
+      doctor.put(`/api/consents/${id}/copy`).send({ email });
+    const send = (id: string) => doctor.post(`/api/consents/${id}/copy/send`);
+
+    // Asked for on the tablet, then sent by the signature that ends it.
+    const first = await start();
+    expect((await copy(first, 'nu-e-adresa')).body.error.code).toBe(
+      'invalid_email',
+    );
+    const asked = await copy(first, ' Pacient@Example.COM ').expect(200);
+    expect(asked.body.data).toMatchObject({
+      copyEmail: 'pacient@example.com',
+      copySentAt: null,
+    });
+    const [row] = await db
+      .select({ copyEmail: consentDocuments.copyEmail })
+      .from(consentDocuments)
+      .where(eq(consentDocuments.id, first));
+    expect(row.copyEmail?.startsWith('v1.')).toBe(true);
+    expect((await send(first)).body.error.code).toBe('consent_not_final');
+    const ended = await refuse(first);
+    expect(ended.copySentAt).toBe('2026-12-26T21:30:00.000Z');
+    expect(mail).toHaveLength(1);
+    const [email] = mail;
+    expect(email.to).toBe('pacient@example.com');
+    expect(email.subject).toBe('Copia documentului semnat pe 26.12.2026');
+    expect(email.attachments[0].name).toBe('document-semnat-26.12.2026.pdf');
+    expect(
+      Buffer.from(email.attachments[0].content).subarray(0, 5).toString(),
+    ).toBe('%PDF-');
+    // No medical data in the message: neither the patient nor the form.
+    expect(email.text).not.toMatch(/Popescu|Formular test|refuz/i);
+    expect((await send(first)).body.error.code).toBe('copy_already_sent');
+    expect((await copy(first, null)).body.error.code).toBe('copy_already_sent');
+
+    // A failed send leaves it unsent, logged by id, to try again.
+    const second = await start();
+    await copy(second, 'pacient@example.com').expect(200);
+    mailFails = true;
+    expect((await refuse(second)).copySentAt).toBeNull();
+    expect(logged).toEqual([`consent copy ${second}: brevo_send_failed_500`]);
+    expect((await send(second)).body.error.code).toBe('copy_send_failed');
+    mailFails = false;
+    expect(
+      (await send(second).expect(200)).body.data.copySentAt,
+    ).not.toBeNull();
+
+    // No address, no copy; and nothing for another practice.
+    const third = await start();
+    await copy(third, null).expect(200);
+    await refuse(third);
+    expect((await send(third)).body.error.code).toBe('copy_email_missing');
+    await otherDoctor
+      .put(`/api/consents/${third}/copy`)
+      .send({ email: null })
+      .expect(404);
+    await otherDoctor.post(`/api/consents/${third}/copy/send`).expect(404);
+    expect(mail).toHaveLength(2);
+
+    // Without a mail provider it says so, and signing still works.
+    const offline = new ConsentCopyService(
+      documents,
+      pdfs,
+      new Catalog(db),
+      null,
+      () => undefined,
+    );
+    const fourth = await start();
+    await copy(fourth, 'pacient@example.com').expect(200);
+    await answer(fourth, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
+    await documents.sign(actor, fourth, 'semn-pacient', png('a'));
+    const final = await documents.sign(actor, fourth, 'semn-medic', null);
+    expect(final && (await offline.sendIfReady(actor, final))).toBe(final);
+    await expect(offline.send(actor, fourth)).rejects.toMatchObject({
+      code: 'mail_not_configured',
+    });
   });
 });

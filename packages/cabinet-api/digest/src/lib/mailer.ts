@@ -1,9 +1,10 @@
-/** One e-mail with a plain-text and an HTML body. */
+/** One e-mail with a plain-text and an HTML body, and maybe files. */
 export interface Email {
   to: string;
   subject: string;
   text: string;
   html: string;
+  attachments?: { name: string; content: Uint8Array }[];
 }
 
 export interface Mailer {
@@ -42,6 +43,14 @@ export class BrevoMailer implements Mailer {
         subject: email.subject,
         textContent: email.text,
         htmlContent: email.html,
+        ...(email.attachments?.length
+          ? {
+              attachment: email.attachments.map((file) => ({
+                name: file.name,
+                content: Buffer.from(file.content).toString('base64'),
+              })),
+            }
+          : {}),
       }),
     });
     // Only the status: the body may echo the recipient address.

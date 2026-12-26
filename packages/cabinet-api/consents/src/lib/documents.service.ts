@@ -23,7 +23,7 @@ import {
   type ConsentTemplateBody,
   type Role,
 } from '@org/cabinet-models';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { ConsentCrypto } from './consent-crypto';
 import type { SignaturesService } from './signatures.service';
@@ -69,6 +69,10 @@ export class DocumentsService {
 
   private binding(tenantId: string, id: string) {
     return `consent:${tenantId}:${id}`;
+  }
+
+  private copyBinding(tenantId: string, id: string) {
+    return `consent-copy:${tenantId}:${id}`;
   }
 
   private signatureBinding(tenantId: string, id: string, blockId: string) {
@@ -299,6 +303,57 @@ export class DocumentsService {
   }
 
   /** Throws away a form nobody has signed yet. */
+  /**
+   * Where the patient wants the signed copy (confirmed on the tablet), or
+   * null for no copy. Fixed once the copy has gone out.
+   */
+  async setCopyEmail(
+    actor: ConsentActor,
+    id: string,
+    email: string | null,
+  ): Promise<ConsentDocument | null> {
+    const document = await this.load(actor, id);
+    if (!document) return null;
+    if (document.copySentAt) throw conflict('copy_already_sent');
+    await this.db
+      .update(consentDocuments)
+      .set({
+        copyEmail: email
+          ? this.crypto.seal(email, this.copyBinding(actor.tenantId, id))
+          : null,
+      })
+      .where(this.match(actor, id));
+    await this.record(actor, 'update', id);
+    return this.load(actor, id);
+  }
+
+  /**
+   * Marks the copy as going out, unless it already went: true for the one
+   * caller that may send it. `releaseCopy` undoes it when sending fails.
+   */
+  async claimCopy(actor: ConsentActor, id: string): Promise<boolean> {
+    const rows = await this.db
+      .update(consentDocuments)
+      .set({ copySentAt: this.now() })
+      .where(and(this.match(actor, id), isNull(consentDocuments.copySentAt)))
+      .returning({ id: consentDocuments.id });
+    return rows.length === 1;
+  }
+
+  async releaseCopy(actor: ConsentActor, id: string): Promise<void> {
+    await this.db
+      .update(consentDocuments)
+      .set({ copySentAt: null })
+      .where(this.match(actor, id));
+  }
+
+  private match(actor: ConsentActor, id: string) {
+    return and(
+      eq(consentDocuments.tenantId, actor.tenantId),
+      eq(consentDocuments.id, id),
+    );
+  }
+
   async discard(actor: ConsentActor, id: string): Promise<boolean> {
     const document = await this.load(actor, id);
     if (!document) return false;
@@ -419,6 +474,10 @@ export class DocumentsService {
       createdAt: doc.createdAt.toISOString(),
       signedAt: doc.signedAt?.toISOString() ?? null,
       completedAt: doc.completedAt?.toISOString() ?? null,
+      copyEmail: doc.copyEmail
+        ? this.crypto.open(doc.copyEmail, this.copyBinding(actor.tenantId, id))
+        : null,
+      copySentAt: doc.copySentAt?.toISOString() ?? null,
     };
   }
 

@@ -2,6 +2,7 @@ import {
   isRefused,
   missingAnswers,
   parseConsentAnswers,
+  parseCopyEmail,
   prefillAnswers,
   signatureBlocks,
 } from './consent-document.model.js';
@@ -192,5 +193,21 @@ describe('missingAnswers and isRefused', () => {
     expect(isRefused(form(), { decizie: 'refuz' })).toBe(true);
     expect(isRefused(form(), { decizie: 'acord' })).toBe(false);
     expect(signatureBlocks(form()).map((b) => b.id)).toEqual(['semn']);
+  });
+});
+
+describe('parseCopyEmail', () => {
+  it('takes an address, lower case, or nothing', () => {
+    expect(parseCopyEmail({ email: ' Ana@Example.TEST ' })).toEqual({
+      ok: true,
+      value: 'ana@example.test',
+    });
+    expect(parseCopyEmail({ email: null })).toEqual({ ok: true, value: null });
+    expect(parseCopyEmail({})).toEqual({ ok: true, value: null });
+    expect(parseCopyEmail({ email: 'nu-e-adresa' })).toEqual({
+      ok: false,
+      code: 'invalid_email',
+    });
+    expect(parseCopyEmail({ email: 5 }).ok).toBe(false);
   });
 });

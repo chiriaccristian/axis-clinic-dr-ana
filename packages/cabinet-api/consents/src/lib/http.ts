@@ -4,12 +4,14 @@ import {
   asRecord,
   isUuid,
   parseConsentTemplateInput,
+  parseCopyEmail,
   parseSignatureImage,
 } from '@org/cabinet-models';
 import { Router, type RequestHandler, type Response } from 'express';
 import type { SignatureOwner, SignaturesService } from './signatures.service';
 import type { TemplatesService } from './templates.service';
 import type { ConsentActor, DocumentsService } from './documents.service';
+import type { ConsentCopyService } from './copy.service';
 import type { ConsentPdfService } from './pdf.service';
 
 function actorOf(res: Response): ConsentActor {
@@ -48,13 +50,17 @@ function ownerOf(res: Response): SignatureOwner {
  *   PUT /consents/:id/answers { stage, answers },
  *   POST /consents/:id/signatures { blockId, image? } (the doctor's block
  *   takes her saved signature; owner only),
- *   GET /consents/:id/pdf (once signed; the file name holds no name).
+ *   GET /consents/:id/pdf (once signed; the file name holds no name),
+ *   PUT /consents/:id/copy { email | null } (the patient's copy, confirmed
+ *   on the tablet), POST /consents/:id/copy/send (again, after a failure).
+ *   The copy also goes out by itself with the signature that ends the form.
  */
 export function createConsentsRouter(
   signatures: SignaturesService,
   templates: TemplatesService,
   documents: DocumentsService,
   pdfs: ConsentPdfService,
+  copies: ConsentCopyService,
   requireUser: RequestHandler,
 ): Router {
   const router = Router();
@@ -200,9 +206,29 @@ export function createConsentsRouter(
         if (!parsed.ok) throw new HttpError(400, parsed.code, 'Invalid input');
         image = parsed.value;
       }
-      res.status(201).json({
-        data: found(await documents.sign(actorOf(res), id, blockId, image)),
+      const actor = actorOf(res);
+      const signed = found(await documents.sign(actor, id, blockId, image));
+      res.status(201).json({ data: await copies.sendIfReady(actor, signed) });
+    }),
+  );
+  router.put(
+    '/consents/:id/copy',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const parsed = parseCopyEmail(req.body);
+      if (!parsed.ok) throw new HttpError(400, parsed.code, 'Invalid input');
+      res.json({
+        data: found(
+          await documents.setCopyEmail(actorOf(res), id, parsed.value),
+        ),
       });
+    }),
+  );
+  router.post(
+    '/consents/:id/copy/send',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      res.json({ data: found(await copies.send(actorOf(res), id)) });
     }),
   );
 

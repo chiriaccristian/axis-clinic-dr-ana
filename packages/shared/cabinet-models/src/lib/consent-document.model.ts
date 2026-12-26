@@ -4,7 +4,8 @@ import type {
   ConsentStage,
   ConsentTemplateBody,
 } from './consent-template.model.js';
-import { asRecord, fail, ok, type Parsed } from './validation.js';
+import { isEmail } from './patient.model.js';
+import { asRecord, fail, ok, optionalText, type Parsed } from './validation.js';
 
 /**
  * draft: being filled before the procedure; signed: consent given, the
@@ -37,6 +38,18 @@ export interface ConsentDocument {
   createdAt: string;
   signedAt: string | null;
   completedAt: string | null;
+  /** Where the patient asked for the signed copy; null: no copy wanted. */
+  copyEmail: string | null;
+  /** When the copy went out; it goes once, when the form is final. */
+  copySentAt: string | null;
+}
+
+/** Checks `{ email }` for the copy: an address, or null for no copy. */
+export function parseCopyEmail(input: unknown): Parsed<string | null> {
+  const email = optionalText(asRecord(input)['email'], 200);
+  if (email === undefined || (email !== null && !isEmail(email)))
+    return fail('invalid_email');
+  return ok(email?.toLowerCase() ?? null);
 }
 
 /** What a patient's record lists. */
