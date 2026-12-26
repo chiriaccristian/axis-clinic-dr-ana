@@ -15,7 +15,9 @@ import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import {
   ConsentCrypto,
   createConsentsRouter,
+  ConsentPdfService,
   DocumentsService,
+  readConsentFonts,
   SignaturesService,
   TemplatesService,
 } from '@org/cabinet-api-consents';
@@ -75,9 +77,8 @@ async function start() {
       ),
     );
     const requireUser = createRequireUser(auth, httpOptions);
-    mounts.push((api) =>
-      api.use(createCatalogRouter(new Catalog(connection.db), requireUser)),
-    );
+    const catalog = new Catalog(connection.db);
+    mounts.push((api) => api.use(createCatalogRouter(catalog, requireUser)));
     const patientsService = new PatientsService(
       connection.db,
       new PatientCrypto(dataKey),
@@ -121,16 +122,23 @@ async function start() {
     // Consent forms: each user's signature, sealed with CABINET_DATA_KEY.
     const consentCrypto = new ConsentCrypto(dataKey);
     const signatures = new SignaturesService(connection.db, consentCrypto);
+    const consentDocuments = new DocumentsService(
+      connection.db,
+      consentCrypto,
+      patientsService,
+      signatures,
+    );
     mounts.push((api) =>
       api.use(
         createConsentsRouter(
           signatures,
           new TemplatesService(connection.db),
-          new DocumentsService(
+          consentDocuments,
+          new ConsentPdfService(
             connection.db,
-            consentCrypto,
-            patientsService,
-            signatures,
+            consentDocuments,
+            catalog,
+            readConsentFonts(join(__dirname, 'fonts')),
           ),
           requireUser,
         ),

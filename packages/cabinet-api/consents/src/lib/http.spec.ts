@@ -20,6 +20,9 @@ import { PatientCrypto, PatientsService } from '@org/cabinet-api-patients';
 import { ConsentCrypto } from './consent-crypto';
 import { DocumentsService } from './documents.service';
 import { createConsentsRouter } from './http';
+import { ConsentPdfService, readConsentFonts } from './pdf.service';
+import { Catalog } from '@org/cabinet-api-catalog';
+import { join } from 'node:path';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
 
@@ -95,6 +98,12 @@ describe('consent routes', () => {
     const options = { secureCookies: false, googleClientId: 'id' };
     const crypto = new ConsentCrypto(randomBytes(32));
     const signatures = new SignaturesService(db, crypto);
+    const documents = new DocumentsService(
+      db,
+      crypto,
+      new PatientsService(db, new PatientCrypto(randomBytes(32))),
+      signatures,
+    );
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
@@ -103,11 +112,12 @@ describe('consent routes', () => {
           createConsentsRouter(
             signatures,
             new TemplatesService(db),
-            new DocumentsService(
+            documents,
+            new ConsentPdfService(
               db,
-              crypto,
-              new PatientsService(db, new PatientCrypto(randomBytes(32))),
-              signatures,
+              documents,
+              new Catalog(db),
+              readConsentFonts(join(__dirname, '../../fonts')),
             ),
             createRequireUser(auth, options),
           ),

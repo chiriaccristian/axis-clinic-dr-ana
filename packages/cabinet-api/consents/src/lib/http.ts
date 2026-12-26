@@ -10,6 +10,7 @@ import { Router, type RequestHandler, type Response } from 'express';
 import type { SignatureOwner, SignaturesService } from './signatures.service';
 import type { TemplatesService } from './templates.service';
 import type { ConsentActor, DocumentsService } from './documents.service';
+import type { ConsentPdfService } from './pdf.service';
 
 function actorOf(res: Response): ConsentActor {
   const user = currentUser(res);
@@ -46,12 +47,14 @@ function ownerOf(res: Response): SignatureOwner {
  *   GET/DELETE /consents/:id (delete: only an unsigned draft),
  *   PUT /consents/:id/answers { stage, answers },
  *   POST /consents/:id/signatures { blockId, image? } (the doctor's block
- *   takes her saved signature; owner only).
+ *   takes her saved signature; owner only),
+ *   GET /consents/:id/pdf (once signed; the file name holds no name).
  */
 export function createConsentsRouter(
   signatures: SignaturesService,
   templates: TemplatesService,
   documents: DocumentsService,
+  pdfs: ConsentPdfService,
   requireUser: RequestHandler,
 ): Router {
   const router = Router();
@@ -154,6 +157,18 @@ export function createConsentsRouter(
       if (!(await documents.discard(actorOf(res), id)))
         throw new HttpError(404, 'not_found', 'Not found');
       res.status(204).end();
+    }),
+  );
+  router.get(
+    '/consents/:id/pdf',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const pdf = found(await pdfs.render(actorOf(res), id));
+      res
+        .type('application/pdf')
+        .set('Content-Disposition', `inline; filename="consimtamant-${id}.pdf"`)
+        .set('Cache-Control', 'no-store')
+        .send(Buffer.from(pdf));
     }),
   );
   router.put(

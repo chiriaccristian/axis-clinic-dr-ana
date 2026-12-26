@@ -12,6 +12,9 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
+      "path": "../catalog/tsconfig.lib.json"
+    },
+    {
       "path": "../patients/tsconfig.lib.json"
     },
     {

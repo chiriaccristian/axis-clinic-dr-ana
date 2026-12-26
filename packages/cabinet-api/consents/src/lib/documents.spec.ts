@@ -20,6 +20,9 @@ import request from 'supertest';
 import { ConsentCrypto } from './consent-crypto';
 import { DocumentsService } from './documents.service';
 import { createConsentsRouter } from './http';
+import { ConsentPdfService, readConsentFonts } from './pdf.service';
+import { Catalog } from '@org/cabinet-api-catalog';
+import { join } from 'node:path';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
 
@@ -207,6 +210,12 @@ describe('consent documents', () => {
             signatures,
             new TemplatesService(db),
             documents,
+            new ConsentPdfService(
+              db,
+              documents,
+              new Catalog(db),
+              readConsentFonts(join(__dirname, '../../fonts')),
+            ),
             createRequireUser(auth, options),
           ),
         );
@@ -259,6 +268,9 @@ describe('consent documents', () => {
     const [row] = await db.select().from(consentDocuments);
     expect(row.answers).not.toContain('Popescu');
 
+    expect((await doctor.get(`/api/consents/${id}/pdf`)).body.error.code).toBe(
+      'consent_not_signed',
+    );
     expect(
       (await sign(doctor, id, 'semn-pacient', png('a'))).body.error.code,
     ).toBe('answers_missing');
@@ -345,6 +357,30 @@ describe('consent documents', () => {
       'read',
     ]);
     await doctor.delete(`/api/consents/${id}`).expect(409);
+
+    const pdf = await doctor
+      .get(`/api/consents/${id}/pdf`)
+      .buffer(true)
+      .parse((res, done) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => done(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(pdf.headers['content-disposition']).toBe(
+      `inline; filename="consimtamant-${id}.pdf"`,
+    );
+    expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+    const exported = await new AuditRepository(db).history(
+      actor.tenantId,
+      'consent',
+      id,
+    );
+    expect(exported.at(-1)?.action).toBe('export');
+    await doctor
+      .get('/api/consents/00000000-0000-4000-8000-000000000001/pdf')
+      .expect(404);
   });
 
   it('ends at refused when the patient refuses', async () => {

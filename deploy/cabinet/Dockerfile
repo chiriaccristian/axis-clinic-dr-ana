@@ -64,6 +64,7 @@ WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 COPY --from=build /workspace/apps/cabinet-api/dist/main.js ./main.js
 COPY --from=build /workspace/apps/cabinet-api/dist/migrations ./migrations
+COPY --from=build /workspace/apps/cabinet-api/dist/fonts ./fonts
 COPY --from=build /workspace/apps/cabinet-app/dist ./app
 USER node
 EXPOSE 8080
