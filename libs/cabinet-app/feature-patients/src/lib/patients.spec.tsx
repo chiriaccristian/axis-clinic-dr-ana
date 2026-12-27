@@ -219,6 +219,110 @@ describe('PatientDetailPage', () => {
   });
 });
 
+describe('deleting a patient', () => {
+  const counts = {
+    appointments: 3,
+    photos: 2,
+    consents: 2,
+    signedConsents: 1,
+  };
+
+  async function openDialog() {
+    renderAt('/patients/p1');
+    await screen.findByRole('heading', { name: 'Popescu Ioana' });
+    fireEvent.click(screen.getByRole('button', { name: 'Șterge pacientul' }));
+    return screen.getByRole('alertdialog', { name: 'Ștergi pacientul?' });
+  }
+
+  it('warns what goes with the record, then deletes and goes back to the list', async () => {
+    let deleted = false;
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/history-counts': () => json(200, { data: counts }),
+      'DELETE /api/patients/p1': () => {
+        deleted = true;
+        return new Response(null, { status: 204 });
+      },
+      'GET /api/patients': () => json(200, { data: [] }),
+    });
+    const dialog = await openDialog();
+    expect(
+      within(dialog).getByText(/fișa pacientului Popescu Ioana/),
+    ).toBeTruthy();
+    expect(await within(dialog).findByText('Programări: 3')).toBeTruthy();
+    expect(within(dialog).getByText('Fotografii: 2')).toBeTruthy();
+    expect(
+      within(dialog).getByText(
+        'Consimțăminte și fișe post procedură: 2 (semnate: 1)',
+      ),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(/nu poate fi anulată/)).toBeTruthy();
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Șterge definitiv' }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Pacienți' }),
+    ).toBeTruthy();
+    expect(deleted).toBe(true);
+  });
+
+  it('closes without deleting on Renunță or Escape', async () => {
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/history-counts': () => json(200, { data: counts }),
+    });
+    const dialog = await openDialog();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Renunță' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Șterge pacientul' }));
+    await screen.findByText('Programări: 3');
+    fireEvent.keyDown(document, { key: 'Enter' });
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
+    ).toBe(false);
+  });
+
+  it('shows errors and keeps the confirm button off without counts', async () => {
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/history-counts': () => fail('network', 500),
+    });
+    const dialog = await openDialog();
+    expect((await within(dialog).findByRole('alert')).textContent).toBe(
+      'Nu există conexiune la internet.',
+    );
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Șterge definitiv' })
+        .hasAttribute('disabled'),
+    ).toBe(true);
+  });
+
+  it('stays open with the error when the deletion fails', async () => {
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/history-counts': () => json(200, { data: counts }),
+      'DELETE /api/patients/p1': () => fail('photos_unavailable', 503),
+    });
+    const dialog = await openDialog();
+    await within(dialog).findByText('Programări: 3');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Șterge definitiv' }),
+    );
+    expect((await within(dialog).findByRole('alert')).textContent).toBe(
+      'Fotografiile nu sunt încă pornite pe server.',
+    );
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Șterge definitiv' })
+        .hasAttribute('disabled'),
+    ).toBe(false);
+  });
+});
+
 describe('patient form', () => {
   it('adds a patient and opens the record', async () => {
     serve({

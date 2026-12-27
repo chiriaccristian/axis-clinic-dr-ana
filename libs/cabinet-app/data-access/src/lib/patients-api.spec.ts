@@ -31,6 +31,8 @@ describe('patientsApi', () => {
     await patientsApi.get('p1');
     await patientsApi.create(input);
     await patientsApi.update('p1', input);
+    await patientsApi.historyCounts('p1');
+    await patientsApi.remove('p1');
     expect(call(0)[0]).toBe('/api/patients');
     expect(call(1)).toEqual([
       '/api/patients/search',
@@ -44,6 +46,11 @@ describe('patientsApi', () => {
     expect(call(4)).toEqual([
       '/api/patients/p1',
       expect.objectContaining({ method: 'PUT' }),
+    ]);
+    expect(call(5)[0]).toBe('/api/patients/p1/history-counts');
+    expect(call(6)).toEqual([
+      '/api/patients/p1',
+      expect.objectContaining({ method: 'DELETE' }),
     ]);
   });
 });

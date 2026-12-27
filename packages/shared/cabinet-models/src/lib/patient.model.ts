@@ -43,6 +43,18 @@ export type PatientSummary = Pick<
   'id' | 'lastName' | 'firstName' | 'phone' | 'birthDate'
 >;
 
+/**
+ * What deleting a patient takes with it, shown before the doctor confirms.
+ * `signedConsents` counts the forms with signatures (signed, refused or
+ * completed): their PDFs are lost unless downloaded first.
+ */
+export interface PatientHistoryCounts {
+  appointments: number;
+  photos: number;
+  consents: number;
+  signedConsents: number;
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** A plausible e-mail address (the mail provider has the last word). */
