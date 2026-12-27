@@ -11,6 +11,9 @@
 @theme {
   --color-ok: #2f5d3a;
   --color-ok-soft: #e6efe6;
+  /* A form field to fix: clearly apart from the wine accent. */
+  --color-alert: #b42318;
+  --color-alert-soft: #fdecea;
 }
 
 html {

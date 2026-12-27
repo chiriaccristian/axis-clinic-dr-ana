@@ -1,7 +1,19 @@
 import { patientsApi } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
-import { parsePatientInput, type Patient } from '@org/cabinet-models';
-import { useState, type FormEvent } from 'react';
+import {
+  parsePatientInput,
+  patientFieldErrors,
+  REQUIRED_PATIENT_FIELDS,
+  type Patient,
+  type PatientField,
+} from '@org/cabinet-models';
+import {
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactElement,
+} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePatient } from './patient-detail-page';
 import {
@@ -10,20 +22,15 @@ import {
   ErrorNote,
   Field,
   inputClass,
+  invalidInputClass,
   primaryButton,
   secondaryButton,
 } from './shared';
 
-type Values = Record<
-  | 'lastName'
-  | 'firstName'
-  | 'phone'
-  | 'email'
-  | 'birthDate'
-  | 'address'
-  | 'medicalNotes',
-  string
->;
+type Values = Record<PatientField, string>;
+type FieldErrors = Partial<Record<PatientField, string>>;
+
+const REQUIRED: ReadonlySet<PatientField> = new Set(REQUIRED_PATIENT_FIELDS);
 
 function valuesOf(patient: Patient | null): Values {
   return {
@@ -56,19 +63,49 @@ function PatientForm({ patient }: { patient: Patient | null }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(() => valuesOf(patient));
   const [error, setError] = useState<string | null>(null);
+  // Shown once Salvează finds problems, then rechecked on every change, so
+  // a highlight goes away as soon as its field is right.
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors | null>(null);
   const [saving, setSaving] = useState(false);
+  const inputs = useRef(new Map<PatientField, HTMLElement>());
+  const idPrefix = useId();
   const back = patient ? `/patients/${patient.id}` : '/patients';
 
-  const bind = (name: keyof Values) => ({
-    value: values[name],
-    onChange: (e: { target: { value: string } }) =>
-      setValues((current) => ({ ...current, [name]: e.target.value })),
-  });
+  const bind = (name: PatientField) => {
+    const fieldError = fieldErrors?.[name] ?? null;
+    return {
+      value: values[name],
+      onChange: (e: { target: { value: string } }) => {
+        const next = { ...values, [name]: e.target.value };
+        setValues(next);
+        if (fieldErrors) setFieldErrors(patientFieldErrors(next));
+      },
+      ref: (el: HTMLElement | null) => {
+        if (el) inputs.current.set(name, el);
+        else inputs.current.delete(name);
+      },
+      required: REQUIRED.has(name),
+      'aria-invalid': fieldError ? true : undefined,
+      'aria-describedby': fieldError ? `${idPrefix}-${name}` : undefined,
+    };
+  };
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const parsed = parsePatientInput(values);
-    if (!parsed.ok) return setError(parsed.code);
+    if (!parsed.ok) {
+      // Highlight every field to fix and put the cursor on the first one.
+      const errors = patientFieldErrors(values);
+      setFieldErrors(errors);
+      setError('patient_fields');
+      const [first] = Object.keys(errors) as PatientField[];
+      // Centred, so the label and the message stay in view on a phone.
+      const input = inputs.current.get(first);
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    setFieldErrors(null);
     setSaving(true);
     setError(null);
     (patient
@@ -83,11 +120,28 @@ function PatientForm({ patient }: { patient: Patient | null }) {
     );
   }
 
-  const text = (name: keyof Values, label: MessageKey, extra: object = {}) => (
-    <Field label={t(label)}>
-      <input className={inputClass} {...extra} {...bind(name)} />
+  const field = (
+    name: PatientField,
+    label: MessageKey,
+    input: ReactElement,
+  ) => (
+    <Field
+      label={t(label)}
+      required={REQUIRED.has(name)}
+      error={fieldErrors?.[name] ?? null}
+      errorId={`${idPrefix}-${name}`}
+    >
+      {input}
     </Field>
   );
+  const classOf = (name: PatientField) =>
+    fieldErrors?.[name] ? invalidInputClass : inputClass;
+  const text = (name: PatientField, label: MessageKey, extra: object = {}) =>
+    field(
+      name,
+      label,
+      <input className={classOf(name)} {...extra} {...bind(name)} />,
+    );
 
   return (
     <div>
@@ -119,13 +173,15 @@ function PatientForm({ patient }: { patient: Patient | null }) {
             autoComplete: 'off',
           })}
         </div>
-        <Field label={t('patients.field.medicalNotes')}>
+        {field(
+          'medicalNotes',
+          'patients.field.medicalNotes',
           <textarea
-            className={`${inputClass} py-2`}
+            className={`${classOf('medicalNotes')} py-2`}
             rows={5}
             {...bind('medicalNotes')}
-          />
-        </Field>
+          />,
+        )}
         <ErrorNote code={error} />
         <div className="flex gap-3 pt-2">
           <button

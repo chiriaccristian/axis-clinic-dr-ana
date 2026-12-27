@@ -14,7 +14,11 @@ import {
 export interface PatientInput {
   lastName: string;
   firstName: string;
-  /** As typed; searched by its digits. */
+  /**
+   * As typed; searched by its digits. Phone, e-mail and birth date are
+   * required on save (parsePatientInput) but may be null on patients saved
+   * before that rule.
+   */
   phone: string | null;
   email: string | null;
   /** YYYY-MM-DD. */
@@ -73,38 +77,71 @@ function isPastDate(value: string, today: Date): boolean {
   );
 }
 
+/** The fields a new or edited patient must have. */
+export const REQUIRED_PATIENT_FIELDS = [
+  'lastName',
+  'firstName',
+  'phone',
+  'email',
+  'birthDate',
+] as const satisfies readonly (keyof PatientInput)[];
+
+/** Every field the form checks, in the order it shows them. */
+export type PatientField = keyof PatientInput;
+
+/**
+ * Every problem in a patient form at once, keyed by field, in form order:
+ * the form highlights all of them, the API answers with the first.
+ * Name, first name, phone, e-mail and birth date are required; patients
+ * saved before that rule stay readable and are asked for them at the next
+ * edit.
+ */
+export function patientFieldErrors(
+  input: unknown,
+  today: Date = new Date(),
+): Partial<Record<PatientField, string>> {
+  const body = asRecord(input);
+  const errors: Partial<Record<PatientField, string>> = {};
+  if (!requiredText(body['lastName'], 80))
+    errors.lastName = 'invalid_last_name';
+  if (!requiredText(body['firstName'], 80))
+    errors.firstName = 'invalid_first_name';
+  const phone = optionalText(body['phone'], 20);
+  if (phone === null) errors.phone = 'missing_phone';
+  else if (phone === undefined || !PHONE.test(phone))
+    errors.phone = 'invalid_phone';
+  const email = optionalText(body['email'], 200);
+  if (email === null) errors.email = 'missing_email';
+  else if (email === undefined || !EMAIL.test(email))
+    errors.email = 'invalid_email';
+  const birthDate = optionalText(body['birthDate'], 10);
+  if (birthDate === null) errors.birthDate = 'missing_birth_date';
+  else if (birthDate === undefined || !isPastDate(birthDate, today))
+    errors.birthDate = 'invalid_birth_date';
+  if (optionalText(body['address'], 300) === undefined)
+    errors.address = 'invalid_address';
+  if (optionalText(body['medicalNotes'], 12000) === undefined)
+    errors.medicalNotes = 'invalid_medical_notes';
+  return errors;
+}
+
 export function parsePatientInput(
   input: unknown,
   today: Date = new Date(),
 ): Parsed<PatientInput> {
+  const [first] = Object.values(patientFieldErrors(input, today));
+  if (first) return fail(first);
   const body = asRecord(input);
-  const lastName = requiredText(body['lastName'], 80);
-  if (!lastName) return fail('invalid_last_name');
-  const firstName = requiredText(body['firstName'], 80);
-  if (!firstName) return fail('invalid_first_name');
-  const phone = optionalText(body['phone'], 20);
-  if (phone === undefined || (phone !== null && !PHONE.test(phone)))
-    return fail('invalid_phone');
-  const email = optionalText(body['email'], 200);
-  if (email === undefined || (email !== null && !EMAIL.test(email)))
-    return fail('invalid_email');
-  const birthDate = optionalText(body['birthDate'], 10);
-  if (
-    birthDate === undefined ||
-    (birthDate !== null && !isPastDate(birthDate, today))
-  )
-    return fail('invalid_birth_date');
-  const address = optionalText(body['address'], 300);
-  if (address === undefined) return fail('invalid_address');
-  const medicalNotes = optionalText(body['medicalNotes'], 12000);
-  if (medicalNotes === undefined) return fail('invalid_medical_notes');
+  // Checked above: each value is either valid text or empty.
+  const text = (name: PatientField, max: number) =>
+    optionalText(body[name], max) as string | null;
   return ok({
-    lastName,
-    firstName,
-    phone,
-    email: email?.toLowerCase() ?? null,
-    birthDate,
-    address,
-    medicalNotes,
+    lastName: String(body['lastName']).trim(),
+    firstName: String(body['firstName']).trim(),
+    phone: text('phone', 20),
+    email: text('email', 200)?.toLowerCase() ?? null,
+    birthDate: text('birthDate', 10),
+    address: text('address', 300),
+    medicalNotes: text('medicalNotes', 12000),
   });
 }

@@ -377,6 +377,12 @@ describe('deleting a patient', () => {
 });
 
 describe('patient form', () => {
+  const scrollIntoView = vi.fn();
+  beforeEach(() => {
+    scrollIntoView.mockReset();
+    // jsdom has no scrolling.
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
   it('adds a patient and opens the record', async () => {
     serve({
       'POST /api/patients': (body) =>
@@ -385,29 +391,59 @@ describe('patient form', () => {
     });
     const router = renderAt('/patients/new');
     const form = screen.getByRole('form', { name: 'Pacient nou' });
-    const set = (label: string, value: string) =>
+    const set = (label: RegExp | string, value: string) =>
       fireEvent.change(within(form).getByLabelText(label), {
         target: { value },
       });
     const save = () =>
       fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
 
+    const input = (label: RegExp | string) =>
+      within(form).getByLabelText(label) as HTMLInputElement;
+    const highlighted = () =>
+      within(form)
+        .queryAllByRole('textbox')
+        .concat(Array.from(form.querySelectorAll('input[type="date"]')))
+        .filter((el) => el.getAttribute('aria-invalid') === 'true')
+        .map((el) => el.closest('label')?.firstChild?.textContent);
+
+    expect(input('Nume (obligatoriu)').required).toBe(true);
+    expect(input('Domiciliu / reședință').required).toBe(false);
     save();
+    // Everything required is highlighted; the cursor goes to the first one.
     expect(within(form).getByRole('alert').textContent).toBe(
-      'Completează numele.',
+      'Unele câmpuri nu sunt completate corect. Le-am evidențiat mai sus.',
     );
-    set('Nume', 'Popescu');
-    set('Prenume', 'Ioana');
-    set('E-mail', 'nu-e-email');
+    expect(new Set(highlighted())).toEqual(
+      new Set(['Nume', 'Prenume', 'Telefon', 'E-mail', 'Data nașterii']),
+    );
+    expect(document.activeElement).toBe(input(/^Nume/));
+    expect(scrollIntoView.mock.contexts).toEqual([input(/^Nume/)]);
+    expect(input(/^Nume/).className).toContain('border-alert');
+    expect(
+      document.getElementById(
+        String(input(/^Telefon/).getAttribute('aria-describedby')),
+      )?.textContent,
+    ).toBe('Completează telefonul.');
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // A fixed field loses its highlight right away.
+    set(/^Nume/, 'Popescu');
+    expect(input(/^Nume/).getAttribute('aria-invalid')).toBeNull();
+    expect(input(/^Nume/).className).not.toContain('border-alert');
+    set(/^Prenume/, 'Ioana');
+    set(/^E-mail/, 'nu-e-email');
     save();
-    expect(within(form).getByRole('alert').textContent).toBe(
-      'Adresa de e-mail nu este validă.',
-    );
-    set('E-mail', '');
-    set('Telefon', '0712345678');
-    set('Data nașterii', '1990-12-23');
+    expect(document.activeElement).toBe(input(/^Telefon/));
+    expect(
+      within(form).getByText('Adresa de e-mail nu este validă.'),
+    ).toBeTruthy();
+    set(/^E-mail/, 'Ioana@Example.com');
+    set(/^Telefon/, '0712345678');
+    set(/^Data nașterii/, '1990-12-23');
     set('Domiciliu / reședință', 'Str. Exemplu nr. 1, Galați');
     set('Alergii, antecedente și note medicale', 'Hipertensiune');
+    expect(highlighted()).toEqual([]);
     save();
 
     await waitFor(() =>
@@ -417,7 +453,7 @@ describe('patient form', () => {
       lastName: 'Popescu',
       firstName: 'Ioana',
       phone: '0712345678',
-      email: null,
+      email: 'ioana@example.com',
       birthDate: '1990-12-23',
       address: 'Str. Exemplu nr. 1, Galați',
       medicalNotes: 'Hipertensiune',
@@ -442,7 +478,7 @@ describe('patient form', () => {
       name: 'Editează pacientul',
     });
     expect(
-      (within(form).getByLabelText('Prenume') as HTMLInputElement).value,
+      (within(form).getByLabelText(/^Prenume/) as HTMLInputElement).value,
     ).toBe('Ioana');
     fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
     expect((await within(form).findByRole('alert')).textContent).toBe(
@@ -459,6 +495,31 @@ describe('patient form', () => {
     expect(sent('PUT', '/api/patients/p1')).not.toHaveProperty(
       'photoConsentOn',
     );
+  });
+
+  it('asks for the required fields an older patient lacks, at edit', async () => {
+    serve({
+      'GET /api/patients/p1': () =>
+        json(200, { data: { ...ioana, email: null, birthDate: null } }),
+    });
+    renderAt('/patients/p1/edit');
+    const form = await screen.findByRole('form', {
+      name: 'Editează pacientul',
+    });
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+    expect(document.activeElement).toBe(within(form).getByLabelText(/^E-mail/));
+    expect(
+      within(form).getByText('Completează adresa de e-mail.'),
+    ).toBeTruthy();
+    expect(within(form).getByText('Completează data nașterii.')).toBeTruthy();
+    expect(
+      within(form)
+        .getByLabelText(/^Telefon/)
+        .getAttribute('aria-invalid'),
+    ).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT'),
+    ).toBe(false);
   });
 
   it('cancels an edit back to the record', async () => {

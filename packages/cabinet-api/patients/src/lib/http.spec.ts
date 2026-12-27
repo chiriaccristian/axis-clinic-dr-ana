@@ -34,7 +34,15 @@ const ioana = {
   lastName: 'Popescu',
   firstName: 'Ioana',
   phone: '0712 345 678',
+  email: 'ioana@example.test',
+  birthDate: '1990-02-28',
   medicalNotes: 'Hipertensiune',
+};
+/** The required contact fields for the other fictional patients. */
+const contact = {
+  phone: '0733 000 111',
+  email: 'pacient@example.test',
+  birthDate: '1985-05-05',
 };
 
 describe('patient routes', () => {
@@ -104,7 +112,7 @@ describe('patient routes', () => {
   it('creates a patient, stored encrypted, and audits the access', async () => {
     const created = await doctor.post('/api/patients').send(ioana).expect(201);
     const id = created.body.data.id;
-    expect(created.body.data).toMatchObject({ ...ioana, email: null });
+    expect(created.body.data).toMatchObject({ ...ioana, address: null });
 
     const [row] = await db.select().from(patients);
     expect(row.data).not.toContain('Popescu');
@@ -130,7 +138,7 @@ describe('patient routes', () => {
         lastName: 'Popescu',
         firstName: 'Ioana',
         phone: '0712 345 678',
-        birthDate: null,
+        birthDate: '1990-02-28',
       },
     ]);
   });
@@ -138,7 +146,7 @@ describe('patient routes', () => {
   it('searches by name prefix and phone, sorted by name', async () => {
     await doctor
       .post('/api/patients')
-      .send({ lastName: 'Popa', firstName: 'Andrei' })
+      .send({ lastName: 'Popa', firstName: 'Andrei', ...contact })
       .expect(201);
     const byName = await search(doctor, 'pop').expect(200);
     expect(
@@ -162,11 +170,16 @@ describe('patient routes', () => {
     const [{ id }] = (await search(doctor, 'andrei')).body.data;
     const updated = await doctor
       .put(`/api/patients/${id}`)
-      .send({ lastName: 'Popa', firstName: 'Mihai', birthDate: '1985-05-05' })
+      .send({
+        lastName: 'Popa',
+        firstName: 'Mihai',
+        ...contact,
+        birthDate: '1985-06-06',
+      })
       .expect(200);
     expect(updated.body.data).toMatchObject({
       firstName: 'Mihai',
-      birthDate: '1985-05-05',
+      birthDate: '1985-06-06',
     });
     expect((await search(doctor, 'andrei')).body.data).toEqual([]);
     expect((await search(doctor, 'mihai')).body.data).toHaveLength(1);
@@ -184,6 +197,11 @@ describe('patient routes', () => {
       .send({ lastName: 'Popescu' });
     expect(created.status).toBe(400);
     expect(created.body.error.code).toBe('invalid_first_name');
+    const noPhone = await doctor
+      .post('/api/patients')
+      .send({ ...ioana, phone: '' });
+    expect(noPhone.status).toBe(400);
+    expect(noPhone.body.error.code).toBe('missing_phone');
   });
 
   it("never shows or changes another practice's patients", async () => {
@@ -215,7 +233,7 @@ describe('patient routes', () => {
     for (let i = 0; i < LIST_LIMIT; i++)
       await doctor
         .post('/api/patients')
-        .send({ lastName: 'Test', firstName: `Pacient ${i}` });
+        .send({ lastName: 'Test', firstName: `Pacient ${i}`, ...contact });
     expect((await doctor.get('/api/patients')).body.data).toHaveLength(
       LIST_LIMIT,
     );

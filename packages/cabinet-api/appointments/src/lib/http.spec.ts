@@ -34,6 +34,13 @@ const google: GoogleVerifier = {
   }),
 };
 
+/** The fields every patient needs (fictional). */
+const contact = {
+  phone: '0712 345 678',
+  email: 'pacient@example.test',
+  birthDate: '1990-02-28',
+};
+
 describe('appointment routes', () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -126,7 +133,7 @@ describe('appointment routes', () => {
     patientId = (
       await doctor
         .post('/api/patients')
-        .send({ lastName: 'Popescu', firstName: 'Ioana' })
+        .send({ lastName: 'Popescu', firstName: 'Ioana', ...contact })
     ).body.data.id;
   });
 

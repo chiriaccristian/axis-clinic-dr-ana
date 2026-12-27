@@ -1,7 +1,13 @@
-import { parsePatientInput } from './patient.model.js';
+import { parsePatientInput, patientFieldErrors } from './patient.model.js';
 
 const today = new Date('2026-12-22T10:00:00Z');
-const valid = { lastName: ' Popescu ', firstName: 'Ioana' };
+const valid = {
+  lastName: ' Popescu ',
+  firstName: 'Ioana',
+  phone: '0712345678',
+  email: 'ioana@example.com',
+  birthDate: '1990-02-28',
+};
 
 function code(input: Record<string, unknown>): string | null {
   const parsed = parsePatientInput({ ...valid, ...input }, today);
@@ -9,15 +15,15 @@ function code(input: Record<string, unknown>): string | null {
 }
 
 describe('parsePatientInput', () => {
-  it('keeps names and fills the optional fields with null', () => {
+  it('keeps the required fields and fills the optional ones with null', () => {
     expect(parsePatientInput(valid, today)).toEqual({
       ok: true,
       value: {
         lastName: 'Popescu',
         firstName: 'Ioana',
-        phone: null,
-        email: null,
-        birthDate: null,
+        phone: '0712345678',
+        email: 'ioana@example.com',
+        birthDate: '1990-02-28',
         address: null,
         medicalNotes: null,
       },
@@ -56,6 +62,9 @@ describe('parsePatientInput', () => {
       code: 'invalid_last_name',
     });
     expect(code({ firstName: ' ' })).toBe('invalid_first_name');
+    expect(code({ phone: ' ' })).toBe('missing_phone');
+    expect(code({ email: null })).toBe('missing_email');
+    expect(code({ birthDate: undefined })).toBe('missing_birth_date');
     expect(code({ phone: 'abc' })).toBe('invalid_phone');
     expect(code({ phone: 7 })).toBe('invalid_phone');
     expect(code({ email: 'nu-e-email' })).toBe('invalid_email');
@@ -71,5 +80,23 @@ describe('parsePatientInput', () => {
       'invalid_medical_notes',
     );
     expect(code({ medicalNotes: 1 })).toBe('invalid_medical_notes');
+  });
+});
+
+describe('patientFieldErrors', () => {
+  it('lists every missing field at once, in form order', () => {
+    const errors = patientFieldErrors({ address: 3 }, today);
+    expect(Object.entries(errors)).toEqual([
+      ['lastName', 'invalid_last_name'],
+      ['firstName', 'invalid_first_name'],
+      ['phone', 'missing_phone'],
+      ['email', 'missing_email'],
+      ['birthDate', 'missing_birth_date'],
+      ['address', 'invalid_address'],
+    ]);
+  });
+
+  it('is empty for a complete patient', () => {
+    expect(patientFieldErrors(valid)).toEqual({});
   });
 });
