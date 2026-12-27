@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PatientConsents } from './patient-consents';
 import { PatientDelete } from './patient-delete';
+import { NewProcedure } from './new-procedure';
 import { PatientHistory } from './patient-history';
 import { ImageConsentRow } from './image-consent-row';
 import { PatientPhotos } from './patient-photos';
@@ -84,9 +85,12 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         <h1 className="font-serif text-[30px] text-wine">
           {fullName(patient)}
         </h1>
-        <Link to={`/patients/${patient.id}/edit`} className={secondaryButton}>
-          {t('patients.edit')}
-        </Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link to={`/patients/${patient.id}/edit`} className={secondaryButton}>
+            {t('patients.edit')}
+          </Link>
+          <NewProcedure patientId={patient.id} />
+        </div>
       </div>
       <dl className="mt-4 rounded-2xl border border-line bg-ivory px-4">
         <Row label="patients.field.phone" value={patient.phone} />
