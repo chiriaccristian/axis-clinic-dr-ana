@@ -115,6 +115,26 @@ const form = {
             ],
           },
           {
+            type: 'choice',
+            id: 'alergii',
+            label: 'Aveți alergii?',
+            by: 'patient',
+            stage: 'before',
+            options: [
+              { id: 'da', label: 'DA' },
+              { id: 'nu', label: 'NU' },
+            ],
+          },
+          {
+            type: 'field',
+            id: 'alergii-detalii',
+            label: 'Detalii (medic)',
+            by: 'doctor',
+            stage: 'before',
+            toMedicalNotes: true,
+            showIf: { block: 'alergii', option: 'da' },
+          },
+          {
             type: 'field',
             id: 'istoric',
             label: 'Detalii și tratamente actuale. Alergii, medicamente',
@@ -755,14 +775,15 @@ describe('consent documents', () => {
 
     const first = await start(id);
     await answer(first, 'before', {
-      istoric: 'Alergie la lidocaină. Fără tratamente.',
+      alergii: 'da',
+      'alergii-detalii': 'Alergie la lidocaină',
+      istoric: 'Fără tratamente.',
     }).expect(200);
     // Nothing is copied before the stage is signed.
     expect(await notes()).toBe('Scris de medic: tensiune ușor crescută');
     await signConsent(first, 'acord');
     expect(await notes()).toBe(
-      '26.12.2026 · Formular test (consimțământ)\n' +
-        'Detalii și tratamente actuale: Alergie la lidocaină. Fără tratamente.\n\n' +
+      '26.12.2026\nAlergie la lidocaină\nFără tratamente.\n\n' +
         'Scris de medic: tensiune ușor crescută',
     );
     await answer(first, 'after', {
@@ -772,25 +793,28 @@ describe('consent documents', () => {
     await sign(doctor, first, 'post-pacient', png('p')).expect(201);
     await doctorSign(doctor, first).expect(201);
     const afterFirst = await notes();
-    expect(afterFirst).toMatch(
-      /^26\.12\.2026 · Formular test \(fișă post procedură\)\nObservații: Fără incidente\n\n26\.12\.2026 · Formular test \(consimțământ\)/,
+    expect(afterFirst).toBe(
+      '26.12.2026\nFără incidente\n\n26.12.2026\nAlergie la lidocaină\n' +
+        'Fără tratamente.\n\nScris de medic: tensiune ușor crescută',
     );
 
-    // A second form: the same allergy is not repeated; a refusal still counts.
+    // A second form: the same texts are not repeated, and details left
+    // under a "DA" changed to "NU" do not count.
     const second = await start(id);
     await answer(second, 'before', {
-      istoric: 'Alergie la lidocaină. Fără tratamente.',
+      alergii: 'da',
+      'alergii-detalii': 'Alergie la penicilină',
+      istoric: 'Fără tratamente.',
     }).expect(200);
+    await answer(second, 'before', { alergii: 'nu' }).expect(200);
     await signConsent(second, 'acord');
     expect(await notes()).toBe(afterFirst);
+    // A refusal still counts.
     const third = await start(id);
     await answer(third, 'before', { istoric: 'Acum: alergie și la latex' });
     await signConsent(third, 'refuz');
-    const latest = await notes();
-    expect(latest).toBe(
-      '26.12.2026 · Formular test (consimțământ)\n' +
-        'Detalii și tratamente actuale: Acum: alergie și la latex\n\n' +
-        afterFirst,
+    expect(await notes()).toBe(
+      `26.12.2026\nAcum: alergie și la latex\n\n${afterFirst}`,
     );
     // Stored encrypted, like the rest of the record.
     expect(JSON.stringify(await db.select().from(patientsTable))).not.toContain(

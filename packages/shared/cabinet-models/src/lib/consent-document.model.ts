@@ -168,6 +168,13 @@ export function parseConsentAnswers(
   return ok(answers);
 }
 
+/** Whether a block is on show: a field with showIf only while its option is picked. */
+export function isShown(block: ConsentBlock, answers: ConsentAnswers): boolean {
+  if (block.type !== 'field' || !block.showIf) return true;
+  const value = answers[block.showIf.block];
+  return value === block.showIf.option;
+}
+
 function answered(value: string | string[] | undefined): boolean {
   return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
@@ -186,6 +193,7 @@ export function missingAnswers(
         (by === null || b.by === by) &&
         b.type !== 'multi' &&
         b.required &&
+        isShown(b, answers) &&
         !answered(answers[b.id]),
     )
     .map((b) => b.id);
@@ -218,51 +226,45 @@ export interface ImageConsent {
   signedAt: string;
 }
 
-/** A filled field the form copies into the patient's medical notes. */
-export interface MedicalNoteEntry {
-  /** The label's first sentence, e.g. "Detalii și tratamente actuale". */
-  label: string;
-  text: string;
-}
-
-/** "Detalii și tratamente actuale. Alergii, …" → "Detalii și tratamente actuale". */
-function shortLabel(label: string): string {
-  const [first] = label.split(/[.:]\s/);
-  return first.replace(/[.:\s]+$/, '');
-}
-
-/** The filled fields of one stage marked toMedicalNotes, in form order. */
-export function medicalNoteEntries(
+/** The texts of one stage's shown, filled fields marked toMedicalNotes, in form order. */
+export function medicalNoteTexts(
   body: ConsentTemplateBody,
   answers: ConsentAnswers,
   stage: ConsentStage,
-): MedicalNoteEntry[] {
+): string[] {
   return answerableBlocks(body).flatMap((b) => {
-    if (b.type !== 'field' || !b.toMedicalNotes || b.stage !== stage) return [];
+    if (
+      b.type !== 'field' ||
+      !b.toMedicalNotes ||
+      b.stage !== stage ||
+      !isShown(b, answers)
+    )
+      return [];
     const value = answers[b.id];
     const text = typeof value === 'string' ? value.trim() : '';
-    return text ? [{ label: shortLabel(b.label), text }] : [];
+    return text ? [text] : [];
   });
 }
 
 /**
- * The medical notes with a signed form's entries added at the top, under
- * a heading that names the form and the date, so the newest is read
- * first. Nothing already in the notes is changed or removed; an entry the
- * notes already hold word for word (the same answer on an earlier form)
- * is not added again. null when nothing is new.
+ * The medical notes with a signed form's texts added at the top, under
+ * the date, so the newest is read first. Nothing already in the notes is
+ * changed or removed; a text whose every line the notes already hold
+ * (the same answer on an earlier form) is not added again. null when
+ * nothing is new.
  */
 export function withFormNotes(
   notes: string | null,
-  heading: string,
-  entries: MedicalNoteEntry[],
+  date: string,
+  texts: string[],
 ): string | null {
   const current = notes?.trim() ?? '';
-  const lines = entries
-    .map((e) => `${e.label}: ${e.text}`)
-    .filter((line) => !current.includes(line));
-  if (lines.length === 0) return null;
-  const added = [heading, ...lines].join('\n');
+  const known = new Set(current.split('\n').map((line) => line.trim()));
+  const fresh = texts.filter((text) =>
+    text.split('\n').some((line) => line.trim() && !known.has(line.trim())),
+  );
+  if (fresh.length === 0) return null;
+  const added = [date, ...fresh].join('\n');
   return current ? `${added}\n\n${current}` : added;
 }
 

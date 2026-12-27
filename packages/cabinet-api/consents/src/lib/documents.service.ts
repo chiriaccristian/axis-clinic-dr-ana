@@ -12,7 +12,7 @@ import {
   allowsPublishing,
   dateKey,
   isRefused,
-  medicalNoteEntries,
+  medicalNoteTexts,
   missingAnswers,
   parseConsentAnswers,
   prefillAnswers,
@@ -373,8 +373,9 @@ export class DocumentsService {
 
   /**
    * Once a stage is signed, the fields the form marks (allergies and
-   * treatments, the doctor's observations) go into the patient's medical
-   * notes, newest on top; what the notes held stays. Also for a refused
+   * treatments, the doctor's details under a "DA", her observations) go
+   * into the patient's medical notes under the date, newest on top; what
+   * the notes held stays. Also for a refused
    * consent: what the patient declared is still true.
    */
   private async copyToMedicalNotes(
@@ -382,12 +383,11 @@ export class DocumentsService {
     document: ConsentDocument,
     stage: ConsentStage,
   ) {
-    const entries = medicalNoteEntries(document.body, document.answers, stage);
-    if (entries.length === 0) return;
-    const part = stage === 'before' ? 'consimțământ' : 'fișă post procedură';
-    const heading = `${today(this.now())} · ${document.templateName} (${part})`;
+    const texts = medicalNoteTexts(document.body, document.answers, stage);
+    if (texts.length === 0) return;
+    const date = today(this.now());
     await this.patients.changeMedicalNotes(actor, document.patientId, (notes) =>
-      withFormNotes(notes, heading, entries),
+      withFormNotes(notes, date, texts),
     );
   }
 

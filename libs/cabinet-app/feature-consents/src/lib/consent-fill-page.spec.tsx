@@ -467,12 +467,38 @@ describe('ConsentFillPage', () => {
         prefill: null,
         defaultValue: null,
         toMedicalNotes: false,
+        showIf: null,
       });
     server(newDocument({ body: many }));
     renderIt();
     expect((await screen.findByRole('note')).textContent).toMatch(
       /Mai sunt 4 întrebări obligatorii/,
     );
+  });
+
+  it('shows the details under an answer only while it is picked', async () => {
+    const withDetails = body();
+    withDetails.sections[0].blocks.push({
+      type: 'field',
+      id: 'decizie-detalii',
+      label: 'Detalii de la medic',
+      by: 'doctor',
+      stage: 'before',
+      multiline: true,
+      required: false,
+      prefill: null,
+      defaultValue: null,
+      toMedicalNotes: true,
+      showIf: { block: 'decizie', option: 'acord' },
+    });
+    server(newDocument({ body: withDetails }));
+    renderIt();
+    expect(await screen.findByText('Toxină botulinică')).toBeTruthy();
+    expect(screen.queryByLabelText('Detalii de la medic')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Accept'));
+    expect(screen.getByLabelText('Detalii de la medic')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Refuz/));
+    expect(screen.queryByLabelText('Detalii de la medic')).toBeNull();
   });
 
   it('ends at refused: the PDF, no post sheet and no copy', async () => {

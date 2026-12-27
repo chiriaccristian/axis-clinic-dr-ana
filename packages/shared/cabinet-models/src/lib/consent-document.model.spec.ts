@@ -1,7 +1,8 @@
 import {
   allowsPublishing,
   isRefused,
-  medicalNoteEntries,
+  isShown,
+  medicalNoteTexts,
   missingAnswers,
   parseConsentAnswers,
   parseCopyEmail,
@@ -251,6 +252,27 @@ describe('medical notes from forms', () => {
           title: 'Istoric',
           blocks: [
             {
+              type: 'choice',
+              id: 'sarcina',
+              label: 'Sunteți însărcinată?',
+              by: 'patient',
+              stage: 'before',
+              options: [
+                { id: 'da', label: 'DA' },
+                { id: 'nu', label: 'NU' },
+              ],
+            },
+            {
+              type: 'field',
+              id: 'sarcina-detalii',
+              label: 'Detalii',
+              by: 'doctor',
+              stage: 'before',
+              required: true,
+              toMedicalNotes: true,
+              showIf: { block: 'sarcina', option: 'da' },
+            },
+            {
               type: 'field',
               id: 'detalii',
               label: 'Detalii și tratamente actuale. Alergii, medicamente',
@@ -282,41 +304,60 @@ describe('medical notes from forms', () => {
     return parsed.value;
   };
 
-  it('takes the marked, filled fields of one stage', () => {
-    const answers = { detalii: '  Alergie la penicilină ', altceva: 'x' };
-    expect(medicalNoteEntries(notesForm(), answers, 'before')).toEqual([
-      { label: 'Detalii și tratamente actuale', text: 'Alergie la penicilină' },
+  it('shows details only while their option is picked', () => {
+    const [, details, other] = notesForm().sections[0].blocks;
+    expect(isShown(details, { sarcina: 'da' })).toBe(true);
+    expect(isShown(details, { sarcina: 'nu' })).toBe(false);
+    expect(isShown(details, {})).toBe(false);
+    expect(isShown(other, {})).toBe(true);
+    // Hidden details are never missing.
+    expect(missingAnswers(notesForm(), { sarcina: 'nu' }, 'before')).toEqual(
+      [],
+    );
+    expect(missingAnswers(notesForm(), { sarcina: 'da' }, 'before')).toEqual([
+      'sarcina-detalii',
     ]);
-    expect(medicalNoteEntries(notesForm(), answers, 'after')).toEqual([]);
+  });
+
+  it('takes the shown, marked, filled fields of one stage', () => {
+    const answers = {
+      sarcina: 'da',
+      'sarcina-detalii': 'Luna a 3-a',
+      detalii: '  Alergie la penicilină ',
+      altceva: 'x',
+    };
+    expect(medicalNoteTexts(notesForm(), answers, 'before')).toEqual([
+      'Luna a 3-a',
+      'Alergie la penicilină',
+    ]);
+    // Details left from a "DA" later changed to "NU" do not count.
     expect(
-      medicalNoteEntries(
-        notesForm(),
-        { observatii: 'Fără incidente' },
-        'after',
-      ),
-    ).toEqual([{ label: 'Observații', text: 'Fără incidente' }]);
-    expect(medicalNoteEntries(notesForm(), { detalii: ' ' }, 'before')).toEqual(
+      medicalNoteTexts(notesForm(), { ...answers, sarcina: 'nu' }, 'before'),
+    ).toEqual(['Alergie la penicilină']);
+    expect(medicalNoteTexts(notesForm(), answers, 'after')).toEqual([]);
+    expect(
+      medicalNoteTexts(notesForm(), { observatii: 'Fără incidente' }, 'after'),
+    ).toEqual(['Fără incidente']);
+    expect(medicalNoteTexts(notesForm(), { detalii: ' ' }, 'before')).toEqual(
       [],
     );
   });
 
-  it('adds new entries on top and keeps what was there', () => {
-    const first = withFormNotes(null, '01.12.2026 · Formular', [
-      { label: 'Detalii', text: 'Alergie la latex' },
-    ]);
-    expect(first).toBe('01.12.2026 · Formular\nDetalii: Alergie la latex');
+  it('adds new texts on top under the date and keeps what was there', () => {
+    const first = withFormNotes(null, '01.12.2026', ['Alergie la latex']);
+    expect(first).toBe('01.12.2026\nAlergie la latex');
     const typed = `${first}\n\nNotă scrisă de medic`;
     expect(
-      withFormNotes(typed, '27.12.2026 · Alt formular', [
-        { label: 'Detalii', text: 'Alergie la latex' },
-        { label: 'Observații', text: 'Ușoară roșeață' },
+      withFormNotes(typed, '27.12.2026', [
+        'Alergie la latex',
+        'Ușoară roșeață',
       ]),
-    ).toBe(`27.12.2026 · Alt formular\nObservații: Ușoară roșeață\n\n${typed}`);
-    expect(
-      withFormNotes(typed, 'x', [
-        { label: 'Detalii', text: 'Alergie la latex' },
-      ]),
-    ).toBeNull();
+    ).toBe(`27.12.2026\nUșoară roșeață\n\n${typed}`);
+    // A word inside a longer line is still new.
+    expect(withFormNotes(typed, '27.12.2026', ['latex'])).toBe(
+      `27.12.2026\nlatex\n\n${typed}`,
+    );
+    expect(withFormNotes(typed, 'x', ['Alergie la latex'])).toBeNull();
     expect(withFormNotes('   ', 'x', [])).toBeNull();
   });
 });
