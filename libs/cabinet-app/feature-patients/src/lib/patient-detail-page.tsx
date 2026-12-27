@@ -4,6 +4,7 @@ import type { Patient } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PatientConsents } from './patient-consents';
+import { PatientDelete } from './patient-delete';
 import { PatientHistory } from './patient-history';
 import { PatientPhotos } from './patient-photos';
 import {
@@ -118,6 +119,7 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         patientId={patient.id}
         hasConsent={patient.photoConsentOn !== null}
       />
+      <PatientDelete patientId={patient.id} name={fullName(patient)} />
     </div>
   );
 }

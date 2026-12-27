@@ -311,6 +311,18 @@ export const ro = {
     'Data la care pacientul a semnat pe hârtie acordul pentru fotografii clinice. Gol = fără acord, deci fără fotografii.',
   'patients.photoConsentSigned': 'semnat pe hârtie la {date}',
   'patients.photoConsentNone': 'nesemnat (nu se fac fotografii)',
+  'patients.delete': 'Șterge pacientul',
+  'patients.deleteTitle': 'Ștergi pacientul?',
+  'patients.deleteIntro':
+    'Urmează să se șteargă definitiv fișa pacientului {name} și tot istoricul său:',
+  'patients.deleteAppointments': 'Programări: {count}',
+  'patients.deletePhotos': 'Fotografii: {count}',
+  'patients.deleteConsents':
+    'Consimțăminte și fișe post procedură: {count} (semnate: {signed})',
+  'patients.deleteWarning':
+    'Ștergerea nu poate fi anulată. Încasările și cheltuielile rămân neschimbate.',
+  'patients.deleteConfirm': 'Șterge definitiv',
+  'patients.deleting': 'Se șterge…',
   'error.invalid_last_name': 'Completează numele.',
   'error.invalid_first_name': 'Completează prenumele.',
   'error.invalid_phone': 'Telefonul nu este valid.',

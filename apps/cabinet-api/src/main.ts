@@ -80,9 +80,21 @@ async function start() {
     const requireUser = createRequireUser(auth, httpOptions);
     const catalog = new Catalog(connection.db);
     mounts.push((api) => api.use(createCatalogRouter(catalog, requireUser)));
+    // Clinical photos: a private bucket, reached through signed links.
+    // Without PHOTOS_BUCKET the routes answer photos_unavailable.
+    const photosBucket = process.env.PHOTOS_BUCKET;
+    const photoStorage = photosBucket
+      ? new GcsPhotoStorage(new Storage().bucket(photosBucket))
+      : null;
     const patientsService = new PatientsService(
       connection.db,
       new PatientCrypto(dataKey),
+      // Deleting a patient removes the photo files too.
+      photoStorage
+        ? async (paths) => {
+            for (const path of paths) await photoStorage.remove(path);
+          }
+        : undefined,
     );
     mounts.push((api) =>
       api.use(createPatientsRouter(patientsService, requireUser)),
@@ -108,15 +120,8 @@ async function start() {
         ),
       ),
     );
-    // Clinical photos: a private bucket, reached through signed links.
-    // Without PHOTOS_BUCKET the routes answer photos_unavailable.
-    const photosBucket = process.env.PHOTOS_BUCKET;
-    const photos = photosBucket
-      ? new PhotosService(
-          connection.db,
-          patientsService,
-          new GcsPhotoStorage(new Storage().bucket(photosBucket)),
-        )
+    const photos = photoStorage
+      ? new PhotosService(connection.db, patientsService, photoStorage)
       : null;
     mounts.push((api) => api.use(createPhotosRouter(photos, requireUser)));
 

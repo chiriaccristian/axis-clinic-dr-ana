@@ -1,10 +1,28 @@
-import { AuditRepository, patients, type Db } from '@org/cabinet-api-data';
+import { HttpError } from '@org/cabinet-api-core';
+import {
+  appointments,
+  AuditRepository,
+  consentDocuments,
+  patientPhotos,
+  patients,
+  type Db,
+} from '@org/cabinet-api-data';
 import type {
   Patient,
+  PatientHistoryCounts,
   PatientInput,
   PatientSummary,
 } from '@org/cabinet-models';
-import { and, arrayContains, desc, eq, inArray, sql } from 'drizzle-orm';
+import {
+  and,
+  arrayContains,
+  count,
+  desc,
+  eq,
+  inArray,
+  ne,
+  sql,
+} from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { PatientCrypto } from './patient-crypto';
 
@@ -13,6 +31,18 @@ export interface Actor {
   tenantId: string;
   userId: string;
 }
+
+/**
+ * Removes stored files (the photo bucket) by their paths, which hold ids
+ * only. Must succeed for paths already gone.
+ */
+export type RemoveFiles = (paths: string[]) => Promise<void>;
+
+/** Without a photo bucket no photo can exist, so there is nothing to remove. */
+const noFileStore: RemoveFiles = async (paths) => {
+  if (paths.length > 0)
+    throw new HttpError(503, 'photos_unavailable', 'Photos unavailable');
+};
 
 /** Lists show at most this many patients. */
 export const LIST_LIMIT = 50;
@@ -33,6 +63,7 @@ export class PatientsService {
   constructor(
     private readonly db: Db,
     private readonly crypto: PatientCrypto,
+    private readonly removeFiles: RemoveFiles = noFileStore,
   ) {
     this.audit = new AuditRepository(db);
   }
@@ -171,9 +202,117 @@ export class PatientsService {
     return this.toPatient(row);
   }
 
+  /** How much history a deletion would take; null outside this practice. */
+  async historyCounts(
+    tenantId: string,
+    id: string,
+  ): Promise<PatientHistoryCounts | null> {
+    if (!(await this.exists(tenantId, id))) return null;
+    const [[visits], [photos], [consents], [signed]] = await Promise.all([
+      this.db
+        .select({ n: count() })
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.tenantId, tenantId),
+            eq(appointments.patientId, id),
+          ),
+        ),
+      this.db
+        .select({ n: count() })
+        .from(patientPhotos)
+        .where(
+          and(
+            eq(patientPhotos.tenantId, tenantId),
+            eq(patientPhotos.patientId, id),
+          ),
+        ),
+      this.db
+        .select({ n: count() })
+        .from(consentDocuments)
+        .where(
+          and(
+            eq(consentDocuments.tenantId, tenantId),
+            eq(consentDocuments.patientId, id),
+          ),
+        ),
+      this.db
+        .select({ n: count() })
+        .from(consentDocuments)
+        .where(
+          and(
+            eq(consentDocuments.tenantId, tenantId),
+            eq(consentDocuments.patientId, id),
+            ne(consentDocuments.status, 'draft'),
+          ),
+        ),
+    ]);
+    return {
+      appointments: visits.n,
+      photos: photos.n,
+      consents: consents.n,
+      signedConsents: signed.n,
+    };
+  }
+
+  /**
+   * Deletes the patient with the whole history: photo files first (so no
+   * image outlives its row; removal is idempotent, so a failed attempt can
+   * be repeated), then in one transaction the consent forms with their
+   * signatures, the photo rows, the appointments (recalls derive from them)
+   * and the record. Money entries are not linked to patients and stay.
+   * The audit log keeps ids only, so it keeps the deletion entry too.
+   * False when the patient is not in this practice.
+   */
+  async remove(actor: Actor, id: string): Promise<boolean> {
+    const { tenantId } = actor;
+    if (!(await this.exists(tenantId, id))) return false;
+    const files = await this.db
+      .select({ path: patientPhotos.objectPath })
+      .from(patientPhotos)
+      .where(
+        and(
+          eq(patientPhotos.tenantId, tenantId),
+          eq(patientPhotos.patientId, id),
+        ),
+      );
+    await this.removeFiles(files.map((file) => file.path));
+    await this.db.transaction(async (tx) => {
+      await tx
+        .delete(consentDocuments)
+        .where(
+          and(
+            eq(consentDocuments.tenantId, tenantId),
+            eq(consentDocuments.patientId, id),
+          ),
+        );
+      await tx
+        .delete(patientPhotos)
+        .where(
+          and(
+            eq(patientPhotos.tenantId, tenantId),
+            eq(patientPhotos.patientId, id),
+          ),
+        );
+      await tx
+        .delete(appointments)
+        .where(
+          and(
+            eq(appointments.tenantId, tenantId),
+            eq(appointments.patientId, id),
+          ),
+        );
+      await tx
+        .delete(patients)
+        .where(and(eq(patients.tenantId, tenantId), eq(patients.id, id)));
+    });
+    await this.record(actor, 'delete', id);
+    return true;
+  }
+
   private record(
     actor: Actor,
-    action: 'read' | 'create' | 'update',
+    action: 'read' | 'create' | 'update' | 'delete',
     id: string,
   ) {
     return this.audit.record({

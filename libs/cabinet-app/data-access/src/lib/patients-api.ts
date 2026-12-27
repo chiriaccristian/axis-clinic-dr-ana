@@ -1,5 +1,6 @@
 import type {
   Patient,
+  PatientHistoryCounts,
   PatientInput,
   PatientSummary,
 } from '@org/cabinet-models';
@@ -18,4 +19,9 @@ export const patientsApi = {
     apiRequest<Patient>('/patients', { method: 'POST', body: input }),
   update: (id: string, input: PatientInput) =>
     apiRequest<Patient>(`/patients/${id}`, { method: 'PUT', body: input }),
+  historyCounts: (id: string) =>
+    apiRequest<PatientHistoryCounts>(`/patients/${id}/history-counts`),
+  /** Deletes the patient with the whole history; cannot be undone. */
+  remove: (id: string) =>
+    apiRequest<void>(`/patients/${id}`, { method: 'DELETE' }),
 };
