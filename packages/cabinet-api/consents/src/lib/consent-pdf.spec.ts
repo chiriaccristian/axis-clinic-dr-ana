@@ -126,33 +126,55 @@ async function pages(bytes: Uint8Array): Promise<number> {
   return (await PDFDocument.load(bytes)).getPageCount();
 }
 
+const practice = {
+  ...EMPTY_PRACTICE_PROFILE,
+  legalName: 'Cabinet Exemplu S.R.L.',
+  taxId: '12345678',
+  doctorName: 'Dr. Maria Exemplu',
+  doctorTitle: 'medic specialist',
+};
+
 describe('renderConsentPdf', () => {
-  it('prints every section, the signatures and a verification page', async () => {
+  it('prints the consent forms with their signatures and a verification page', async () => {
     const bytes = await renderConsentPdf(
       {
         document: document({}),
-        practice: {
-          ...EMPTY_PRACTICE_PROFILE,
-          legalName: 'Cabinet Exemplu S.R.L.',
-          taxId: '12345678',
-          doctorName: 'Dr. Maria Exemplu',
-          doctorTitle: 'medic specialist',
-        },
+        practice,
         signatures: new Map([['semn', PNG]]),
+        part: 'consent',
       },
       fonts,
     );
     expect(Buffer.from(bytes).subarray(0, 5).toString()).toBe('%PDF-');
-    // Long risks spill over: consent (2 pages), post sheet, verification.
-    expect(await pages(bytes)).toBe(4);
+    // Long risks spill over: consent (2 pages), then verification.
+    expect(await pages(bytes)).toBe(3);
     const loaded = await PDFDocument.load(bytes);
     expect(loaded.getTitle()).toBe('Toxină botulinică');
+    expect(loaded.getCreationDate()?.toISOString()).toBe(
+      '2026-12-27T10:05:00.000Z',
+    );
+  });
+
+  it('prints the post-procedure sheet as its own file', async () => {
+    const bytes = await renderConsentPdf(
+      {
+        document: document({}),
+        practice: EMPTY_PRACTICE_PROFILE,
+        signatures: new Map(),
+        part: 'post',
+      },
+      fonts,
+    );
+    // The post sheet, then verification.
+    expect(await pages(bytes)).toBe(2);
+    const loaded = await PDFDocument.load(bytes);
+    expect(loaded.getTitle()).toBe('Toxină botulinică – fișa post procedură');
     expect(loaded.getCreationDate()?.toISOString()).toBe(
       '2026-12-27T11:00:00.000Z',
     );
   });
 
-  it('leaves out the post sheet until the procedure is done', async () => {
+  it('notes a refusal, and dates an unsigned copy from its start', async () => {
     const refused = await renderConsentPdf(
       {
         document: document({
@@ -162,6 +184,7 @@ describe('renderConsentPdf', () => {
         }),
         practice: { ...EMPTY_PRACTICE_PROFILE, doctorName: 'Dr. Exemplu' },
         signatures: new Map(),
+        part: 'consent',
       },
       fonts,
     );
@@ -176,6 +199,7 @@ describe('renderConsentPdf', () => {
         }),
         practice: EMPTY_PRACTICE_PROFILE,
         signatures: new Map(),
+        part: 'post',
       },
       fonts,
     );

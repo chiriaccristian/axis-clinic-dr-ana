@@ -469,6 +469,12 @@ describe('consent documents', () => {
       id,
     );
     expect(exported.at(-1)?.action).toBe('export');
+    const post = await doctor
+      .get(`/api/consents/${id}/pdf?part=post`)
+      .expect(200);
+    expect(post.headers['content-disposition']).toBe(
+      `inline; filename="fisa-post-procedura-${id}.pdf"`,
+    );
     await doctor
       .get('/api/consents/00000000-0000-4000-8000-000000000001/pdf')
       .expect(404);
@@ -477,6 +483,10 @@ describe('consent documents', () => {
   it('ends at refused when the patient refuses', async () => {
     const id = await start();
     expect((await signConsent(id, 'refuz')).status).toBe('refused');
+    await doctor.get(`/api/consents/${id}/pdf`).expect(200);
+    expect(
+      (await doctor.get(`/api/consents/${id}/pdf?part=post`)).body.error.code,
+    ).toBe('post_not_signed');
     expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
       'consent_locked',
     );
@@ -603,11 +613,14 @@ describe('consent documents', () => {
     expect(mail).toHaveLength(1);
     const [email] = mail;
     expect(email.to).toBe('pacient@example.com');
-    expect(email.subject).toBe('Copia documentului semnat pe 26.12.2026');
-    expect(email.attachments[0].name).toBe('document-semnat-26.12.2026.pdf');
-    expect(
-      Buffer.from(email.attachments[0].content).subarray(0, 5).toString(),
-    ).toBe('%PDF-');
+    expect(email.subject).toBe('Copia documentelor semnate pe 26.12.2026');
+    // One e-mail, two files: the consent and the post-procedure sheet.
+    expect(email.attachments.map((a) => a.name)).toEqual([
+      'consimtamant-26.12.2026.pdf',
+      'fisa-post-procedura-26.12.2026.pdf',
+    ]);
+    for (const file of email.attachments)
+      expect(Buffer.from(file.content).subarray(0, 5).toString()).toBe('%PDF-');
     // No medical data in the message: neither the patient nor the form.
     expect(email.text).not.toMatch(/Popescu|Formular test/i);
     expect((await send(first)).body.error.code).toBe('copy_already_sent');
