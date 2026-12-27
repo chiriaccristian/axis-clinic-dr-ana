@@ -32,6 +32,12 @@ export interface PatientInput {
   medicalNotes: string | null;
 }
 
+/**
+ * Longest medical notes accepted. Signed forms add to the notes over the
+ * years, so the room is generous.
+ */
+export const MEDICAL_NOTES_MAX = 50000;
+
 export interface Patient extends PatientInput {
   id: string;
   createdAt: string;
@@ -120,7 +126,7 @@ export function patientFieldErrors(
     errors.birthDate = 'invalid_birth_date';
   if (optionalText(body['address'], 300) === undefined)
     errors.address = 'invalid_address';
-  if (optionalText(body['medicalNotes'], 12000) === undefined)
+  if (optionalText(body['medicalNotes'], MEDICAL_NOTES_MAX) === undefined)
     errors.medicalNotes = 'invalid_medical_notes';
   return errors;
 }
@@ -142,6 +148,6 @@ export function parsePatientInput(
     email: text('email', 200)?.toLowerCase() ?? null,
     birthDate: text('birthDate', 10),
     address: text('address', 300),
-    medicalNotes: text('medicalNotes', 12000),
+    medicalNotes: text('medicalNotes', MEDICAL_NOTES_MAX),
   });
 }

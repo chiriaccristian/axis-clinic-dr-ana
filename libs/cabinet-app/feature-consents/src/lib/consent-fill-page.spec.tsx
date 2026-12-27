@@ -466,6 +466,7 @@ describe('ConsentFillPage', () => {
         required: true,
         prefill: null,
         defaultValue: null,
+        toMedicalNotes: false,
       });
     server(newDocument({ body: many }));
     renderIt();

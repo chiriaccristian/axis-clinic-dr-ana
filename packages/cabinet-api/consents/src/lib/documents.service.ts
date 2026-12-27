@@ -12,6 +12,7 @@ import {
   allowsPublishing,
   dateKey,
   isRefused,
+  medicalNoteEntries,
   missingAnswers,
   parseConsentAnswers,
   prefillAnswers,
@@ -25,6 +26,7 @@ import {
   type ConsentTemplateBody,
   type ImageConsent,
   type Role,
+  withFormNotes,
 } from '@org/cabinet-models';
 import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
@@ -365,7 +367,28 @@ export class DocumentsService {
       await this.insertSignature(actor, id, block.id, 'doctor', saved.image);
     await this.close(actor, id, stage);
     await this.record(actor, 'update', id);
+    await this.copyToMedicalNotes(actor, document, stage);
     return this.load(actor, id);
+  }
+
+  /**
+   * Once a stage is signed, the fields the form marks (allergies and
+   * treatments, the doctor's observations) go into the patient's medical
+   * notes, newest on top; what the notes held stays. Also for a refused
+   * consent: what the patient declared is still true.
+   */
+  private async copyToMedicalNotes(
+    actor: ConsentActor,
+    document: ConsentDocument,
+    stage: ConsentStage,
+  ) {
+    const entries = medicalNoteEntries(document.body, document.answers, stage);
+    if (entries.length === 0) return;
+    const part = stage === 'before' ? 'consimțământ' : 'fișă post procedură';
+    const heading = `${today(this.now())} · ${document.templateName} (${part})`;
+    await this.patients.changeMedicalNotes(actor, document.patientId, (notes) =>
+      withFormNotes(notes, heading, entries),
+    );
   }
 
   private async insertSignature(
