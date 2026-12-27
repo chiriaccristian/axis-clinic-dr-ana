@@ -12,8 +12,7 @@ const patient: PatientInput = {
   email: null,
   birthDate: '1990-01-01',
   address: 'Str. Exemplu nr. 1',
-  allergies: 'Penicilină',
-  medicalNotes: null,
+  medicalNotes: 'Alergii: penicilină',
   photoConsentOn: null,
 };
 
@@ -51,6 +50,29 @@ describe('PatientCrypto', () => {
     expect(address).not.toBeNull();
     const stored = crypto.encrypt(older as PatientInput, tenant, id);
     expect(crypto.decrypt(stored, tenant, id).address).toBeNull();
+  });
+
+  it('moves allergies saved in their own field to the top of the medical notes', () => {
+    const older = (extra: object) =>
+      crypto.decrypt(
+        crypto.encrypt({ ...patient, ...extra } as PatientInput, tenant, id),
+        tenant,
+        id,
+      );
+    const both = older({ allergies: 'Penicilină', medicalNotes: 'Diabet' });
+    expect(both.medicalNotes).toBe('Alergii: Penicilină\n\nDiabet');
+    expect(both).not.toHaveProperty('allergies');
+    expect(
+      older({ allergies: 'Penicilină', medicalNotes: null }).medicalNotes,
+    ).toBe('Alergii: Penicilină');
+    expect(
+      older({ allergies: null, medicalNotes: 'Diabet' }).medicalNotes,
+    ).toBe('Diabet');
+    const { medicalNotes, ...noNotes } = patient;
+    expect(medicalNotes).not.toBeNull();
+    expect(
+      older({ ...noNotes, medicalNotes: undefined }).medicalNotes,
+    ).toBeNull();
   });
 
   it('round-trips a record without the text in the stored form', () => {

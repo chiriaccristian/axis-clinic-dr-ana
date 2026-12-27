@@ -21,7 +21,6 @@ type Values = Record<
   | 'email'
   | 'birthDate'
   | 'address'
-  | 'allergies'
   | 'medicalNotes'
   | 'photoConsentOn',
   string
@@ -35,7 +34,6 @@ function valuesOf(patient: Patient | null): Values {
     email: patient?.email ?? '',
     birthDate: patient?.birthDate ?? '',
     address: patient?.address ?? '',
-    allergies: patient?.allergies ?? '',
     medicalNotes: patient?.medicalNotes ?? '',
     photoConsentOn: patient?.photoConsentOn ?? '',
   };
@@ -123,13 +121,6 @@ function PatientForm({ patient }: { patient: Patient | null }) {
             autoComplete: 'off',
           })}
         </div>
-        <Field label={t('patients.field.allergies')}>
-          <textarea
-            className={`${inputClass} py-2`}
-            rows={2}
-            {...bind('allergies')}
-          />
-        </Field>
         <Field label={t('patients.field.medicalNotes')}>
           <textarea
             className={`${inputClass} py-2`}

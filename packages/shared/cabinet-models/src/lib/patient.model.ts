@@ -21,8 +21,10 @@ export interface PatientInput {
   birthDate: string | null;
   /** Home or residence address, as written on consent forms. */
   address: string | null;
-  allergies: string | null;
-  /** Conditions, treatments, anything medical worth knowing up front. */
+  /**
+   * Allergies, conditions, treatments: anything medical worth knowing up
+   * front, in one free text.
+   */
   medicalNotes: string | null;
   /**
    * When the patient signed the paper consent for clinical photos
@@ -99,9 +101,7 @@ export function parsePatientInput(
     return fail('invalid_birth_date');
   const address = optionalText(body['address'], 300);
   if (address === undefined) return fail('invalid_address');
-  const allergies = optionalText(body['allergies'], 2000);
-  if (allergies === undefined) return fail('invalid_allergies');
-  const medicalNotes = optionalText(body['medicalNotes'], 10000);
+  const medicalNotes = optionalText(body['medicalNotes'], 12000);
   if (medicalNotes === undefined) return fail('invalid_medical_notes');
   const photoConsentOn = optionalText(body['photoConsentOn'], 10);
   if (
@@ -116,7 +116,6 @@ export function parsePatientInput(
     email: email?.toLowerCase() ?? null,
     birthDate,
     address,
-    allergies,
     medicalNotes,
     photoConsentOn,
   });

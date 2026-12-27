@@ -19,7 +19,6 @@ describe('parsePatientInput', () => {
         email: null,
         birthDate: null,
         address: null,
-        allergies: null,
         medicalNotes: null,
         photoConsentOn: null,
       },
@@ -34,7 +33,6 @@ describe('parsePatientInput', () => {
         email: 'Ioana@Example.com',
         birthDate: '1990-02-28',
         address: ' Str. Exemplu nr. 1, Galați ',
-        allergies: 'Penicilină',
         medicalNotes: 'Hipertensiune',
         photoConsentOn: '2026-12-01',
       },
@@ -72,7 +70,9 @@ describe('parsePatientInput', () => {
     expect(code({ birthDate: 1990 })).toBe('invalid_birth_date');
     expect(code({ address: 'x'.repeat(301) })).toBe('invalid_address');
     expect(code({ address: 3 })).toBe('invalid_address');
-    expect(code({ allergies: 'x'.repeat(2001) })).toBe('invalid_allergies');
+    expect(code({ medicalNotes: 'x'.repeat(12001) })).toBe(
+      'invalid_medical_notes',
+    );
     expect(code({ medicalNotes: 1 })).toBe('invalid_medical_notes');
     expect(code({ photoConsentOn: '2026-02-30' })).toBe(
       'invalid_photo_consent',

@@ -304,8 +304,7 @@ export const ro = {
   'patients.field.email': 'E-mail',
   'patients.field.birthDate': 'Data nașterii',
   'patients.field.address': 'Domiciliu / reședință',
-  'patients.field.allergies': 'Alergii',
-  'patients.field.medicalNotes': 'Antecedente și note medicale',
+  'patients.field.medicalNotes': 'Alergii, antecedente și note medicale',
   'patients.field.photoConsentOn': 'Acord pentru fotografii',
   'patients.photoConsentHint':
     'Data la care pacientul a semnat pe hârtie acordul pentru fotografii clinice. Gol = fără acord, deci fără fotografii.',
@@ -328,7 +327,6 @@ export const ro = {
   'error.invalid_phone': 'Telefonul nu este valid.',
   'error.invalid_email': 'Adresa de e-mail nu este validă.',
   'error.invalid_birth_date': 'Data nașterii nu este validă.',
-  'error.invalid_allergies': 'Textul despre alergii este prea lung.',
   'error.invalid_medical_notes': 'Notele medicale sunt prea lungi.',
   'error.invalid_photo_type':
     'Formatul pozei nu este acceptat. Folosește JPEG sau PNG.',

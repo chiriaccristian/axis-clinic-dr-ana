@@ -9,6 +9,25 @@ import type { PatientInput } from '@org/cabinet-models';
 
 const VERSION = 'v1';
 
+/** Fields that older records may still hold. */
+interface LegacyFields {
+  /** Merged into medicalNotes since they became one field. */
+  allergies?: string | null;
+}
+
+/**
+ * Records saved while allergies had their own field show them at the top
+ * of the medical notes; the next save stores them there for good.
+ */
+function mergeAllergies(
+  allergies: string | null | undefined,
+  notes: string | null,
+): string | null {
+  if (!allergies) return notes;
+  const line = `Alergii: ${allergies}`;
+  return notes ? `${line}\n\n${notes}` : line;
+}
+
 /**
  * Reads CABINET_DATA_KEY: 32 random bytes in base64
  * (`openssl rand -base64 32`). Losing it loses every patient record, so
@@ -86,10 +105,12 @@ export class PatientCrypto {
       decipher.final(),
     ]).toString('utf8');
     // Records saved before a field existed read it as empty.
-    const record = JSON.parse(text) as Partial<PatientInput>;
+    const { allergies, ...record } = JSON.parse(text) as Partial<PatientInput> &
+      LegacyFields;
     return {
       ...record,
       address: record.address ?? null,
+      medicalNotes: mergeAllergies(allergies, record.medicalNotes ?? null),
       photoConsentOn: record.photoConsentOn ?? null,
     } as PatientInput;
   }

@@ -7,7 +7,6 @@ const input = {
   phone: null,
   email: null,
   birthDate: null,
-  allergies: null,
   medicalNotes: null,
   address: null,
   photoConsentOn: null,

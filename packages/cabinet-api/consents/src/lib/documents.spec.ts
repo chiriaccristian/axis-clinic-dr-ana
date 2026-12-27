@@ -300,7 +300,6 @@ describe('consent documents', () => {
         email: null,
         birthDate: null,
         address: null,
-        allergies: null,
         medicalNotes: null,
         photoConsentOn: null,
       })
