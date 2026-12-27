@@ -93,8 +93,8 @@ describe('parseConsentTemplateBody', () => {
     });
     expect(first.blocks[3]).toMatchObject({
       options: [
-        { id: 'da', refuses: false },
-        { id: 'nu', refuses: true },
+        { id: 'da', refuses: false, allowsPublishing: false },
+        { id: 'nu', refuses: true, allowsPublishing: false },
       ],
     });
     expect(second.blocks[1]).toMatchObject({

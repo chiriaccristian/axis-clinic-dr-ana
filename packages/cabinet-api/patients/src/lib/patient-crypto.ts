@@ -13,6 +13,8 @@ const VERSION = 'v1';
 interface LegacyFields {
   /** Merged into medicalNotes since they became one field. */
   allergies?: string | null;
+  /** The paper photo consent date, dropped: the signed forms tell now. */
+  photoConsentOn?: string | null;
 }
 
 /**
@@ -105,13 +107,14 @@ export class PatientCrypto {
       decipher.final(),
     ]).toString('utf8');
     // Records saved before a field existed read it as empty.
-    const { allergies, ...record } = JSON.parse(text) as Partial<PatientInput> &
-      LegacyFields;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { allergies, photoConsentOn, ...record } = JSON.parse(
+      text,
+    ) as Partial<PatientInput> & LegacyFields;
     return {
       ...record,
       address: record.address ?? null,
       medicalNotes: mergeAllergies(allergies, record.medicalNotes ?? null),
-      photoConsentOn: record.photoConsentOn ?? null,
     } as PatientInput;
   }
 

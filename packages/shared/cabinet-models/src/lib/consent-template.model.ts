@@ -22,6 +22,12 @@ export interface ConsentOption {
   label: string;
   /** Picking it refuses the procedure: no post-procedure sheet follows. */
   refuses: boolean;
+  /**
+   * Picking it lets the practice publish the patient's images (e.g. on
+   * Instagram). A choice with such an option is the image-use question;
+   * any other option of it means no.
+   */
+  allowsPublishing: boolean;
 }
 
 interface Filled {
@@ -141,6 +147,7 @@ function options(value: unknown): ConsentOption[] {
       id: id(option['id'], seen),
       label: check(requiredText(option['label'], 200)),
       refuses: option['refuses'] === true,
+      allowsPublishing: option['allowsPublishing'] === true,
     };
   });
 }

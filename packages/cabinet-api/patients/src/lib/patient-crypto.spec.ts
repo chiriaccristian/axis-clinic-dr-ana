@@ -13,7 +13,6 @@ const patient: PatientInput = {
   birthDate: '1990-01-01',
   address: 'Str. Exemplu nr. 1',
   medicalNotes: 'Alergii: penicilină',
-  photoConsentOn: null,
 };
 
 describe('readDataKey', () => {
@@ -38,11 +37,10 @@ describe('words', () => {
 describe('PatientCrypto', () => {
   const crypto = new PatientCrypto(randomBytes(32));
 
-  it('reads a record saved before the photo consent field as without consent', () => {
-    const { photoConsentOn, ...older } = patient;
-    expect(photoConsentOn).toBeNull();
+  it('drops the old paper photo consent date of older records', () => {
+    const older = { ...patient, photoConsentOn: '2026-12-01' };
     const stored = crypto.encrypt(older as PatientInput, tenant, id);
-    expect(crypto.decrypt(stored, tenant, id).photoConsentOn).toBeNull();
+    expect(crypto.decrypt(stored, tenant, id)).toEqual(patient);
   });
 
   it('reads a record saved before the address field as without address', () => {

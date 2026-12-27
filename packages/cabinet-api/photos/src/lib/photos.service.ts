@@ -61,16 +61,17 @@ export class PhotosService {
     return photos;
   }
 
-  /** Only with the paper consent on file, and within the per-patient limit. */
+  /**
+   * Within the per-patient limit. Clinical photos belong to the medical
+   * record; publishing them is a separate answer on the signed forms.
+   */
   async requestUpload(
     actor: Actor,
     patientId: string,
     request: PhotoUploadRequest,
   ): Promise<PhotoUpload> {
-    const consent = await this.patients.photoConsent(actor.tenantId, patientId);
-    if (consent === undefined) throw notFound();
-    if (consent === null)
-      throw new HttpError(409, 'photo_consent_missing', 'No photo consent');
+    if (!(await this.patients.exists(actor.tenantId, patientId)))
+      throw notFound();
     const [{ total }] = await this.db
       .select({ total: count() })
       .from(patientPhotos)

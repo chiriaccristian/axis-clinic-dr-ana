@@ -191,6 +191,33 @@ export function missingAnswers(
     .map((b) => b.id);
 }
 
+/**
+ * The patient's answer to the image-use question: true when it picked an
+ * option that allows publishing, false for another option, null when the
+ * form has no such question or it is still unanswered.
+ */
+export function allowsPublishing(
+  body: ConsentTemplateBody,
+  answers: ConsentAnswers,
+): boolean | null {
+  for (const b of answerableBlocks(body)) {
+    if (b.type !== 'choice' || !b.options.some((o) => o.allowsPublishing))
+      continue;
+    const picked = b.options.find((o) => o.id === answers[b.id]);
+    if (picked) return picked.allowsPublishing;
+  }
+  return null;
+}
+
+/** Where the record shows whether images may be published. */
+export interface ImageConsent {
+  allowed: boolean;
+  /** The signed form the answer comes from. */
+  documentId: string;
+  templateName: string;
+  signedAt: string;
+}
+
 /** Whether an answer picked an option that refuses the procedure. */
 export function isRefused(
   body: ConsentTemplateBody,

@@ -9,6 +9,7 @@ import {
 } from '@org/cabinet-api-data';
 import type { PatientsService } from '@org/cabinet-api-patients';
 import {
+  allowsPublishing,
   dateKey,
   isRefused,
   missingAnswers,
@@ -22,9 +23,10 @@ import {
   type ConsentSection,
   type ConsentStatus,
   type ConsentTemplateBody,
+  type ImageConsent,
   type Role,
 } from '@org/cabinet-models';
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { ConsentCrypto } from './consent-crypto';
 import type { SignaturesService } from './signatures.service';
@@ -150,6 +152,62 @@ export class DocumentsService {
       signedAt: doc.signedAt?.toISOString() ?? null,
       completedAt: doc.completedAt?.toISOString() ?? null,
     }));
+  }
+
+  /**
+   * Whether the patient's images may be published, from the newest form
+   * whose consent part is signed and that asks the image-use question.
+   * null when no such form exists yet; undefined for an unknown patient.
+   * Audited as a read of the form the answer comes from.
+   */
+  async imageConsent(
+    actor: ConsentActor,
+    patientId: string,
+  ): Promise<ImageConsent | null | undefined> {
+    if (!(await this.patients.exists(actor.tenantId, patientId)))
+      return undefined;
+    const rows = await this.db
+      .select({
+        doc: consentDocuments,
+        body: consentTemplateVersions.body,
+        name: consentTemplates.name,
+      })
+      .from(consentDocuments)
+      .innerJoin(
+        consentTemplateVersions,
+        eq(consentTemplateVersions.id, consentDocuments.templateVersionId),
+      )
+      .innerJoin(
+        consentTemplates,
+        eq(consentTemplates.id, consentTemplateVersions.templateId),
+      )
+      .where(
+        and(
+          eq(consentDocuments.tenantId, actor.tenantId),
+          eq(consentDocuments.patientId, patientId),
+          // Set once the consent part is signed (signed, refused, completed).
+          isNotNull(consentDocuments.signedAt),
+        ),
+      )
+      .orderBy(
+        desc(consentDocuments.signedAt),
+        desc(consentDocuments.createdAt),
+      );
+    for (const { doc, body, name } of rows) {
+      const answers = JSON.parse(
+        this.crypto.open(doc.answers, this.binding(actor.tenantId, doc.id)),
+      ) as ConsentAnswers;
+      const allowed = allowsPublishing(body as ConsentTemplateBody, answers);
+      if (allowed === null) continue;
+      await this.record(actor, 'read', doc.id);
+      return {
+        allowed,
+        documentId: doc.id,
+        templateName: name,
+        signedAt: (doc.signedAt as Date).toISOString(),
+      };
+    }
+    return null;
   }
 
   /** Starts a form on the latest version of an active template. */

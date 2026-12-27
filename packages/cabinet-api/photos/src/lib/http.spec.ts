@@ -67,8 +67,7 @@ describe('photo routes', () => {
   let doctor: Agent;
   let otherDoctor: Agent;
   let tenantId: string;
-  let withConsent: string;
-  let withoutConsent: string;
+  let patientId: string;
   const storage = new FakeStorage();
 
   async function login(email: string): Promise<Agent> {
@@ -128,59 +127,54 @@ describe('photo routes', () => {
     const me = (await doctor.get('/api/auth/me')).body.data;
     tenantId = me.tenantId;
     const actor = { tenantId, userId: me.id };
-    withConsent = (
-      await patients.create(actor, { ...person, photoConsentOn: '2026-12-01' })
-    ).id;
-    withoutConsent = (
-      await patients.create(actor, { ...person, photoConsentOn: null })
-    ).id;
+    patientId = (await patients.create(actor, person)).id;
   });
 
   afterAll(() => close());
 
   it('needs a session', async () => {
-    await request(app).get(`/api/patients/${withConsent}/photos`).expect(401);
+    await request(app).get(`/api/patients/${patientId}/photos`).expect(401);
   });
 
   it('uploads with a signed link, under ids only, and audits', async () => {
     const asked = await doctor
-      .post(`/api/patients/${withConsent}/photos`)
+      .post(`/api/patients/${patientId}/photos`)
       .send({ contentType: 'image/jpeg', sizeBytes: 5000 })
       .expect(201);
     const { id, uploadUrl } = asked.body.data;
     expect(uploadUrl).toBe(
-      `https://upload.test/${tenantId}/${withConsent}/${id}.jpg?type=image/jpeg`,
+      `https://upload.test/${tenantId}/${patientId}/${id}.jpg?type=image/jpeg`,
     );
     // Not listed until the upload is confirmed.
     expect(
-      (await doctor.get(`/api/patients/${withConsent}/photos`)).body.data,
+      (await doctor.get(`/api/patients/${patientId}/photos`)).body.data,
     ).toEqual([]);
     const missing = await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(400);
     expect(missing.body.error.code).toBe('upload_missing');
 
-    storage.objects.set(`${tenantId}/${withConsent}/${id}.jpg`, {
+    storage.objects.set(`${tenantId}/${patientId}/${id}.jpg`, {
       sizeBytes: 4800,
       contentType: 'image/jpeg',
     });
     const confirmed = await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(200);
     expect(confirmed.body.data).toEqual({
       id,
       contentType: 'image/jpeg',
       sizeBytes: 4800,
       takenAt: expect.any(String),
-      url: `https://view.test/${tenantId}/${withConsent}/${id}.jpg`,
+      url: `https://view.test/${tenantId}/${patientId}/${id}.jpg`,
     });
     // Confirming twice is harmless.
     await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(200);
 
     const list = await doctor
-      .get(`/api/patients/${withConsent}/photos`)
+      .get(`/api/patients/${patientId}/photos`)
       .expect(200);
     expect(list.body.data.map((p: { id: string }) => p.id)).toEqual([id]);
     const history = await new AuditRepository(db).history(
@@ -191,45 +185,33 @@ describe('photo routes', () => {
     expect(history.map((h) => h.action)).toEqual(['create', 'read']);
   });
 
-  it('refuses photos without the paper consent', async () => {
-    const refused = await doctor
-      .post(`/api/patients/${withoutConsent}/photos`)
-      .send({ contentType: 'image/jpeg', sizeBytes: 100 })
-      .expect(409);
-    expect(refused.body.error.code).toBe('photo_consent_missing');
-  });
-
   it('refuses a bad request and a file that does not match it', async () => {
     const bad = await doctor
-      .post(`/api/patients/${withConsent}/photos`)
+      .post(`/api/patients/${patientId}/photos`)
       .send({ contentType: 'application/pdf', sizeBytes: 100 })
       .expect(400);
     expect(bad.body.error.code).toBe('invalid_photo_type');
 
-    const { id, path } = await upload(withConsent, 1000);
+    const { id, path } = await upload(patientId, 1000);
     storage.objects.set(path, { sizeBytes: 9999, contentType: 'image/jpeg' });
     const invalid = await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(400);
     expect(invalid.body.error.code).toBe('upload_invalid');
     expect(storage.objects.has(path)).toBe(false);
     await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(404);
   });
 
   it('deletes a photo with its file', async () => {
-    const { id, path } = await upload(withConsent);
+    const { id, path } = await upload(patientId);
     await doctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(200);
-    await doctor
-      .delete(`/api/patients/${withConsent}/photos/${id}`)
-      .expect(204);
+    await doctor.delete(`/api/patients/${patientId}/photos/${id}`).expect(204);
     expect(storage.removed).toContain(path);
-    await doctor
-      .delete(`/api/patients/${withConsent}/photos/${id}`)
-      .expect(404);
+    await doctor.delete(`/api/patients/${patientId}/photos/${id}`).expect(404);
     const history = await new AuditRepository(db).history(
       tenantId,
       'photo',
@@ -239,21 +221,21 @@ describe('photo routes', () => {
   });
 
   it('keeps each practice to its own patients and photos', async () => {
-    const { id } = await upload(withConsent);
-    await otherDoctor.get(`/api/patients/${withConsent}/photos`).expect(404);
+    const { id } = await upload(patientId);
+    await otherDoctor.get(`/api/patients/${patientId}/photos`).expect(404);
     await otherDoctor
-      .post(`/api/patients/${withConsent}/photos`)
+      .post(`/api/patients/${patientId}/photos`)
       .send({ contentType: 'image/jpeg', sizeBytes: 100 })
       .expect(404);
     await otherDoctor
-      .post(`/api/patients/${withConsent}/photos/${id}/confirm`)
+      .post(`/api/patients/${patientId}/photos/${id}/confirm`)
       .expect(404);
     await otherDoctor
-      .delete(`/api/patients/${withConsent}/photos/${id}`)
+      .delete(`/api/patients/${patientId}/photos/${id}`)
       .expect(404);
     await doctor.get('/api/patients/not-a-uuid/photos').expect(404);
     await doctor
-      .delete(`/api/patients/${withConsent}/photos/not-a-uuid`)
+      .delete(`/api/patients/${patientId}/photos/not-a-uuid`)
       .expect(404);
   });
 
@@ -266,14 +248,14 @@ describe('photo routes', () => {
     const rows = Array.from({ length: MAX_PHOTOS_PER_PATIENT }, () => ({
       id: randomUUID(),
       tenantId,
-      patientId: withConsent,
+      patientId,
       objectPath: 'x',
       contentType: 'image/jpeg',
       sizeBytes: 1,
     }));
     await db.insert(patientPhotos).values(rows);
     const full = await doctor
-      .post(`/api/patients/${withConsent}/photos`)
+      .post(`/api/patients/${patientId}/photos`)
       .send({ contentType: 'image/png', sizeBytes: 100 })
       .expect(409);
     expect(full.body.error.code).toBe('too_many_photos');
@@ -295,7 +277,7 @@ describe('photo routes', () => {
       .send({ credential: 'doctor@example.com' })
       .expect(200);
     const off = await agent
-      .get(`/api/patients/${withConsent}/photos`)
+      .get(`/api/patients/${patientId}/photos`)
       .expect(503);
     expect(off.body.error.code).toBe('photos_unavailable');
   });

@@ -9,7 +9,6 @@ const input = {
   birthDate: null,
   medicalNotes: null,
   address: null,
-  photoConsentOn: null,
 };
 
 describe('patientsApi', () => {

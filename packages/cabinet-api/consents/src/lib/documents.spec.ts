@@ -60,7 +60,7 @@ const form = {
             stage: 'before',
             required: true,
             options: [
-              { id: 'da', label: 'DA' },
+              { id: 'da', label: 'DA', allowsPublishing: true },
               { id: 'nu', label: 'NU' },
             ],
           },
@@ -181,6 +181,7 @@ describe('consent documents', () => {
   let templateId: string;
   let actor: { tenantId: string; userId: string; role: 'owner' };
   let pdfs: ConsentPdfService;
+  let patients: PatientsService;
   const mail: CopyEmail[] = [];
   const logged: string[] = [];
   let mailFails = false;
@@ -194,9 +195,9 @@ describe('consent documents', () => {
     return agent;
   }
 
-  async function start(): Promise<string> {
+  async function start(patient = patientId): Promise<string> {
     const created = await doctor
-      .post(`/api/patients/${patientId}/consents`)
+      .post(`/api/patients/${patient}/consents`)
       .send({ templateId })
       .expect(201);
     return created.body.data.id;
@@ -210,9 +211,13 @@ describe('consent documents', () => {
     agent.post(`/api/consents/${id}/doctor-signature`);
 
   /** The patient signs both pages of step 1, then the doctor signs once. */
-  async function signConsent(id: string, decision: 'acord' | 'refuz') {
+  async function signConsent(
+    id: string,
+    decision: 'acord' | 'refuz',
+    images: 'da' | 'nu' = 'da',
+  ) {
     await answer(id, 'before', {
-      'img-acord': 'da',
+      'img-acord': images,
       decizie: decision,
       plan: '-',
     }).expect(200);
@@ -241,10 +246,7 @@ describe('consent documents', () => {
     const options = { secureCookies: false, googleClientId: 'id' };
     const crypto = new ConsentCrypto(randomBytes(32));
     const signatures = new SignaturesService(db, crypto);
-    const patients = new PatientsService(
-      db,
-      new PatientCrypto(randomBytes(32)),
-    );
+    patients = new PatientsService(db, new PatientCrypto(randomBytes(32)));
     // Saturday 26 Dec 2026, 23:30 in Bucharest.
     documents = new DocumentsService(
       db,
@@ -301,7 +303,6 @@ describe('consent documents', () => {
         birthDate: null,
         address: null,
         medicalNotes: null,
-        photoConsentOn: null,
       })
     ).id;
     templateId = (
@@ -675,5 +676,48 @@ describe('consent documents', () => {
     await expect(offline.send(actor, fourth)).rejects.toMatchObject({
       code: 'mail_not_configured',
     });
+  });
+
+  it('tells from the newest signed form whether images may be published', async () => {
+    const other = (
+      await patients.create(actor, {
+        lastName: 'Ionescu',
+        firstName: 'Maria',
+        phone: null,
+        email: null,
+        birthDate: null,
+        address: null,
+        medicalNotes: null,
+      })
+    ).id;
+    const consent = () =>
+      doctor.get(`/api/patients/${other}/image-consent`).expect(200);
+    expect((await consent()).body.data).toBeNull();
+    const first = await start(other);
+    await answer(first, 'before', { 'img-acord': 'nu' }).expect(200);
+    // A draft does not count yet.
+    expect((await consent()).body.data).toBeNull();
+    await signConsent(first, 'acord', 'nu');
+    expect((await consent()).body.data).toMatchObject({
+      allowed: false,
+      documentId: first,
+      templateName: 'Formular test',
+    });
+    const second = await start(other);
+    await signConsent(second, 'refuz', 'da');
+    const latest = (await consent()).body.data;
+    expect(latest).toMatchObject({ allowed: true, documentId: second });
+    expect(new Date(latest.signedAt).toISOString()).toBe(latest.signedAt);
+    const history = await new AuditRepository(db).history(
+      actor.tenantId,
+      'consent',
+      second,
+    );
+    expect(history.map((h) => h.action)).toContain('read');
+    await otherDoctor.get(`/api/patients/${other}/image-consent`).expect(404);
+    await doctor.get('/api/patients/abc/image-consent').expect(404);
+    expect(
+      (await request(app).get(`/api/patients/${other}/image-consent`)).status,
+    ).toBe(401);
   });
 });

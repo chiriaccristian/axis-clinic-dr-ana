@@ -29,6 +29,11 @@ describe('consentsApi', () => {
     ]);
   });
 
+  it('asks whether images may be published', async () => {
+    await consentsApi.imageConsent('p1');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/patients/p1/image-consent');
+  });
+
   it('starts, fills, signs and discards a patient form', async () => {
     await consentsApi.forPatient('p1');
     await consentsApi.start('p1', 't1');

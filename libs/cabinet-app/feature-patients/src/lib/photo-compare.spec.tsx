@@ -25,7 +25,7 @@ function renderPhotos(list = photos) {
     }),
   );
   const router = createMemoryRouter(
-    [{ path: '/', element: <PatientPhotos patientId="p1" hasConsent /> }],
+    [{ path: '/', element: <PatientPhotos patientId="p1" /> }],
     { initialEntries: ['/'] },
   );
   render(<RouterProvider router={router} />);

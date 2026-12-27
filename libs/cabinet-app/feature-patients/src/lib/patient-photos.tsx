@@ -2,7 +2,6 @@ import { photosApi } from '@org/cabinet-app-data-access';
 import { formatShortDate, formatTime, t } from '@org/cabinet-app-util-i18n';
 import { PHOTO_TYPES, type PatientPhoto } from '@org/cabinet-models';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { PhotoCompare } from './photo-compare';
 import { shrinkForUpload } from './photo-shrink';
 import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
@@ -20,13 +19,7 @@ const allowed = (type: string) =>
  * the browser, location data removed), see them, delete them. Without the
  * paper consent date, nothing can be added.
  */
-export function PatientPhotos({
-  patientId,
-  hasConsent,
-}: {
-  patientId: string;
-  hasConsent: boolean;
-}) {
+export function PatientPhotos({ patientId }: { patientId: string }) {
   const [state, setState] = useState<Load>({ status: 'loading' });
   const [progress, setProgress] = useState<{ done: number; total: number }>();
   const [error, setError] = useState<string | null>(null);
@@ -113,54 +106,42 @@ export function PatientPhotos({
       <h2 id="photos-title" className="font-serif text-[24px] text-wine">
         {t('photos.title')}
       </h2>
-      {!hasConsent ? (
-        <p className="mt-3 rounded-2xl border border-line bg-ivory p-4 text-ink">
-          {t('photos.needConsent')}{' '}
-          <Link
-            to={`/patients/${patientId}/edit`}
-            className="text-wine underline"
-          >
-            {t('patients.edit')}
-          </Link>
-        </p>
-      ) : (
-        <div className="mt-3 flex flex-wrap gap-3">
-          <button
-            type="button"
-            className={`${primaryButton} flex-1 sm:flex-none`}
-            disabled={busy}
-            onClick={() => camera.current?.click()}
-          >
-            {t('photos.take')}
-          </button>
-          <button
-            type="button"
-            className={`${secondaryButton} flex-1 sm:flex-none`}
-            disabled={busy}
-            onClick={() => gallery.current?.click()}
-          >
-            {t('photos.pick')}
-          </button>
-          <input
-            ref={camera}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            aria-label={t('photos.take')}
-            onChange={add}
-          />
-          <input
-            ref={gallery}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            aria-label={t('photos.pick')}
-            onChange={add}
-          />
-        </div>
-      )}
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button
+          type="button"
+          className={`${primaryButton} flex-1 sm:flex-none`}
+          disabled={busy}
+          onClick={() => camera.current?.click()}
+        >
+          {t('photos.take')}
+        </button>
+        <button
+          type="button"
+          className={`${secondaryButton} flex-1 sm:flex-none`}
+          disabled={busy}
+          onClick={() => gallery.current?.click()}
+        >
+          {t('photos.pick')}
+        </button>
+        <input
+          ref={camera}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          aria-label={t('photos.take')}
+          onChange={add}
+        />
+        <input
+          ref={gallery}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          aria-label={t('photos.pick')}
+          onChange={add}
+        />
+      </div>
       {progress && (
         <p className="mt-3 text-muted" role="status">
           {t('photos.uploading', {
