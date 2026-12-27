@@ -104,8 +104,6 @@ export const ro = {
   'history.noProcedure': 'Fără procedură trecută',
   'history.upcoming': 'Urmează',
   'photos.title': 'Fotografii',
-  'photos.needConsent':
-    'Pacientul nu are trecută data acordului pentru fotografii. Adaug-o în fișă după ce semnează pe hârtie.',
   'photos.take': 'Fă o fotografie',
   'photos.pick': 'Alege din galerie',
   'photos.uploading': 'Se încarcă fotografia {current} din {total}…',
@@ -305,11 +303,12 @@ export const ro = {
   'patients.field.birthDate': 'Data nașterii',
   'patients.field.address': 'Domiciliu / reședință',
   'patients.field.medicalNotes': 'Alergii, antecedente și note medicale',
-  'patients.field.photoConsentOn': 'Acord pentru fotografii',
-  'patients.photoConsentHint':
-    'Data la care pacientul a semnat pe hârtie acordul pentru fotografii clinice. Gol = fără acord, deci fără fotografii.',
-  'patients.photoConsentSigned': 'semnat pe hârtie la {date}',
-  'patients.photoConsentNone': 'nesemnat (nu se fac fotografii)',
+  'patients.imageConsent': 'Postare imagini pe Instagram',
+  'patients.imageConsentYes': 'Da, are acord',
+  'patients.imageConsentNo': 'Nu are acord',
+  'patients.imageConsentFrom': 'din „{form}”, semnat la {date}',
+  'patients.imageConsentNone':
+    'Nu se știe încă: niciun formular de consimțământ semnat',
   'patients.delete': 'Șterge pacientul',
   'patients.deleteTitle': 'Ștergi pacientul?',
   'patients.deleteIntro':
@@ -331,14 +330,12 @@ export const ro = {
   'error.invalid_photo_type':
     'Formatul pozei nu este acceptat. Folosește JPEG sau PNG.',
   'error.invalid_photo_size': 'Fotografia este prea mare (maximum 15 MB).',
-  'error.photo_consent_missing': 'Pacientul nu are acord pentru fotografii.',
   'error.too_many_photos': 'Pacientul are deja numărul maxim de fotografii.',
   'error.upload_failed': 'Fotografia nu s-a putut trimite. Încearcă din nou.',
   'error.upload_missing': 'Fotografia nu a ajuns. Încearcă din nou.',
   'error.upload_invalid':
     'Fotografia primită nu se potrivește. Încearcă din nou.',
   'error.photos_unavailable': 'Fotografiile nu sunt încă pornite pe server.',
-  'error.invalid_photo_consent': 'Data acordului nu este validă.',
   'error.invalid_query': 'Căutarea nu este validă.',
   'agenda.add': 'Programare nouă',
   'agenda.edit': 'Editează programarea',

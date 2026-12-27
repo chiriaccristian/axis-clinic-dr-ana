@@ -1,4 +1,5 @@
 import {
+  allowsPublishing,
   isRefused,
   missingAnswers,
   parseConsentAnswers,
@@ -193,6 +194,49 @@ describe('missingAnswers and isRefused', () => {
     expect(isRefused(form(), { decizie: 'refuz' })).toBe(true);
     expect(isRefused(form(), { decizie: 'acord' })).toBe(false);
     expect(signatureBlocks(form()).map((b) => b.id)).toEqual(['semn']);
+  });
+});
+
+describe('allowsPublishing', () => {
+  const images = (): ConsentTemplateBody => {
+    const parsed = parseConsentTemplateBody({
+      sections: [
+        {
+          id: 'imagini',
+          title: 'Imagini',
+          blocks: [
+            {
+              type: 'choice',
+              id: 'tip',
+              label: 'Tip',
+              by: 'patient',
+              stage: 'before',
+              options: [{ id: 'a', label: 'A' }],
+            },
+            {
+              type: 'choice',
+              id: 'acord',
+              label: 'Acord',
+              by: 'patient',
+              stage: 'before',
+              options: [
+                { id: 'da', label: 'DA', allowsPublishing: true },
+                { id: 'nu', label: 'NU' },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    if (!parsed.ok) throw new Error(parsed.code);
+    return parsed.value;
+  };
+
+  it('reads the image-use answer, or null without one', () => {
+    expect(allowsPublishing(images(), { acord: 'da', tip: 'a' })).toBe(true);
+    expect(allowsPublishing(images(), { acord: 'nu' })).toBe(false);
+    expect(allowsPublishing(images(), { tip: 'a' })).toBeNull();
+    expect(allowsPublishing(form(), { decizie: 'acord' })).toBeNull();
   });
 });
 

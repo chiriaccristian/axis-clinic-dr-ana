@@ -26,11 +26,6 @@ export interface PatientInput {
    * front, in one free text.
    */
   medicalNotes: string | null;
-  /**
-   * When the patient signed the paper consent for clinical photos
-   * (YYYY-MM-DD); null = no consent, so no photos may be taken.
-   */
-  photoConsentOn: string | null;
 }
 
 export interface Patient extends PatientInput {
@@ -103,12 +98,6 @@ export function parsePatientInput(
   if (address === undefined) return fail('invalid_address');
   const medicalNotes = optionalText(body['medicalNotes'], 12000);
   if (medicalNotes === undefined) return fail('invalid_medical_notes');
-  const photoConsentOn = optionalText(body['photoConsentOn'], 10);
-  if (
-    photoConsentOn === undefined ||
-    (photoConsentOn !== null && !isPastDate(photoConsentOn, today))
-  )
-    return fail('invalid_photo_consent');
   return ok({
     lastName,
     firstName,
@@ -117,6 +106,5 @@ export function parsePatientInput(
     birthDate,
     address,
     medicalNotes,
-    photoConsentOn,
   });
 }

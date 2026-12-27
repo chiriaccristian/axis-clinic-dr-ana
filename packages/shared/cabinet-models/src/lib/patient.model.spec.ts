@@ -20,7 +20,6 @@ describe('parsePatientInput', () => {
         birthDate: null,
         address: null,
         medicalNotes: null,
-        photoConsentOn: null,
       },
     });
   });
@@ -34,7 +33,6 @@ describe('parsePatientInput', () => {
         birthDate: '1990-02-28',
         address: ' Str. Exemplu nr. 1, Galați ',
         medicalNotes: 'Hipertensiune',
-        photoConsentOn: '2026-12-01',
       },
       today,
     );
@@ -44,7 +42,6 @@ describe('parsePatientInput', () => {
         email: 'ioana@example.com',
         birthDate: '1990-02-28',
         address: 'Str. Exemplu nr. 1, Galați',
-        photoConsentOn: '2026-12-01',
       },
     });
   });
@@ -74,12 +71,5 @@ describe('parsePatientInput', () => {
       'invalid_medical_notes',
     );
     expect(code({ medicalNotes: 1 })).toBe('invalid_medical_notes');
-    expect(code({ photoConsentOn: '2026-02-30' })).toBe(
-      'invalid_photo_consent',
-    );
-    expect(code({ photoConsentOn: '2999-01-01' })).toBe(
-      'invalid_photo_consent',
-    );
-    expect(code({ photoConsentOn: 5 })).toBe('invalid_photo_consent');
   });
 });

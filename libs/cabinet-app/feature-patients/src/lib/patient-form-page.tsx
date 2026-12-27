@@ -21,8 +21,7 @@ type Values = Record<
   | 'email'
   | 'birthDate'
   | 'address'
-  | 'medicalNotes'
-  | 'photoConsentOn',
+  | 'medicalNotes',
   string
 >;
 
@@ -35,7 +34,6 @@ function valuesOf(patient: Patient | null): Values {
     birthDate: patient?.birthDate ?? '',
     address: patient?.address ?? '',
     medicalNotes: patient?.medicalNotes ?? '',
-    photoConsentOn: patient?.photoConsentOn ?? '',
   };
 }
 
@@ -128,14 +126,6 @@ function PatientForm({ patient }: { patient: Patient | null }) {
             {...bind('medicalNotes')}
           />
         </Field>
-        <div>
-          {text('photoConsentOn', 'patients.field.photoConsentOn', {
-            type: 'date',
-          })}
-          <p className="mt-1 text-[14px] text-muted">
-            {t('patients.photoConsentHint')}
-          </p>
-        </div>
         <ErrorNote code={error} />
         <div className="flex gap-3 pt-2">
           <button

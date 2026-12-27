@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -32,7 +33,6 @@ const ioana = {
   birthDate: '1990-12-23',
   address: 'Str. Exemplu nr. 1, Galați',
   medicalNotes: 'Alergii: penicilină\nTratament zilnic',
-  photoConsentOn: '2026-12-01',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 };
@@ -50,6 +50,9 @@ function serve(routes: Record<string, Handler>) {
     const key = `${init?.method ?? 'GET'} ${String(input)}`;
     const handler =
       routes[key] ??
+      (/^GET \/api\/patients\/[^/]+\/image-consent$/.test(key)
+        ? () => json(200, { data: null })
+        : undefined) ??
       (/^GET \/api\/patients\/[^/]+\/(photos|appointments|consents)$/.test(
         key,
       ) || key === 'GET /api/consent-templates'
@@ -170,7 +173,18 @@ describe('PatientsPage', () => {
 
 describe('PatientDetailPage', () => {
   it('shows the record with the medical notes and the age', async () => {
-    serve({ 'GET /api/patients/p1': () => json(200, { data: ioana }) });
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/image-consent': () =>
+        json(200, {
+          data: {
+            allowed: true,
+            documentId: 'c1',
+            templateName: 'Toxină botulinică',
+            signedAt: '2026-12-26T22:30:00.000Z',
+          },
+        }),
+    });
     renderAt('/patients/p1');
     expect(
       await screen.findByRole('heading', { name: 'Popescu Ioana' }),
@@ -183,7 +197,11 @@ describe('PatientDetailPage', () => {
     expect(screen.getByText(/Alergii: penicilină/)).toBeTruthy();
     expect(screen.queryByText('Alergii')).toBeNull();
     expect(screen.getByText('Str. Exemplu nr. 1, Galați')).toBeTruthy();
-    expect(screen.getByText('semnat pe hârtie la 01.12.2026')).toBeTruthy();
+    expect(await screen.findByText('Da, are acord')).toBeTruthy();
+    // Signed past midnight in Bucharest: the 27th.
+    expect(
+      screen.getByText('din „Toxină botulinică”, semnat la 27.12.2026'),
+    ).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Editează' }).getAttribute('href'),
     ).toBe('/patients/p1/edit');
@@ -199,14 +217,49 @@ describe('PatientDetailPage', () => {
             email: null,
             address: null,
             medicalNotes: null,
-            photoConsentOn: null,
           },
         }),
     });
     renderAt('/patients/p2');
     await screen.findByRole('heading', { name: 'Popa Andrei' });
     expect(screen.getAllByText('—')).toHaveLength(5);
-    expect(screen.getByText('nesemnat (nu se fac fotografii)')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Nu se știe încă: niciun formular de consimțământ semnat',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('shows a refusal to publish images, or why it is unknown', async () => {
+    let answer = json(200, {
+      data: {
+        allowed: false,
+        documentId: 'c1',
+        templateName: 'Augmentare buze',
+        signedAt: '2026-12-20T10:00:00.000Z',
+      },
+    });
+    serve({
+      'GET /api/patients/p1': () => json(200, { data: ioana }),
+      'GET /api/patients/p1/image-consent': () => answer,
+    });
+    renderAt('/patients/p1');
+    expect(await screen.findByText('Nu are acord')).toBeTruthy();
+    cleanup();
+    answer = fail('internal_error', 500);
+    renderAt('/patients/p1');
+    expect(
+      await screen.findByText('Postare imagini pe Instagram'),
+    ).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('alert')
+          .some(
+            (a) => a.textContent === 'A apărut o eroare. Încearcă din nou.',
+          ),
+      ).toBe(true),
+    );
   });
 
   it('says when the patient is not found', async () => {
@@ -368,7 +421,6 @@ describe('patient form', () => {
       birthDate: '1990-12-23',
       address: 'Str. Exemplu nr. 1, Galați',
       medicalNotes: 'Hipertensiune',
-      photoConsentOn: null,
     });
   });
 
@@ -403,9 +455,10 @@ describe('patient form', () => {
     );
     expect(sent('PUT', '/api/patients/p1')).toMatchObject({
       medicalNotes: 'Alergii: penicilină\nTratament zilnic',
-      // The consent date is kept on edit.
-      photoConsentOn: '2026-12-01',
     });
+    expect(sent('PUT', '/api/patients/p1')).not.toHaveProperty(
+      'photoConsentOn',
+    );
   });
 
   it('cancels an edit back to the record', async () => {

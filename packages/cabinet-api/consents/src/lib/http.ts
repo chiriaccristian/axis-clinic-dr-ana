@@ -46,6 +46,8 @@ function ownerOf(res: Response): SignatureOwner {
  *   PUT /consent-templates/:id/active { active };
  * and for the forms filled for patients:
  *   GET/POST /patients/:id/consents ({ templateId } starts one),
+ *   GET /patients/:id/image-consent (may images be published: the answer
+ *   of the newest signed form that asks, or null),
  *   GET/DELETE /consents/:id (delete: only an unsigned draft),
  *   PUT /consents/:id/answers { stage, answers },
  *   POST /consents/:id/signatures { blockId, image } (the patient, one
@@ -72,6 +74,7 @@ export function createConsentsRouter(
       '/consent-templates',
       '/consents',
       '/patients/:id/consents',
+      '/patients/:id/image-consent',
     ],
     requireUser,
   );
@@ -137,6 +140,16 @@ export function createConsentsRouter(
     handle(async (req, res) => {
       const id = uuidParam(req.params['id']);
       res.json({ data: found(await documents.list(actorOf(res), id)) });
+    }),
+  );
+  router.get(
+    '/patients/:id/image-consent',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const consent = await documents.imageConsent(actorOf(res), id);
+      if (consent === undefined)
+        throw new HttpError(404, 'not_found', 'Not found');
+      res.json({ data: consent });
     }),
   );
   router.post(

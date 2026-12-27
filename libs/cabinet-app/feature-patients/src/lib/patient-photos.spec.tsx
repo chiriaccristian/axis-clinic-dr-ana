@@ -33,12 +33,12 @@ function serve(routes: Record<string, Handler>) {
   });
 }
 
-function renderPhotos(hasConsent = true) {
+function renderPhotos() {
   const router = createMemoryRouter(
     [
       {
         path: '/',
-        element: <PatientPhotos patientId="p1" hasConsent={hasConsent} />,
+        element: <PatientPhotos patientId="p1" />,
       },
     ],
     { initialEntries: ['/'] },
@@ -74,18 +74,6 @@ describe('PatientPhotos', () => {
         .getByRole('link', { name: 'Deschide fotografia din 20 dec., 10:00' })
         .getAttribute('target'),
     ).toBe('_blank');
-  });
-
-  it('asks for the consent date before any photo', async () => {
-    serve({ 'GET /api/patients/p1/photos': () => json(200, { data: [] }) });
-    renderPhotos(false);
-    expect(await screen.findByText('Nu există fotografii.')).toBeTruthy();
-    expect(
-      screen.queryByRole('button', { name: 'Fă o fotografie' }),
-    ).toBeNull();
-    expect(
-      screen.getByRole('link', { name: 'Editează' }).getAttribute('href'),
-    ).toBe('/patients/p1/edit');
   });
 
   it('uploads picked photos and puts them first', async () => {
@@ -125,7 +113,7 @@ describe('PatientPhotos', () => {
   it('refuses a photo the browser cannot convert and reports a failed upload', async () => {
     serve({
       'GET /api/patients/p1/photos': () => json(200, { data: [] }),
-      'POST /api/patients/p1/photos': () => fail('photo_consent_missing', 409),
+      'POST /api/patients/p1/photos': () => fail('too_many_photos', 409),
     });
     renderPhotos();
     await screen.findByText('Nu există fotografii.');
@@ -139,7 +127,7 @@ describe('PatientPhotos', () => {
     pick('Fă o fotografie', [new File(['a'], 'a.jpg', { type: 'image/jpeg' })]);
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Pacientul nu are acord pentru fotografii.',
+        'Pacientul are deja numărul maxim de fotografii.',
       ),
     );
     // Nothing picked: nothing happens.

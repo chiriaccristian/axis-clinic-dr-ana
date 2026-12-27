@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router-dom';
 import { PatientConsents } from './patient-consents';
 import { PatientDelete } from './patient-delete';
 import { PatientHistory } from './patient-history';
+import { ImageConsentRow } from './image-consent-row';
 import { PatientPhotos } from './patient-photos';
 import {
   ageOn,
@@ -93,23 +94,11 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         <Row label="patients.field.birthDate" value={birth} />
         <Row label="patients.field.address" value={patient.address} />
         <Row label="patients.field.medicalNotes" value={patient.medicalNotes} />
-        <Row
-          label="patients.field.photoConsentOn"
-          value={
-            patient.photoConsentOn
-              ? t('patients.photoConsentSigned', {
-                  date: displayDate(patient.photoConsentOn),
-                })
-              : t('patients.photoConsentNone')
-          }
-        />
+        <ImageConsentRow patientId={patient.id} />
       </dl>
       <PatientConsents patientId={patient.id} />
       <PatientHistory patientId={patient.id} />
-      <PatientPhotos
-        patientId={patient.id}
-        hasConsent={patient.photoConsentOn !== null}
-      />
+      <PatientPhotos patientId={patient.id} />
       <PatientDelete patientId={patient.id} name={fullName(patient)} />
     </div>
   );

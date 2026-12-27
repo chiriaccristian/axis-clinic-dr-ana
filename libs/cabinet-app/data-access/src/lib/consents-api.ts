@@ -5,6 +5,7 @@ import type {
   ConsentStage,
   ConsentTemplate,
   ConsentTemplateDetail,
+  ImageConsent,
 } from '@org/cabinet-models';
 import { apiRequest } from './api-client';
 
@@ -25,6 +26,9 @@ export const consentsApi = {
       body: { active },
     }),
 
+  /** May the patient's images be published; null before any signed form. */
+  imageConsent: (patientId: string) =>
+    apiRequest<ImageConsent | null>(`/patients/${patientId}/image-consent`),
   /** A patient's filled forms, newest first. */
   forPatient: (patientId: string) =>
     apiRequest<ConsentDocumentSummary[]>(`/patients/${patientId}/consents`),
