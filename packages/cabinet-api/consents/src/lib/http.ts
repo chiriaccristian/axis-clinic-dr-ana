@@ -51,7 +51,8 @@ function ownerOf(res: Response): SignatureOwner {
  *   POST /consents/:id/signatures { blockId, image } (the patient, one
  *   place at a time), POST /consents/:id/doctor-signature (owner only: her
  *   saved signature on every doctor place of the open stage, which closes it),
- *   GET /consents/:id/pdf (once signed; the file name holds no name),
+ *   GET /consents/:id/pdf[?part=post] (the consent once signed, the post
+ *   sheet once signed too; the file name holds no name),
  *   PUT /consents/:id/copy { email | null } (the patient's copy, confirmed
  *   on the tablet), POST /consents/:id/copy/send (again, after a failure).
  *   The copy also goes out by itself when the doctor signs the post sheet.
@@ -170,10 +171,12 @@ export function createConsentsRouter(
     '/consents/:id/pdf',
     handle(async (req, res) => {
       const id = uuidParam(req.params['id']);
-      const pdf = found(await pdfs.render(actorOf(res), id));
+      const part = req.query['part'] === 'post' ? 'post' : 'consent';
+      const pdf = found(await pdfs.render(actorOf(res), id, part));
+      const name = part === 'post' ? 'fisa-post-procedura' : 'consimtamant';
       res
         .type('application/pdf')
-        .set('Content-Disposition', `inline; filename="consimtamant-${id}.pdf"`)
+        .set('Content-Disposition', `inline; filename="${name}-${id}.pdf"`)
         .set('Cache-Control', 'no-store')
         .send(Buffer.from(pdf));
     }),

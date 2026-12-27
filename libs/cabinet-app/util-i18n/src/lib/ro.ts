@@ -67,6 +67,7 @@ export const ro = {
     'Pacientul a refuzat procedura. Formularul este încheiat.',
   'consents.done.completed': 'Formularul este complet și semnat.',
   'consents.openPdf': 'Deschide PDF-ul semnat',
+  'consents.openPostPdf': 'Deschide fișa post procedură (PDF)',
   'consents.copy.title': 'Copie pe e-mail',
   'consents.copy.want':
     'Doresc să primesc pe e-mail o copie a documentului semnat (PDF).',
@@ -381,6 +382,7 @@ export const ro = {
   'error.invalid_answers': 'Un răspuns nu este valid. Verifică formularul.',
   'error.invalid_signature_block': 'Locul semnăturii nu există în formular.',
   'error.consent_not_signed': 'Formularul nu este semnat încă.',
+  'error.post_not_signed': 'Fișa post procedură nu este semnată încă.',
   'error.forbidden': 'Nu ai voie să faci asta.',
   'error.generic': 'Ceva nu a mers. Încearcă din nou.',
 } as const;

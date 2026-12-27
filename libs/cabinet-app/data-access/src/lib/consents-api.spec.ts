@@ -65,5 +65,8 @@ describe('consentsApi', () => {
       ['/api/consents/d1', 'DELETE', undefined],
     ]);
     expect(consentsApi.pdfUrl('d1')).toBe('/api/consents/d1/pdf');
+    expect(consentsApi.pdfUrl('d1', 'post')).toBe(
+      '/api/consents/d1/pdf?part=post',
+    );
   });
 });

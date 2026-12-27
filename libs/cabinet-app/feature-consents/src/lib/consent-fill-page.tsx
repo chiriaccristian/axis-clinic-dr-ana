@@ -557,8 +557,21 @@ function Finished({
         >
           {t('consents.openPdf')}
         </a>
+        {document.status === 'completed' && (
+          <a
+            href={consentsApi.pdfUrl(document.id, 'post')}
+            target="_blank"
+            rel="noreferrer"
+            className={secondary}
+          >
+            {t('consents.openPostPdf')}
+          </a>
+        )}
       </div>
-      <CopyPanel document={document} suggested={email} />
+      {/* A refusal means no procedure, so no copy goes out. */}
+      {document.status === 'completed' && (
+        <CopyPanel document={document} suggested={email} />
+      )}
     </div>
   );
 }

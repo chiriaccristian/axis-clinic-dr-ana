@@ -432,9 +432,22 @@ describe('ConsentFillPage', () => {
     expect(
       screen.getByRole('link', { name: 'Deschide PDF-ul semnat' }),
     ).toBeTruthy();
+    // No procedure, so no post sheet and no copy by e-mail.
+    expect(screen.queryByText(/fișa post procedură \(PDF\)/)).toBeNull();
+    expect(screen.queryByText('Copie pe e-mail')).toBeNull();
+  });
+
+  it('sends the copy later from a completed form', async () => {
+    server(newDocument({ status: 'completed', answers: { decizie: 'acord' } }));
+    renderIt();
     expect(
-      screen.getByText('Pacientul nu a cerut o copie pe e-mail.'),
+      await screen.findByText('Pacientul nu a cerut o copie pe e-mail.'),
     ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: 'Deschide fișa post procedură (PDF)' })
+        .getAttribute('href'),
+    ).toBe('/api/consents/d1/pdf?part=post');
     const address = screen.getByLabelText('Adresa de e-mail');
     fireEvent.change(address, { target: { value: '' } });
     expect(button('Trimite copia').disabled).toBe(true);
@@ -448,9 +461,9 @@ describe('ConsentFillPage', () => {
   it('says when the copy could not be asked for or sent', async () => {
     server(
       newDocument({
-        status: 'refused',
+        status: 'completed',
         copyEmail: 'p@example.test',
-        answers: { decizie: 'refuz' },
+        answers: { decizie: 'acord' },
       }),
       {
         refuse: [

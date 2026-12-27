@@ -66,6 +66,9 @@ export const consentsApi = {
   /** Throws away a draft nobody signed yet. */
   discard: (id: string) =>
     apiRequest<void>(`/consents/${id}`, { method: 'DELETE' }),
-  /** Where the signed copy opens (same origin, cookie session). */
-  pdfUrl: (id: string) => `/api/consents/${id}/pdf`,
+  /** Where a signed file opens: the consent, or the post-procedure sheet. */
+  pdfUrl: (id: string, part: 'consent' | 'post' = 'consent') =>
+    part === 'post'
+      ? `/api/consents/${id}/pdf?part=post`
+      : `/api/consents/${id}/pdf`,
 };

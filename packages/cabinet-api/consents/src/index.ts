@@ -6,7 +6,11 @@ export { bodyHash, TemplatesService } from './lib/templates.service';
 export { DocumentsService } from './lib/documents.service';
 export type { ConsentActor } from './lib/documents.service';
 export { renderConsentPdf } from './lib/consent-pdf';
-export type { ConsentFonts, ConsentPdfInput } from './lib/consent-pdf';
+export type {
+  ConsentFonts,
+  ConsentPdfInput,
+  ConsentPdfPart,
+} from './lib/consent-pdf';
 export { ConsentPdfService, readConsentFonts } from './lib/pdf.service';
 export { ConsentCopyService, copyMessage } from './lib/copy.service';
 export type { CopyEmail, CopyMailer } from './lib/copy.service';

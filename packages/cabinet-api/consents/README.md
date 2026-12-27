@@ -27,13 +27,13 @@ So far:
   each step once, `POST /api/consents/:id/doctor-signature` (owner only):
   her saved signature goes on every doctor place of the step, it needs all
   required answers and patient signatures, and it closes the step.
-- `ConsentPdfService` + `GET /api/consents/:id/pdf`: the signed form as a
-  PDF (pdf-lib), made on request from the sealed data, so no plain copy is
-  stored. One page per section, the post-procedure sheet only once
-  completed, and a last page with the document id, form version, SHA-256
-  of the form text, dates and signatures. The file's dates are the
-  document's own. Each download is audited as `export`; the file name holds
-  only the document id.
+- `ConsentPdfService` + `GET /api/consents/:id/pdf[?part=post]`: two PDFs
+  (pdf-lib), made on request from the sealed data, so no plain copy is
+  stored. The consent holds the forms signed before the procedure, the
+  post-procedure sheet its own page; each ends with a verification page
+  (document id, form version, SHA-256 of the form text, dates, signatures).
+  The file's dates are the document's own. Each download is audited as
+  `export`; the file name holds only the document id.
 - Fonts: Liberation Sans (`fonts/`, SIL OFL, see `fonts/OFL.txt`), for the
   Romanian diacritics. The API build copies them to `dist/fonts`, the
   image to `/app/fonts`.
@@ -41,6 +41,6 @@ So far:
   `POST /api/consents/:id/copy/send`: the patient confirms on the tablet
   where the signed copy goes (sealed). The doctor's signature on the post
   sheet sends it once through Brevo (`BREVO_API_KEY`,
-  `MAIL_FROM`), with the PDF attached. A refused form means no procedure:
+  `MAIL_FROM`), with both PDFs attached. A refused form means no procedure:
   no e-mail. The message holds no medical data. A failed send is logged by
   document id and can be retried.

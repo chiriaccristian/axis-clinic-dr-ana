@@ -27,6 +27,20 @@ export interface ConsentPdfInput {
   practice: PracticeProfile;
   /** Signature images (PNG data URLs) by block id. */
   signatures: Map<string, string>;
+  /**
+   * Which file: the consent (the forms signed before the procedure) or the
+   * post-procedure sheet. Each is its own PDF (Cristian, 2026-12-27).
+   */
+  part: ConsentPdfPart;
+}
+
+export type ConsentPdfPart = 'consent' | 'post';
+
+/** A section belongs to the post sheet when it has blocks filled after. */
+function partOf(section: ConsentSection): ConsentPdfPart {
+  return section.blocks.some((b) => 'stage' in b && b.stage === 'after')
+    ? 'post'
+    : 'consent';
 }
 
 const PAGE = { width: 595.28, height: 841.89 };
@@ -277,14 +291,14 @@ async function embed(
 
 /** Sections after the procedure are printed only once it is completed. */
 function printed(section: ConsentSection, input: ConsentPdfInput): boolean {
-  if (input.document.status === 'completed') return true;
-  return !section.blocks.some((b) => 'stage' in b && b.stage === 'after');
+  return partOf(section) === input.part;
 }
 
 function verification(w: Writer, input: ConsentPdfInput) {
   const { document } = input;
   const labels = new Map(
     document.body.sections
+      .filter((s) => printed(s, input))
       .flatMap((s) => s.blocks)
       .map((b) => [b.id, 'label' in b ? b.label : b.id] as const),
   );
@@ -299,15 +313,19 @@ function verification(w: Writer, input: ConsentPdfInput) {
   w.text(`Cod document: ${document.id}`);
   w.text(`Formular: ${document.templateName}, versiunea ${document.version}`);
   w.text(`Amprenta textului formularului (SHA-256): ${document.sha256}`);
-  w.text(`Început la: ${when(document.createdAt)}`);
-  if (document.signedAt)
-    w.text(`Consimțământ semnat la: ${when(document.signedAt)}`);
-  if (document.completedAt)
+  if (input.part === 'consent') {
+    w.text(`Început la: ${when(document.createdAt)}`);
+    if (document.signedAt)
+      w.text(`Consimțământ semnat la: ${when(document.signedAt)}`);
+    if (document.status === 'refused') w.text('Pacientul a refuzat procedura.');
+  } else if (document.completedAt) {
     w.text(`Fișa post procedură semnată la: ${when(document.completedAt)}`);
-  if (document.status === 'refused') w.text('Pacientul a refuzat procedura.');
+  }
   w.gap(8);
   w.text('Semnături', { bold: true, size: 10.5 });
-  for (const signature of document.signatures)
+  for (const signature of document.signatures.filter((s) =>
+    labels.has(s.blockId),
+  ))
     w.text(
       `${labels.get(signature.blockId)} (${ROLE[signature.role]}): ${when(signature.signedAt)}`,
     );
@@ -328,11 +346,13 @@ export async function renderConsentPdf(
   const regular = await pdf.embedFont(fonts.regular, { subset: true });
   const bold = await pdf.embedFont(fonts.bold, { subset: true });
   const company = (input.practice.legalName ?? '').toUpperCase();
+  const kind =
+    input.part === 'post' ? 'FIȘĂ POST PROCEDURĂ' : 'CONSIMȚĂMÂNT INFORMAT';
   const w = new Writer(
     pdf,
     regular,
     bold,
-    company ? `${company} | CONSIMȚĂMÂNT INFORMAT` : 'CONSIMȚĂMÂNT INFORMAT',
+    company ? `${company} | ${kind}` : kind,
   );
 
   for (const section of input.document.body.sections) {
@@ -346,12 +366,16 @@ export async function renderConsentPdf(
   verification(w, input);
   w.footers(company || 'FORMULAR MEDICAL');
 
+  const { document } = input;
   const fixed = new Date(
-    input.document.completedAt ??
-      input.document.signedAt ??
-      input.document.createdAt,
+    (input.part === 'post' ? document.completedAt : document.signedAt) ??
+      document.createdAt,
   );
-  pdf.setTitle(input.document.templateName);
+  pdf.setTitle(
+    input.part === 'post'
+      ? `${document.templateName} – fișa post procedură`
+      : document.templateName,
+  );
   pdf.setProducer('cabinet');
   pdf.setCreator('cabinet');
   pdf.setCreationDate(fixed);

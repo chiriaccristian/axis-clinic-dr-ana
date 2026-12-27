@@ -41,14 +41,16 @@ function escape(text: string): string {
 export function copyMessage(
   document: ConsentDocument,
   practice: PracticeProfile,
-): Omit<CopyEmail, 'to' | 'attachments'> & { fileName: string } {
+): Omit<CopyEmail, 'to' | 'attachments'> & {
+  files: { consent: string; post: string };
+} {
   const day = printed(
     document.completedAt ?? document.signedAt ?? document.createdAt,
   );
   const sender = practice.legalName ?? practice.doctorName ?? 'Cabinetul';
   const lines = [
     'Bună ziua,',
-    `Vă trimitem atașat copia documentului semnat la cabinet pe ${day}.`,
+    `Vă trimitem atașat copiile documentelor semnate la cabinet pe ${day}.`,
     ...(practice.phone
       ? [`Pentru întrebări ne puteți suna la ${practice.phone}.`]
       : []),
@@ -56,10 +58,13 @@ export function copyMessage(
     sender,
   ];
   return {
-    subject: `Copia documentului semnat pe ${day}`,
+    subject: `Copia documentelor semnate pe ${day}`,
     text: lines.join('\n\n'),
     html: lines.map((line) => `<p>${escape(line)}</p>`).join(''),
-    fileName: `document-semnat-${day}.pdf`,
+    files: {
+      consent: `consimtamant-${day}.pdf`,
+      post: `fisa-post-procedura-${day}.pdf`,
+    },
   };
 }
 
@@ -90,7 +95,8 @@ export class ConsentCopyService {
     if (!(await this.documents.claimCopy(actor, id)))
       throw new HttpError(409, 'copy_already_sent', 'Already sent');
     try {
-      const pdf = await this.pdfs.render(actor, id);
+      const consent = await this.pdfs.render(actor, id, 'consent');
+      const post = await this.pdfs.render(actor, id, 'post');
       const message = copyMessage(
         document,
         await this.catalog.profile(actor.tenantId),
@@ -101,7 +107,8 @@ export class ConsentCopyService {
         text: message.text,
         html: message.html,
         attachments: [
-          { name: message.fileName, content: pdf ?? new Uint8Array() },
+          { name: message.files.consent, content: consent ?? new Uint8Array() },
+          { name: message.files.post, content: post ?? new Uint8Array() },
         ],
       });
     } catch (err) {
