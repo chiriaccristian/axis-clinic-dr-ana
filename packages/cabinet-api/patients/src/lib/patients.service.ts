@@ -186,6 +186,45 @@ export class PatientsService {
     return this.toPatient(row);
   }
 
+  /**
+   * Changes only the medical notes, e.g. with what a signed form adds.
+   * `change` gets the current notes and returns the new ones, or null to
+   * leave them; the row stays locked meanwhile, so two forms signed at
+   * once both get in. False when the patient is not in this practice.
+   */
+  async changeMedicalNotes(
+    actor: Actor,
+    id: string,
+    change: (notes: string | null) => string | null,
+  ): Promise<boolean> {
+    const where = and(
+      eq(patients.tenantId, actor.tenantId),
+      eq(patients.id, id),
+    );
+    const changed = await this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(patients).where(where).for('update');
+      if (!row) return null;
+      const record = this.crypto.decrypt(row.data, row.tenantId, row.id);
+      const medicalNotes = change(record.medicalNotes);
+      if (medicalNotes === null) return false;
+      await tx
+        .update(patients)
+        .set({
+          data: this.crypto.encrypt(
+            { ...record, medicalNotes },
+            row.tenantId,
+            row.id,
+          ),
+          updatedAt: sql`now()`,
+        })
+        .where(where);
+      return true;
+    });
+    if (changed === null) return false;
+    if (changed) await this.record(actor, 'update', id);
+    return true;
+  }
+
   /** How much history a deletion would take; null outside this practice. */
   async historyCounts(
     tenantId: string,

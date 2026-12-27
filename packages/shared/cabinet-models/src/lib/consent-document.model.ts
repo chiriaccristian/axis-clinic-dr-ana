@@ -218,6 +218,54 @@ export interface ImageConsent {
   signedAt: string;
 }
 
+/** A filled field the form copies into the patient's medical notes. */
+export interface MedicalNoteEntry {
+  /** The label's first sentence, e.g. "Detalii și tratamente actuale". */
+  label: string;
+  text: string;
+}
+
+/** "Detalii și tratamente actuale. Alergii, …" → "Detalii și tratamente actuale". */
+function shortLabel(label: string): string {
+  const [first] = label.split(/[.:]\s/);
+  return first.replace(/[.:\s]+$/, '');
+}
+
+/** The filled fields of one stage marked toMedicalNotes, in form order. */
+export function medicalNoteEntries(
+  body: ConsentTemplateBody,
+  answers: ConsentAnswers,
+  stage: ConsentStage,
+): MedicalNoteEntry[] {
+  return answerableBlocks(body).flatMap((b) => {
+    if (b.type !== 'field' || !b.toMedicalNotes || b.stage !== stage) return [];
+    const value = answers[b.id];
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text ? [{ label: shortLabel(b.label), text }] : [];
+  });
+}
+
+/**
+ * The medical notes with a signed form's entries added at the top, under
+ * a heading that names the form and the date, so the newest is read
+ * first. Nothing already in the notes is changed or removed; an entry the
+ * notes already hold word for word (the same answer on an earlier form)
+ * is not added again. null when nothing is new.
+ */
+export function withFormNotes(
+  notes: string | null,
+  heading: string,
+  entries: MedicalNoteEntry[],
+): string | null {
+  const current = notes?.trim() ?? '';
+  const lines = entries
+    .map((e) => `${e.label}: ${e.text}`)
+    .filter((line) => !current.includes(line));
+  if (lines.length === 0) return null;
+  const added = [heading, ...lines].join('\n');
+  return current ? `${added}\n\n${current}` : added;
+}
+
 /** Whether an answer picked an option that refuses the procedure. */
 export function isRefused(
   body: ConsentTemplateBody,

@@ -1,4 +1,8 @@
-import { parsePatientInput, patientFieldErrors } from './patient.model.js';
+import {
+  MEDICAL_NOTES_MAX,
+  parsePatientInput,
+  patientFieldErrors,
+} from './patient.model.js';
 
 const today = new Date('2026-12-22T10:00:00Z');
 const valid = {
@@ -76,7 +80,7 @@ describe('parsePatientInput', () => {
     expect(code({ birthDate: 1990 })).toBe('invalid_birth_date');
     expect(code({ address: 'x'.repeat(301) })).toBe('invalid_address');
     expect(code({ address: 3 })).toBe('invalid_address');
-    expect(code({ medicalNotes: 'x'.repeat(12001) })).toBe(
+    expect(code({ medicalNotes: 'x'.repeat(MEDICAL_NOTES_MAX + 1) })).toBe(
       'invalid_medical_notes',
     );
     expect(code({ medicalNotes: 1 })).toBe('invalid_medical_notes');

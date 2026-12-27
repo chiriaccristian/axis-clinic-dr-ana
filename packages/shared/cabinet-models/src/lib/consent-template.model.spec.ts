@@ -65,6 +65,7 @@ const sampleBody = {
           stage: 'after',
           multiline: true,
           defaultValue: 'Distribuitor Exemplu',
+          toMedicalNotes: true,
         },
       ],
     },
@@ -90,6 +91,7 @@ describe('parseConsentTemplateBody', () => {
       required: true,
       multiline: false,
       defaultValue: null,
+      toMedicalNotes: false,
     });
     expect(first.blocks[3]).toMatchObject({
       options: [
@@ -102,6 +104,7 @@ describe('parseConsentTemplateBody', () => {
       required: false,
       multiline: true,
       defaultValue: 'Distribuitor Exemplu',
+      toMedicalNotes: true,
     });
   });
 

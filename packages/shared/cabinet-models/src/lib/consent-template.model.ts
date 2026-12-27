@@ -57,6 +57,11 @@ export type ConsentBlock =
       prefill: ConsentPrefill | null;
       /** Text the field starts with, e.g. the usual distributor. */
       defaultValue: string | null;
+      /**
+       * Copied into the patient's medical notes once its stage is signed
+       * (e.g. allergies and treatments, the doctor's observations).
+       */
+      toMedicalNotes: boolean;
     })
   | (Filled & { type: 'signature' });
 
@@ -190,6 +195,7 @@ function block(raw: unknown, seen: Set<string>): ConsentBlock {
           ? null
           : oneOf(input['prefill'], PREFILLS),
       defaultValue: maybe(optionalText(input['defaultValue'], 300)),
+      toMedicalNotes: input['toMedicalNotes'] === true,
     };
   if (type === 'signature') return { type, ...filled };
   throw new Invalid();

@@ -1,11 +1,13 @@
 import {
   allowsPublishing,
   isRefused,
+  medicalNoteEntries,
   missingAnswers,
   parseConsentAnswers,
   parseCopyEmail,
   prefillAnswers,
   signatureBlocks,
+  withFormNotes,
 } from './consent-document.model.js';
 import {
   parseConsentTemplateBody,
@@ -237,6 +239,85 @@ describe('allowsPublishing', () => {
     expect(allowsPublishing(images(), { acord: 'nu' })).toBe(false);
     expect(allowsPublishing(images(), { tip: 'a' })).toBeNull();
     expect(allowsPublishing(form(), { decizie: 'acord' })).toBeNull();
+  });
+});
+
+describe('medical notes from forms', () => {
+  const notesForm = (): ConsentTemplateBody => {
+    const parsed = parseConsentTemplateBody({
+      sections: [
+        {
+          id: 'istoric',
+          title: 'Istoric',
+          blocks: [
+            {
+              type: 'field',
+              id: 'detalii',
+              label: 'Detalii și tratamente actuale. Alergii, medicamente',
+              by: 'patient',
+              stage: 'before',
+              multiline: true,
+              toMedicalNotes: true,
+            },
+            {
+              type: 'field',
+              id: 'altceva',
+              label: 'Altceva',
+              by: 'patient',
+              stage: 'before',
+            },
+            {
+              type: 'field',
+              id: 'observatii',
+              label: 'Observații',
+              by: 'doctor',
+              stage: 'after',
+              toMedicalNotes: true,
+            },
+          ],
+        },
+      ],
+    });
+    if (!parsed.ok) throw new Error(parsed.code);
+    return parsed.value;
+  };
+
+  it('takes the marked, filled fields of one stage', () => {
+    const answers = { detalii: '  Alergie la penicilină ', altceva: 'x' };
+    expect(medicalNoteEntries(notesForm(), answers, 'before')).toEqual([
+      { label: 'Detalii și tratamente actuale', text: 'Alergie la penicilină' },
+    ]);
+    expect(medicalNoteEntries(notesForm(), answers, 'after')).toEqual([]);
+    expect(
+      medicalNoteEntries(
+        notesForm(),
+        { observatii: 'Fără incidente' },
+        'after',
+      ),
+    ).toEqual([{ label: 'Observații', text: 'Fără incidente' }]);
+    expect(medicalNoteEntries(notesForm(), { detalii: ' ' }, 'before')).toEqual(
+      [],
+    );
+  });
+
+  it('adds new entries on top and keeps what was there', () => {
+    const first = withFormNotes(null, '01.12.2026 · Formular', [
+      { label: 'Detalii', text: 'Alergie la latex' },
+    ]);
+    expect(first).toBe('01.12.2026 · Formular\nDetalii: Alergie la latex');
+    const typed = `${first}\n\nNotă scrisă de medic`;
+    expect(
+      withFormNotes(typed, '27.12.2026 · Alt formular', [
+        { label: 'Detalii', text: 'Alergie la latex' },
+        { label: 'Observații', text: 'Ușoară roșeață' },
+      ]),
+    ).toBe(`27.12.2026 · Alt formular\nObservații: Ușoară roșeață\n\n${typed}`);
+    expect(
+      withFormNotes(typed, 'x', [
+        { label: 'Detalii', text: 'Alergie la latex' },
+      ]),
+    ).toBeNull();
+    expect(withFormNotes('   ', 'x', [])).toBeNull();
   });
 });
 
