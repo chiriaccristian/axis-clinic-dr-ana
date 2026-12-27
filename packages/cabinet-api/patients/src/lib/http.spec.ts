@@ -34,7 +34,6 @@ const ioana = {
   lastName: 'Popescu',
   firstName: 'Ioana',
   phone: '0712 345 678',
-  allergies: 'Penicilină',
   medicalNotes: 'Hipertensiune',
 };
 

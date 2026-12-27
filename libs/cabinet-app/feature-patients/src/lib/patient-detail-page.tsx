@@ -87,20 +87,11 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
           {t('patients.edit')}
         </Link>
       </div>
-      {patient.allergies && (
-        <p
-          role="note"
-          className="mt-4 rounded-2xl border border-wine bg-ivory p-4 text-wine"
-        >
-          <strong>{t('patients.field.allergies')}:</strong> {patient.allergies}
-        </p>
-      )}
       <dl className="mt-4 rounded-2xl border border-line bg-ivory px-4">
         <Row label="patients.field.phone" value={patient.phone} />
         <Row label="patients.field.email" value={patient.email} />
         <Row label="patients.field.birthDate" value={birth} />
         <Row label="patients.field.address" value={patient.address} />
-        <Row label="patients.field.allergies" value={patient.allergies} />
         <Row label="patients.field.medicalNotes" value={patient.medicalNotes} />
         <Row
           label="patients.field.photoConsentOn"

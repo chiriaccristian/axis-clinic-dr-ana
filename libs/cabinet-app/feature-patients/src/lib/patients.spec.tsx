@@ -31,8 +31,7 @@ const ioana = {
   email: 'ioana@example.com',
   birthDate: '1990-12-23',
   address: 'Str. Exemplu nr. 1, Galați',
-  allergies: 'Penicilină',
-  medicalNotes: 'Hipertensiune\nTratament zilnic',
+  medicalNotes: 'Alergii: penicilină\nTratament zilnic',
   photoConsentOn: '2026-12-01',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
@@ -170,16 +169,19 @@ describe('PatientsPage', () => {
 });
 
 describe('PatientDetailPage', () => {
-  it('shows the record with allergies up front and the age', async () => {
+  it('shows the record with the medical notes and the age', async () => {
     serve({ 'GET /api/patients/p1': () => json(200, { data: ioana }) });
     renderAt('/patients/p1');
     expect(
       await screen.findByRole('heading', { name: 'Popescu Ioana' }),
     ).toBeTruthy();
-    expect(screen.getByRole('note').textContent).toBe('Alergii: Penicilină');
     // Birthday is tomorrow: still 35.
     expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
-    expect(screen.getByText(/Tratament zilnic/)).toBeTruthy();
+    expect(
+      screen.getByText('Alergii, antecedente și note medicale'),
+    ).toBeTruthy();
+    expect(screen.getByText(/Alergii: penicilină/)).toBeTruthy();
+    expect(screen.queryByText('Alergii')).toBeNull();
     expect(screen.getByText('Str. Exemplu nr. 1, Galați')).toBeTruthy();
     expect(screen.getByText('semnat pe hârtie la 01.12.2026')).toBeTruthy();
     expect(
@@ -187,7 +189,7 @@ describe('PatientDetailPage', () => {
     ).toBe('/patients/p1/edit');
   });
 
-  it('shows dashes for empty fields and no allergy note', async () => {
+  it('shows dashes for empty fields', async () => {
     serve({
       'GET /api/patients/p2': () =>
         json(200, {
@@ -196,7 +198,6 @@ describe('PatientDetailPage', () => {
             ...andrei,
             email: null,
             address: null,
-            allergies: null,
             medicalNotes: null,
             photoConsentOn: null,
           },
@@ -204,8 +205,7 @@ describe('PatientDetailPage', () => {
     });
     renderAt('/patients/p2');
     await screen.findByRole('heading', { name: 'Popa Andrei' });
-    expect(screen.queryByRole('note')).toBeNull();
-    expect(screen.getAllByText('—')).toHaveLength(6);
+    expect(screen.getAllByText('—')).toHaveLength(5);
     expect(screen.getByText('nesemnat (nu se fac fotografii)')).toBeTruthy();
   });
 
@@ -354,8 +354,7 @@ describe('patient form', () => {
     set('Telefon', '0712345678');
     set('Data nașterii', '1990-12-23');
     set('Domiciliu / reședință', 'Str. Exemplu nr. 1, Galați');
-    set('Alergii', 'Penicilină');
-    set('Antecedente și note medicale', 'Hipertensiune');
+    set('Alergii, antecedente și note medicale', 'Hipertensiune');
     save();
 
     await waitFor(() =>
@@ -368,7 +367,6 @@ describe('patient form', () => {
       email: null,
       birthDate: '1990-12-23',
       address: 'Str. Exemplu nr. 1, Galați',
-      allergies: 'Penicilină',
       medicalNotes: 'Hipertensiune',
       photoConsentOn: null,
     });
@@ -404,7 +402,7 @@ describe('patient form', () => {
       expect(router.state.location.pathname).toBe('/patients/p1'),
     );
     expect(sent('PUT', '/api/patients/p1')).toMatchObject({
-      medicalNotes: 'Hipertensiune\nTratament zilnic',
+      medicalNotes: 'Alergii: penicilină\nTratament zilnic',
       // The consent date is kept on edit.
       photoConsentOn: '2026-12-01',
     });
