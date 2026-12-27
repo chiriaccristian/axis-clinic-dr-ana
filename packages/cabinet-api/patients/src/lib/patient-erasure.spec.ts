@@ -125,7 +125,13 @@ describe('deleting a patient with the whole history', () => {
   async function patientWithHistory(lastName: string): Promise<string> {
     const created = await doctor
       .post('/api/patients')
-      .send({ lastName, firstName: 'Ioana' })
+      .send({
+        lastName,
+        firstName: 'Ioana',
+        phone: '0712 345 678',
+        email: 'ioana@example.test',
+        birthDate: '1990-02-28',
+      })
       .expect(201);
     const patientId: string = created.body.data.id;
     await db.insert(appointments).values({

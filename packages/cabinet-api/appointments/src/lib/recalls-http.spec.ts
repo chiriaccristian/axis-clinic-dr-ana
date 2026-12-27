@@ -35,6 +35,13 @@ const google: GoogleVerifier = {
   }),
 };
 
+/** The fields every patient needs (fictional). */
+const contact = {
+  phone: '0712 345 678',
+  email: 'pacient@example.test',
+  birthDate: '1990-02-28',
+};
+
 describe('recall routes', () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -147,12 +154,12 @@ describe('recall routes', () => {
     ioana = (
       await doctor
         .post('/api/patients')
-        .send({ lastName: 'Popescu', firstName: 'Ioana' })
+        .send({ lastName: 'Popescu', firstName: 'Ioana', ...contact })
     ).body.data.id;
     mihai = (
       await doctor
         .post('/api/patients')
-        .send({ lastName: 'Ionescu', firstName: 'Mihai' })
+        .send({ lastName: 'Ionescu', firstName: 'Mihai', ...contact })
     ).body.data.id;
   });
 
