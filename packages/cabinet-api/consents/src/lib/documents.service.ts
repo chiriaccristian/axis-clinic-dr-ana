@@ -19,6 +19,7 @@ import {
   type ConsentDocument,
   type ConsentDocumentSummary,
   type ConsentStage,
+  type ConsentSection,
   type ConsentStatus,
   type ConsentTemplateBody,
   type Role,
@@ -46,6 +47,39 @@ function today(now: Date): string {
 /** Which stage a status still takes answers and signatures for. */
 function openStage(status: ConsentStatus): ConsentStage | null {
   return status === 'draft' ? 'before' : status === 'signed' ? 'after' : null;
+}
+
+function sectionOf(
+  body: ConsentTemplateBody,
+  blockId: string,
+): ConsentSection | undefined {
+  return body.sections.find((s) => s.blocks.some((b) => b.id === blockId));
+}
+
+/** Whether `by` has signed a place in this section. */
+function signedIn(
+  document: ConsentDocument,
+  section: ConsentSection | undefined,
+  by: 'patient' | 'doctor',
+): boolean {
+  return Boolean(
+    section?.blocks.some(
+      (b) =>
+        b.type === 'signature' &&
+        b.by === by &&
+        document.signatures.some((s) => s.blockId === b.id),
+    ),
+  );
+}
+
+/** Required answers of one section still empty, for one side. */
+function missingInSection(
+  document: ConsentDocument,
+  section: ConsentSection,
+  stage: ConsentStage,
+  by: 'patient' | 'doctor',
+): string[] {
+  return missingAnswers({ sections: [section] }, document.answers, stage, by);
 }
 
 /**
@@ -189,23 +223,17 @@ export class DocumentsService {
     if (openStage(document.status) !== stage) throw conflict('consent_locked');
     const parsed = parseConsentAnswers(document.body, stage, input);
     if (!parsed.ok) throw new HttpError(400, parsed.code, 'Invalid input');
-    const signedBy = new Set(
-      signatureBlocks(document.body)
-        .filter(
-          (b) =>
-            b.stage === stage &&
-            document.signatures.some((s) => s.blockId === b.id),
-        )
-        .map((b) => b.by),
-    );
-    const byId = new Map(
-      document.body.sections
-        .flatMap((s) => s.blocks)
-        .map((b) => [b.id, b] as const),
-    );
+    // The patient's answers on a page lock once the patient signed that
+    // page; the doctor's stay open until she signs, which ends the stage.
     for (const blockId of Object.keys(parsed.value)) {
-      const block = byId.get(blockId);
-      if (block && 'by' in block && signedBy.has(block.by))
+      const section = sectionOf(document.body, blockId);
+      const block = section?.blocks.find((b) => b.id === blockId);
+      if (
+        block &&
+        'by' in block &&
+        block.by === 'patient' &&
+        signedIn(document, section, 'patient')
+      )
         throw conflict('consent_locked');
     }
     const answers: ConsentAnswers = { ...document.answers, ...parsed.value };
@@ -215,10 +243,9 @@ export class DocumentsService {
   }
 
   /**
-   * Signs one signature block. The patient signs with a drawn image; the
-   * doctor's block takes the owner's saved signature. Signing needs the
-   * required answers of that side (the doctor: of both sides) and, for the
-   * doctor, the patient's signatures of the stage first.
+   * The patient signs one place with a drawing. It needs the patient's
+   * required answers on that page (section) only, so each form is signed
+   * as it is read.
    */
   async sign(
     actor: ConsentActor,
@@ -230,49 +257,77 @@ export class DocumentsService {
     if (!document) return null;
     const block = signatureBlocks(document.body).find((b) => b.id === blockId);
     if (!block) throw new HttpError(400, 'invalid_signature_block', 'Invalid');
+    if (block.by !== 'patient')
+      throw new HttpError(400, 'invalid_signature_block', 'Doctor signs once');
     if (openStage(document.status) !== block.stage)
       throw conflict('consent_locked');
     if (document.signatures.some((s) => s.blockId === blockId))
       throw conflict('already_signed');
+    if (!image) throw new HttpError(400, 'invalid_signature', 'Invalid');
+    const section = sectionOf(document.body, blockId);
+    if (
+      section &&
+      missingInSection(document, section, block.stage, 'patient').length
+    )
+      throw conflict('answers_missing');
+    await this.insertSignature(actor, id, blockId, 'patient', image);
+    await this.record(actor, 'update', id);
+    return this.load(actor, id);
+  }
 
-    const stage = block.stage;
-    if (block.by === 'patient') {
-      if (!image) throw new HttpError(400, 'invalid_signature', 'Invalid');
-      if (
-        missingAnswers(document.body, document.answers, stage, 'patient').length
-      )
-        throw conflict('answers_missing');
-    } else {
-      if (actor.role !== 'owner')
-        throw new HttpError(403, 'forbidden', 'Owner only');
-      if (missingAnswers(document.body, document.answers, stage).length)
-        throw conflict('answers_missing');
-      const patientUnsigned = signatureBlocks(document.body).some(
+  /**
+   * The doctor signs the open stage once: her saved signature goes on every
+   * doctor place of the stage. It needs every required answer and every
+   * patient signature of the stage, and it closes the stage: the consent
+   * becomes signed (or refused), the post-procedure sheet completed.
+   */
+  async signAsDoctor(
+    actor: ConsentActor,
+    id: string,
+  ): Promise<ConsentDocument | null> {
+    const document = await this.load(actor, id);
+    if (!document) return null;
+    const stage = openStage(document.status);
+    if (!stage) throw conflict('consent_locked');
+    if (actor.role !== 'owner')
+      throw new HttpError(403, 'forbidden', 'Owner only');
+    if (missingAnswers(document.body, document.answers, stage).length)
+      throw conflict('answers_missing');
+    const unsigned = (by: 'patient' | 'doctor') =>
+      signatureBlocks(document.body).filter(
         (b) =>
           b.stage === stage &&
-          b.by === 'patient' &&
+          b.by === by &&
           !document.signatures.some((s) => s.blockId === b.id),
       );
-      if (patientUnsigned) throw conflict('patient_signature_missing');
-      const saved = await this.signatures.get(actor);
-      if (!saved.image) throw conflict('doctor_signature_missing');
-      image = saved.image;
-    }
+    if (unsigned('patient').length) throw conflict('patient_signature_missing');
+    const saved = await this.signatures.get(actor);
+    if (!saved.image) throw conflict('doctor_signature_missing');
+    for (const block of unsigned('doctor'))
+      await this.insertSignature(actor, id, block.id, 'doctor', saved.image);
+    await this.close(actor, id, stage);
+    await this.record(actor, 'update', id);
+    return this.load(actor, id);
+  }
 
+  private async insertSignature(
+    actor: ConsentActor,
+    id: string,
+    blockId: string,
+    role: 'patient' | 'doctor',
+    image: string,
+  ) {
     await this.db.insert(consentSignatures).values({
       tenantId: actor.tenantId,
       documentId: id,
       blockId,
-      role: block.by,
+      role,
       userId: actor.userId,
       image: this.crypto.seal(
         image,
         this.signatureBinding(actor.tenantId, id, blockId),
       ),
     });
-    await this.advance(actor, id, stage);
-    await this.record(actor, 'update', id);
-    return this.load(actor, id);
   }
 
   /** The drawn signatures, for the PDF; null when not found. */
@@ -372,13 +427,9 @@ export class DocumentsService {
   }
 
   /** When every signature of the stage is there, the status moves on. */
-  private async advance(actor: ConsentActor, id: string, stage: ConsentStage) {
+  private async close(actor: ConsentActor, id: string, stage: ConsentStage) {
     const document = await this.load(actor, id);
     if (!document) return;
-    const done = signatureBlocks(document.body)
-      .filter((b) => b.stage === stage)
-      .every((b) => document.signatures.some((s) => s.blockId === b.id));
-    if (!done) return;
     const at = this.now();
     const change =
       stage === 'after'
@@ -389,12 +440,7 @@ export class DocumentsService {
     await this.db
       .update(consentDocuments)
       .set(change)
-      .where(
-        and(
-          eq(consentDocuments.tenantId, actor.tenantId),
-          eq(consentDocuments.id, id),
-        ),
-      );
+      .where(this.match(actor, id));
   }
 
   private async writeAnswers(

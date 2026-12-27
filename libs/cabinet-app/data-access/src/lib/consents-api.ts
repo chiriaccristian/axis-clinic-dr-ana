@@ -41,11 +41,16 @@ export const consentsApi = {
       method: 'PUT',
       body: { stage, answers },
     }),
-  /** The patient signs with a drawing; the doctor's saved signature is used for hers. */
-  sign: (id: string, blockId: string, image?: string) =>
+  /** The patient signs one place with a drawing. */
+  sign: (id: string, blockId: string, image: string) =>
     apiRequest<ConsentDocument>(`/consents/${id}/signatures`, {
       method: 'POST',
-      body: image === undefined ? { blockId } : { blockId, image },
+      body: { blockId, image },
+    }),
+  /** The doctor's saved signature on every doctor place of the open step. */
+  signAsDoctor: (id: string) =>
+    apiRequest<ConsentDocument>(`/consents/${id}/doctor-signature`, {
+      method: 'POST',
     }),
   /** Where the patient wants the signed copy; null for none. */
   setCopy: (id: string, email: string | null) =>

@@ -200,8 +200,13 @@ function server(
       doc = { ...doc, answers: { ...doc.answers, ...answers } };
       return json(200, { data: doc });
     }
-    if (key === 'POST /api/consents/d1/signatures') {
-      const { blockId } = sent as { blockId: string };
+    if (
+      key === 'POST /api/consents/d1/signatures' ||
+      key === 'POST /api/consents/d1/doctor-signature'
+    ) {
+      const blockId =
+        (sent as { blockId?: string } | undefined)?.blockId ??
+        (doc.status === 'draft' ? 'semn-m' : 'post-m');
       doc = {
         ...doc,
         signatures: [
@@ -219,7 +224,7 @@ function server(
         doc.status = doc.answers['decizie'] === 'refuz' ? 'refused' : 'signed';
       if (doc.status === 'signed' && done(['post-p', 'post-m']))
         doc.status = 'completed';
-      if (['refused', 'completed'].includes(doc.status) && doc.copyEmail)
+      if (doc.status === 'completed' && doc.copyEmail)
         doc.copySentAt = '2026-12-27T11:00:00Z';
       return json(201, { data: doc });
     }
@@ -373,13 +378,13 @@ describe('ConsentFillPage', () => {
       ['answers', { stage: 'before', answers: { plan: 'Glabelă, 20 U' } }],
       ['answers', { stage: 'before', answers: { decizie: 'acord' } }],
       ['signatures', { blockId: 'semn-p', image: PNG }],
-      ['signatures', { blockId: 'semn-m' }],
+      ['doctor-signature', undefined],
       ['answers', { stage: 'after', answers: { lot: 'L-123' } }],
       ['answers', { stage: 'after', answers: { zone: ['frunte'] } }],
       ['answers', { stage: 'after', answers: { zone: ['frunte', 'glabela'] } }],
       ['answers', { stage: 'after', answers: { zone: ['glabela'] } }],
       ['signatures', { blockId: 'post-p', image: PNG }],
-      ['signatures', { blockId: 'post-m' }],
+      ['doctor-signature', undefined],
     ]);
   });
 
@@ -510,7 +515,7 @@ describe('ConsentFillPage', () => {
       }),
       {
         refuse: [
-          'POST /api/consents/d1/signatures doctor_signature_missing',
+          'POST /api/consents/d1/doctor-signature doctor_signature_missing',
           'PUT /api/consents/d1/answers consent_locked',
         ],
       },

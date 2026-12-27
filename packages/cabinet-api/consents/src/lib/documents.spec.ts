@@ -49,6 +49,38 @@ const form = {
   body: {
     sections: [
       {
+        id: 'imagini',
+        title: 'Imagini',
+        blocks: [
+          {
+            type: 'choice',
+            id: 'img-acord',
+            label: 'Acord imagini',
+            by: 'patient',
+            stage: 'before',
+            required: true,
+            options: [
+              { id: 'da', label: 'DA' },
+              { id: 'nu', label: 'NU' },
+            ],
+          },
+          {
+            type: 'signature',
+            id: 'img-pacient',
+            label: 'Semnătura pacientului',
+            by: 'patient',
+            stage: 'before',
+          },
+          {
+            type: 'signature',
+            id: 'img-medic',
+            label: 'Semnătura medicului',
+            by: 'doctor',
+            stage: 'before',
+          },
+        ],
+      },
+      {
         id: 'consimtamant',
         title: 'Consimțământ',
         blocks: [
@@ -174,6 +206,20 @@ describe('consent documents', () => {
     doctor.put(`/api/consents/${id}/answers`).send({ stage, answers });
   const sign = (agent: Agent, id: string, blockId: string, image?: string) =>
     agent.post(`/api/consents/${id}/signatures`).send({ blockId, image });
+  const doctorSign = (agent: Agent, id: string) =>
+    agent.post(`/api/consents/${id}/doctor-signature`);
+
+  /** The patient signs both pages of step 1, then the doctor signs once. */
+  async function signConsent(id: string, decision: 'acord' | 'refuz') {
+    await answer(id, 'before', {
+      'img-acord': 'da',
+      decizie: decision,
+      plan: '-',
+    }).expect(200);
+    await sign(doctor, id, 'img-pacient', png('i')).expect(201);
+    await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
+    return (await doctorSign(doctor, id).expect(201)).body.data;
+  }
 
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
@@ -311,20 +357,34 @@ describe('consent documents', () => {
       (await answer(id, 'before', { decizie: 'refuz' })).body.error.code,
     ).toBe('consent_locked');
 
-    expect((await sign(doctor, id, 'semn-medic')).body.error.code).toBe(
+    // Each page is signed on its own: the image form needs only its answers.
+    expect(
+      (await sign(doctor, id, 'img-pacient', png('i'))).body.error.code,
+    ).toBe('answers_missing');
+    await answer(id, 'before', { 'img-acord': 'da' }).expect(200);
+    await sign(doctor, id, 'img-pacient', png('i')).expect(201);
+    expect(
+      (await answer(id, 'before', { 'img-acord': 'nu' })).body.error.code,
+    ).toBe('consent_locked');
+    // The doctor never signs place by place.
+    expect(
+      (await sign(doctor, id, 'semn-medic', png('x'))).body.error.code,
+    ).toBe('invalid_signature_block');
+
+    expect((await doctorSign(doctor, id)).body.error.code).toBe(
       'answers_missing',
     );
     await answer(id, 'before', { plan: '1 ml, buza superioară' }).expect(200);
     // Only the doctor (owner) signs as the doctor, with her saved signature.
-    expect((await sign(assistant, id, 'semn-medic')).status).toBe(403);
-    expect((await sign(doctor, id, 'semn-medic')).body.error.code).toBe(
+    expect((await doctorSign(assistant, id)).status).toBe(403);
+    expect((await doctorSign(doctor, id)).body.error.code).toBe(
       'doctor_signature_missing',
     );
     await doctor
       .put('/api/settings/signature')
       .send({ image: png('medic') })
       .expect(200);
-    const signed = await sign(doctor, id, 'semn-medic').expect(201);
+    const signed = await doctorSign(doctor, id).expect(201);
     expect(signed.body.data.status).toBe('signed');
     expect(signed.body.data.signedAt).toBe('2026-12-26T21:30:00.000Z');
 
@@ -332,22 +392,31 @@ describe('consent documents', () => {
     expect(
       (await answer(id, 'before', { plan: 'altul' })).body.error.code,
     ).toBe('consent_locked');
-    expect((await sign(doctor, id, 'post-medic')).body.error.code).toBe(
+    expect((await doctorSign(doctor, id)).body.error.code).toBe(
       'answers_missing',
     );
     await answer(id, 'after', { lot: 'L-123' }).expect(200);
-    expect((await sign(doctor, id, 'post-medic')).body.error.code).toBe(
+    expect((await doctorSign(doctor, id)).body.error.code).toBe(
       'patient_signature_missing',
     );
     await sign(assistant, id, 'post-pacient', png('b')).expect(201);
-    const completed = await sign(doctor, id, 'post-medic').expect(201);
+    const completed = await doctorSign(doctor, id).expect(201);
     expect(completed.body.data).toMatchObject({
       status: 'completed',
       completedAt: '2026-12-26T21:30:00.000Z',
     });
     expect(
-      completed.body.data.signatures.map((s: { blockId: string }) => s.blockId),
-    ).toEqual(['semn-pacient', 'semn-medic', 'post-pacient', 'post-medic']);
+      completed.body.data.signatures
+        .map((s: { blockId: string }) => s.blockId)
+        .sort(),
+    ).toEqual([
+      'img-medic',
+      'img-pacient',
+      'post-medic',
+      'post-pacient',
+      'semn-medic',
+      'semn-pacient',
+    ]);
     expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
       'consent_locked',
     );
@@ -362,7 +431,9 @@ describe('consent documents', () => {
       .send({ image: png('nou') })
       .expect(200);
     const images = await documents.signatureImages(actor, id);
+    // One action put her signature on every doctor place of step 1.
     expect(images?.get('semn-medic')).toBe(png('medic'));
+    expect(images?.get('img-medic')).toBe(png('medic'));
     expect(images?.get('post-pacient')).toBe(png('b'));
     const sealed = await db.select().from(consentSignatures);
     expect(sealed.every((s) => s.image.startsWith('v1.'))).toBe(true);
@@ -405,10 +476,7 @@ describe('consent documents', () => {
 
   it('ends at refused when the patient refuses', async () => {
     const id = await start();
-    await answer(id, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
-    await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
-    const refused = await sign(doctor, id, 'semn-medic').expect(201);
-    expect(refused.body.data.status).toBe('refused');
+    expect((await signConsent(id, 'refuz')).status).toBe('refused');
     expect((await answer(id, 'after', { lot: 'x' })).body.error.code).toBe(
       'consent_locked',
     );
@@ -503,17 +571,18 @@ describe('consent documents', () => {
       .expect(404);
   });
 
-  it('sends the signed copy once the form ends, to the confirmed address', async () => {
-    const refuse = async (id: string) => {
-      await answer(id, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
-      await sign(doctor, id, 'semn-pacient', png('a')).expect(201);
-      return (await sign(doctor, id, 'semn-medic').expect(201)).body.data;
-    };
+  it('sends the copy once the post sheet is signed, never on refusal', async () => {
     const copy = (id: string, email: unknown) =>
       doctor.put(`/api/consents/${id}/copy`).send({ email });
     const send = (id: string) => doctor.post(`/api/consents/${id}/copy/send`);
+    const complete = async (id: string) => {
+      await signConsent(id, 'acord');
+      await answer(id, 'after', { lot: 'L-1' }).expect(200);
+      await sign(doctor, id, 'post-pacient', png('p')).expect(201);
+      return (await doctorSign(doctor, id).expect(201)).body.data;
+    };
 
-    // Asked for on the tablet, then sent by the signature that ends it.
+    // Confirmed on the tablet, then sent by the doctor's last signature.
     const first = await start();
     expect((await copy(first, 'nu-e-adresa')).body.error.code).toBe(
       'invalid_email',
@@ -529,7 +598,7 @@ describe('consent documents', () => {
       .where(eq(consentDocuments.id, first));
     expect(row.copyEmail?.startsWith('v1.')).toBe(true);
     expect((await send(first)).body.error.code).toBe('consent_not_final');
-    const ended = await refuse(first);
+    const ended = await complete(first);
     expect(ended.copySentAt).toBe('2026-12-26T21:30:00.000Z');
     expect(mail).toHaveLength(1);
     const [email] = mail;
@@ -540,15 +609,22 @@ describe('consent documents', () => {
       Buffer.from(email.attachments[0].content).subarray(0, 5).toString(),
     ).toBe('%PDF-');
     // No medical data in the message: neither the patient nor the form.
-    expect(email.text).not.toMatch(/Popescu|Formular test|refuz/i);
+    expect(email.text).not.toMatch(/Popescu|Formular test/i);
     expect((await send(first)).body.error.code).toBe('copy_already_sent');
     expect((await copy(first, null)).body.error.code).toBe('copy_already_sent');
+
+    // A refusal means no procedure: nothing is sent, even with an address.
+    const refused = await start();
+    await copy(refused, 'pacient@example.com').expect(200);
+    expect((await signConsent(refused, 'refuz')).copySentAt).toBeNull();
+    expect((await send(refused)).body.error.code).toBe('consent_not_final');
+    expect(mail).toHaveLength(1);
 
     // A failed send leaves it unsent, logged by id, to try again.
     const second = await start();
     await copy(second, 'pacient@example.com').expect(200);
     mailFails = true;
-    expect((await refuse(second)).copySentAt).toBeNull();
+    expect((await complete(second)).copySentAt).toBeNull();
     expect(logged).toEqual([`consent copy ${second}: brevo_send_failed_500`]);
     expect((await send(second)).body.error.code).toBe('copy_send_failed');
     mailFails = false;
@@ -558,14 +634,16 @@ describe('consent documents', () => {
 
     // No address, no copy; and nothing for another practice.
     const third = await start();
-    await copy(third, null).expect(200);
-    await refuse(third);
+    await complete(third);
     expect((await send(third)).body.error.code).toBe('copy_email_missing');
     await otherDoctor
       .put(`/api/consents/${third}/copy`)
       .send({ email: null })
       .expect(404);
     await otherDoctor.post(`/api/consents/${third}/copy/send`).expect(404);
+    await otherDoctor
+      .post(`/api/consents/${third}/doctor-signature`)
+      .expect(404);
     expect(mail).toHaveLength(2);
 
     // Without a mail provider it says so, and signing still works.
@@ -578,10 +656,10 @@ describe('consent documents', () => {
     );
     const fourth = await start();
     await copy(fourth, 'pacient@example.com').expect(200);
-    await answer(fourth, 'before', { decizie: 'refuz', plan: '-' }).expect(200);
-    await documents.sign(actor, fourth, 'semn-pacient', png('a'));
-    const final = await documents.sign(actor, fourth, 'semn-medic', null);
-    expect(final && (await offline.sendIfReady(actor, final))).toBe(final);
+    mailFails = true;
+    const final = await complete(fourth);
+    mailFails = false;
+    expect(await offline.sendIfReady(actor, final)).toBe(final);
     await expect(offline.send(actor, fourth)).rejects.toMatchObject({
       code: 'mail_not_configured',
     });

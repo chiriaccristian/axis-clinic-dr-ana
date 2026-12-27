@@ -17,11 +17,16 @@ So far:
   changed body becomes a new version; versions are never edited, since
   signed documents point at them. Form texts are data, never code.
 - `DocumentsService` + `/api/patients/:id/consents`, `/api/consents/:id`:
-  a form filled for a patient on one template version. Status
-  `draft` → `signed` (or `refused`) → `completed`. Answers and signature
-  images are sealed. A side's answers lock once that side has signed the
-  stage; the doctor's block (owner only) takes a copy of her saved
-  signature and needs the patient's signatures of the stage first.
+  a form filled for a patient on one template version. Two steps: the
+  consent before the procedure, the post-procedure sheet after it. Status
+  `draft` → `signed` (or `refused`, final) → `completed`. Answers and
+  signature images are sealed.
+- Signing (Cristian, 2026-12-27): the patient signs each page (section) on
+  its own, `POST /api/consents/:id/signatures`, once that page's required
+  answers are in; the page's patient answers then lock. The doctor signs
+  each step once, `POST /api/consents/:id/doctor-signature` (owner only):
+  her saved signature goes on every doctor place of the step, it needs all
+  required answers and patient signatures, and it closes the step.
 - `ConsentPdfService` + `GET /api/consents/:id/pdf`: the signed form as a
   PDF (pdf-lib), made on request from the sealed data, so no plain copy is
   stored. One page per section, the post-procedure sheet only once
@@ -34,8 +39,8 @@ So far:
   image to `/app/fonts`.
 - `ConsentCopyService` + `PUT /api/consents/:id/copy { email | null }`,
   `POST /api/consents/:id/copy/send`: the patient confirms on the tablet
-  where the signed copy goes (sealed). The signature that ends the form
-  (refused, or completed) sends it once through Brevo (`BREVO_API_KEY`,
-  `MAIL_FROM`), with the PDF attached; refused forms carry only the consent
-  part. The message holds no medical data. A failed send is logged by
+  where the signed copy goes (sealed). The doctor's signature on the post
+  sheet sends it once through Brevo (`BREVO_API_KEY`,
+  `MAIL_FROM`), with the PDF attached. A refused form means no procedure:
+  no e-mail. The message holds no medical data. A failed send is logged by
   document id and can be retried.
