@@ -109,6 +109,10 @@ describe('PatientConsents', () => {
     ).toBe('/api/consents/d1/pdf?part=post');
     expect(post[1].textContent).toContain('De completat');
     expect(within(post[1]).queryByText('PDF')).toBeNull();
+    expect(within(post[0]).getByText('Deschide')).toBeTruthy();
+    expect(
+      within(post[1]).getByRole('link', { name: /^Continuă / }).textContent,
+    ).toBe('Continuă');
 
     const select = screen.getByLabelText('Formular') as HTMLSelectElement;
     expect([...select.options].map((o) => o.text)).toEqual([

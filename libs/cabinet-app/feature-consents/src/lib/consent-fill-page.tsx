@@ -134,12 +134,22 @@ function ConsentForm({
   // The copy by e-mail is wanted unless the patient unticks it.
   const [copyWanted, setCopyWanted] = useState(true);
   const [copyEmail, setCopyEmail] = useState(initial.copyEmail ?? email ?? '');
+  // Between the steps the tablet rests while the procedure is done.
+  const [resumed, setResumed] = useState(false);
   const saves = useRef<Promise<unknown>>(Promise.resolve());
 
   const stage = openStage(document);
   const back = `/patients/${document.patientId}`;
 
   if (!stage) return <Finished document={document} back={back} email={email} />;
+  if (stage === 'after' && !resumed)
+    return (
+      <Pause
+        document={document}
+        back={back}
+        onResume={() => setResumed(true)}
+      />
+    );
 
   const pages = document.body.sections.filter((s) => sectionStage(s) === stage);
   const current = pages[Math.min(page, pages.length - 1)];
@@ -531,6 +541,129 @@ function Discard({
       >
         {t('consents.keep')}
       </button>
+    </div>
+  );
+}
+
+/** Keeps the screen on where the browser allows it. */
+function useWakeLock() {
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    let live = true;
+    const take = () => {
+      if (document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+      navigator.wakeLock
+        .request('screen')
+        .then((taken) => {
+          if (live) lock = taken;
+          else void taken.release();
+        })
+        .catch(() => undefined);
+    };
+    take();
+    document.addEventListener('visibilitychange', take);
+    return () => {
+      live = false;
+      document.removeEventListener('visibilitychange', take);
+      void lock?.release();
+    };
+  }, []);
+}
+
+/** Minutes since a time, counted up while the page is open. */
+function useMinutesSince(from: string): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return Math.max(0, Math.floor((now - Date.parse(from)) / 60_000));
+}
+
+function elapsed(minutes: number): string {
+  return minutes < 60
+    ? t('consents.pause.minutes', { minutes })
+    : t('consents.pause.hours', {
+        hours: Math.floor(minutes / 60),
+        minutes: minutes % 60,
+      });
+}
+
+/** Step 1 is signed: the tablet waits while the procedure is done. */
+function Pause({
+  document: doc,
+  back,
+  onResume,
+}: {
+  document: ConsentDocument;
+  back: string;
+  onResume: () => void;
+}) {
+  const since = doc.signedAt ?? doc.createdAt;
+  const minutes = useMinutesSince(since);
+  const [asking, setAsking] = useState(false);
+  useWakeLock();
+  return (
+    <div>
+      <h1 className="font-serif text-[28px] text-wine">{doc.templateName}</h1>
+      <section
+        aria-labelledby="pause-title"
+        className="mt-6 space-y-4 rounded-2xl border border-line bg-ivory p-6 text-center"
+      >
+        <h2 id="pause-title" className="font-serif text-[26px] text-wine">
+          {t('consents.pause.title')}
+        </h2>
+        <p className="text-ink">{t('consents.pause.signed')}</p>
+        <p role="timer" className="text-[18px] font-semibold text-ink">
+          {t('consents.pause.since', { time: formatTime(since) })} ·{' '}
+          {elapsed(minutes)}
+        </p>
+        <p className="text-muted">{t('consents.pause.hint')}</p>
+        <a
+          href={consentsApi.pdfUrl(doc.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-[44px] items-center text-wine underline"
+        >
+          {t('consents.openPdf')}
+        </a>
+      </section>
+      <div className="mt-6 flex flex-col gap-3">
+        {asking ? (
+          <div
+            role="group"
+            aria-label={t('consents.pause.confirm')}
+            className="rounded-2xl border border-line bg-white p-4"
+          >
+            <p className="font-medium text-ink">
+              {t('consents.pause.confirm')}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={primary} onClick={onResume}>
+                {t('consents.pause.yes')}
+              </button>
+              <button
+                type="button"
+                className={secondary}
+                onClick={() => setAsking(false)}
+              >
+                {t('consents.pause.no')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={primary}
+            onClick={() => setAsking(true)}
+          >
+            {t('consents.pause.resume')}
+          </button>
+        )}
+        <Link to={back} className={secondary}>
+          {t('consents.pause.later')}
+        </Link>
+      </div>
     </div>
   );
 }
