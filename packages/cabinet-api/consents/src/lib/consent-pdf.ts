@@ -1,6 +1,7 @@
 import fontkit from '@pdf-lib/fontkit';
 import {
   dateKey,
+  isShown,
   timeKey,
   type ConsentAnswers,
   type ConsentBlock,
@@ -237,6 +238,7 @@ async function block(
     case 'provider':
       return provider(w, input.practice);
     case 'field': {
+      if (!isShown(item, answers)) return;
       const value = answers[item.id];
       w.text(item.label, { bold: true, size: 9 });
       w.text(typeof value === 'string' && value ? value : '—');

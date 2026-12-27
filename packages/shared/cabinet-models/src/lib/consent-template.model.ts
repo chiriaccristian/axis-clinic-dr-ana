@@ -30,6 +30,12 @@ export interface ConsentOption {
   allowsPublishing: boolean;
 }
 
+/** A choice block and one of its options. */
+export interface ConsentCondition {
+  block: string;
+  option: string;
+}
+
 interface Filled {
   id: string;
   label: string;
@@ -62,6 +68,11 @@ export type ConsentBlock =
        * (e.g. allergies and treatments, the doctor's observations).
        */
       toMedicalNotes: boolean;
+      /**
+       * Shown (and printed) only while this option of a choice is picked,
+       * e.g. the doctor's details under a question answered "DA".
+       */
+      showIf: ConsentCondition | null;
     })
   | (Filled & { type: 'signature' });
 
@@ -157,6 +168,31 @@ function options(value: unknown): ConsentOption[] {
   });
 }
 
+function condition(value: unknown): ConsentCondition | null {
+  if (value === undefined || value === null) return null;
+  const input = asRecord(value);
+  const block = input['block'];
+  const option = input['option'];
+  if (typeof block !== 'string' || typeof option !== 'string')
+    throw new Invalid();
+  return { block, option };
+}
+
+/** Every condition names a choice of the form and one of its options. */
+function checkConditions(sections: ConsentSection[]) {
+  const all = sections.flatMap((s) => s.blocks);
+  for (const b of all) {
+    if (b.type !== 'field' || !b.showIf) continue;
+    const { block: target, option } = b.showIf;
+    const choice = all.find((c) => c.id === target);
+    if (
+      choice?.type !== 'choice' ||
+      !choice.options.some((o) => o.id === option)
+    )
+      throw new Invalid();
+  }
+}
+
 function block(raw: unknown, seen: Set<string>): ConsentBlock {
   const input = asRecord(raw);
   const type = input['type'];
@@ -196,6 +232,7 @@ function block(raw: unknown, seen: Set<string>): ConsentBlock {
           : oneOf(input['prefill'], PREFILLS),
       defaultValue: maybe(optionalText(input['defaultValue'], 300)),
       toMedicalNotes: input['toMedicalNotes'] === true,
+      showIf: condition(input['showIf']),
     };
   if (type === 'signature') return { type, ...filled };
   throw new Invalid();
@@ -220,6 +257,7 @@ export function parseConsentTemplateBody(
         };
       },
     );
+    checkConditions(sections);
     return ok({ sections });
   } catch {
     return fail('invalid_template_body');

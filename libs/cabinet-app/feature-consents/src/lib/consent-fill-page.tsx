@@ -9,6 +9,7 @@ import { errorMessage, formatTime, t } from '@org/cabinet-app-util-i18n';
 import { SignaturePad } from '@org/cabinet-app-ui-signature';
 import {
   answerableBlocks,
+  isShown,
   missingAnswers,
   signatureBlocks,
   type ConsentAnswers,
@@ -328,6 +329,7 @@ function ConsentForm({
               </div>
             );
           }
+          if (!isShown(block, answers)) return null;
           return (
             <AnswerBlock
               key={block.id}

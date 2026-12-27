@@ -66,6 +66,7 @@ const sampleBody = {
           multiline: true,
           defaultValue: 'Distribuitor Exemplu',
           toMedicalNotes: true,
+          showIf: { block: 'decizie', option: 'da' },
         },
       ],
     },
@@ -92,6 +93,7 @@ describe('parseConsentTemplateBody', () => {
       multiline: false,
       defaultValue: null,
       toMedicalNotes: false,
+      showIf: null,
     });
     expect(first.blocks[3]).toMatchObject({
       options: [
@@ -105,6 +107,7 @@ describe('parseConsentTemplateBody', () => {
       multiline: true,
       defaultValue: 'Distribuitor Exemplu',
       toMedicalNotes: true,
+      showIf: { block: 'decizie', option: 'da' },
     });
   });
 
@@ -145,6 +148,29 @@ describe('parseConsentTemplateBody', () => {
         stage: 'before',
         options: [],
       }),
+      // A condition must name a choice of the form and one of its options.
+      ...[
+        { block: 'decizie', option: 'poate' },
+        { block: 'pacient', option: 'da' },
+        { block: 'decizie' },
+      ].map((showIf) => ({
+        sections: [
+          {
+            ...section,
+            blocks: [
+              ...section.blocks,
+              {
+                type: 'field',
+                id: 'x',
+                label: 'L',
+                by: 'doctor',
+                stage: 'before',
+                showIf,
+              },
+            ],
+          },
+        ],
+      })),
       withBlock({
         type: 'multi',
         id: 'x',
