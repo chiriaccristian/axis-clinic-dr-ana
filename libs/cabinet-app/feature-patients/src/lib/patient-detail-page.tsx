@@ -86,7 +86,10 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
           {fullName(patient)}
         </h1>
         <div className="flex flex-wrap justify-end gap-2">
-          <Link to={`/patients/${patient.id}/edit`} className={secondaryButton}>
+          <Link
+            to={`/patients/${patient.id}/edit`}
+            className={`${secondaryButton} w-[128px] px-0`}
+          >
             {t('patients.edit')}
           </Link>
           <NewProcedure patientId={patient.id} />

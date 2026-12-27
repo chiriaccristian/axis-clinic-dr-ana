@@ -45,7 +45,7 @@ function renderIt() {
 }
 
 const openDialog = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Procedură nouă' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Procedură' }));
 
 beforeEach(() => {
   fetchMock.mockReset();

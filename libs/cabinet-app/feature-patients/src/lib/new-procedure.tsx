@@ -11,7 +11,7 @@ type Load =
   | { status: 'ready'; templates: ConsentTemplate[] };
 
 /**
- * The "Procedură nouă" button next to Editează: a pop-up to pick the
+ * The "Procedură" button next to Editează (same width): a pop-up to pick the
  * procedure, which starts its consent form on the tablet.
  */
 export function NewProcedure({ patientId }: { patientId: string }) {
@@ -20,7 +20,7 @@ export function NewProcedure({ patientId }: { patientId: string }) {
     <>
       <button
         type="button"
-        className={primaryButton}
+        className={`${primaryButton} w-[128px] px-0`}
         onClick={() => setOpen(true)}
       >
         {t('procedure.new')}

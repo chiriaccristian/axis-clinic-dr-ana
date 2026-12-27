@@ -16,7 +16,7 @@ export const ro = {
   'consents.empty': 'Niciun formular completat încă.',
   'consents.noTemplates':
     'Nu ai formulare. Importă-le în Setări, la „Formulare de consimțământ”.',
-  'procedure.new': 'Procedură nouă',
+  'procedure.new': 'Procedură',
   'procedure.title': 'Procedură nouă',
   'procedure.intro':
     'Alege procedura. Se deschide formularul de consimțământ pentru pacient.',
