@@ -65,7 +65,11 @@ describe('PatientConsents', () => {
     serve({
       'GET /api/patients/p1/consents': () =>
         json(200, {
-          data: [summary('d1', 'completed'), summary('d2', 'draft')],
+          data: [
+            summary('d1', 'completed'),
+            summary('d2', 'draft'),
+            summary('d3', 'signed'),
+          ],
         }),
       'GET /api/consent-templates': () =>
         json(200, {
@@ -92,6 +96,19 @@ describe('PatientConsents', () => {
     ).toBe('/api/consents/d1/pdf');
     expect(items[1].textContent).toContain('În lucru');
     expect(within(items[1]).queryByText('PDF')).toBeNull();
+    expect(items[2].textContent).toContain('Semnat');
+
+    // The post sheets: of the signed consents, with their own PDF when done.
+    const post = within(
+      screen.getByRole('list', { name: 'Fișe post procedură' }),
+    ).getAllByRole('listitem');
+    expect(post).toHaveLength(2);
+    expect(post[0].textContent).toContain('Completată');
+    expect(
+      within(post[0]).getByRole('link', { name: /PDF/ }).getAttribute('href'),
+    ).toBe('/api/consents/d1/pdf?part=post');
+    expect(post[1].textContent).toContain('De completat');
+    expect(within(post[1]).queryByText('PDF')).toBeNull();
 
     const select = screen.getByLabelText('Formular') as HTMLSelectElement;
     expect([...select.options].map((o) => o.text)).toEqual([
@@ -118,6 +135,7 @@ describe('PatientConsents', () => {
     expect(
       await screen.findByText('Niciun formular completat încă.'),
     ).toBeTruthy();
+    expect(screen.getByText('Nicio fișă post procedură.')).toBeTruthy();
     expect(screen.getByText(/Importă-le în Setări/)).toBeTruthy();
   });
 

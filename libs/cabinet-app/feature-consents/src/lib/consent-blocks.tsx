@@ -1,9 +1,5 @@
 import { t } from '@org/cabinet-app-util-i18n';
-import type {
-  ConsentActor,
-  ConsentBlock,
-  PracticeProfile,
-} from '@org/cabinet-models';
+import type { ConsentBlock, PracticeProfile } from '@org/cabinet-models';
 import type { ChangeEvent, FocusEvent } from 'react';
 
 type Answer = string | string[] | undefined;
@@ -146,14 +142,4 @@ export function AnswerBlock({
       </div>
     </fieldset>
   );
-}
-
-/** Whether a block is shown to whoever holds the tablet. */
-export function visibleTo(
-  block: Filled,
-  holder: ConsentActor,
-  value: Answer,
-): boolean {
-  if (block.by === holder) return true;
-  return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
