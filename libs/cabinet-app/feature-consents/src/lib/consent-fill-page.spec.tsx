@@ -4,7 +4,13 @@ import {
   parseConsentTemplateBody,
   type ConsentDocument,
 } from '@org/cabinet-models';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { ConsentFillPage } from './consent-fill-page';
 
@@ -240,7 +246,11 @@ function server(
       const done = (ids: string[]) =>
         ids.every((id) => doc.signatures.some((s) => s.blockId === id));
       if (doc.status === 'draft' && done(['semn-p', 'semn-m']))
-        doc.status = doc.answers['decizie'] === 'refuz' ? 'refused' : 'signed';
+        doc = {
+          ...doc,
+          status: doc.answers['decizie'] === 'refuz' ? 'refused' : 'signed',
+          signedAt: '2026-12-27T10:15:00Z',
+        };
       if (doc.status === 'signed' && done(['post-p', 'post-m']))
         doc.status = 'completed';
       if (doc.status === 'completed' && doc.copyEmail)
@@ -298,6 +308,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Leaves the pause between the steps. */
+async function resume() {
+  fireEvent.click(await screen.findByText('Continuă cu fișa post procedură'));
+  fireEvent.click(button('Da, continui'));
+}
+
 const signedPatient = {
   blockId: 'semn-p',
   role: 'patient' as const,
@@ -352,6 +368,28 @@ describe('ConsentFillPage', () => {
     fireEvent.click(screen.getByLabelText('NU'));
     fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
+
+    // The pause while the procedure is done, with the consent's PDF.
+    expect(await screen.findByText('Procedură în curs')).toBeTruthy();
+    expect(screen.getByRole('timer').textContent).toMatch(
+      /^Semnat la 12:15 · acum \d+ (h \d+ )?min$/,
+    );
+    expect(
+      screen
+        .getByRole('link', { name: 'Deschide PDF-ul semnat' })
+        .getAttribute('href'),
+    ).toBe('/api/consents/d1/pdf');
+    expect(
+      screen
+        .getByRole('link', { name: 'Închide, revin mai târziu' })
+        .getAttribute('href'),
+    ).toBe('/patients/p1');
+    fireEvent.click(button('Continuă cu fișa post procedură'));
+    fireEvent.click(button('Nu încă'));
+    expect(screen.queryByText('Procedura s-a încheiat?')).toBeNull();
+    fireEvent.click(button('Continuă cu fișa post procedură'));
+    expect(screen.getByText('Procedura s-a încheiat?')).toBeTruthy();
+    fireEvent.click(button('Da, continui'));
 
     // Step 2: the post sheet, with the consent's PDF ready.
     expect(await screen.findByText('După procedură')).toBeTruthy();
@@ -510,6 +548,7 @@ describe('ConsentFillPage', () => {
       { refuse: ['PUT /api/consents/d1/copy invalid_email'] },
     );
     renderIt();
+    await resume();
     await screen.findByText('După procedură');
     draw('Semnează aici: Am primit recomandările');
     await waitFor(() => expect(button('Semnează').disabled).toBe(false));
@@ -524,6 +563,80 @@ describe('ConsentFillPage', () => {
     expect(
       calls.filter((c) => c.key.endsWith('/copy')).map((c) => c.body),
     ).toEqual([{ email: 'pacient@example.test' }, { email: null }]);
+  });
+
+  it('pauses between the steps: time counted up, the screen kept on', async () => {
+    const release = vi.fn(() => Promise.resolve());
+    const request = vi.fn(() => Promise.resolve({ release }));
+    Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: { request },
+    });
+    let tick: () => void = () => undefined;
+    vi.spyOn(window, 'setInterval').mockImplementation(((fn: () => void) => {
+      tick = fn;
+      return 1;
+    }) as typeof window.setInterval);
+    const started = new Date(Date.now() - 95 * 60_000).toISOString();
+    server(
+      newDocument({
+        status: 'signed',
+        signedAt: started,
+        signatures: [signedPatient],
+      }),
+    );
+    const router = renderIt();
+    expect((await screen.findByRole('timer')).textContent).toMatch(
+      /acum 1 h 3[45] min$/,
+    );
+    act(() => tick());
+    expect(screen.getByRole('timer').textContent).toMatch(
+      /acum 1 h 3[45] min$/,
+    );
+    await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    // Hidden: the browser drops the lock and none is asked for.
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: 'hidden',
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(request).toHaveBeenCalledTimes(2);
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: 'visible',
+    });
+    await act(() => router.navigate('/patients/p1'));
+    expect(release).toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, 'wakeLock');
+  });
+
+  it('pauses without a wake lock, and drops one that comes too late', async () => {
+    const release = vi.fn(() => Promise.resolve());
+    let grant: (lock: { release: () => Promise<void> }) => void = () =>
+      undefined;
+    Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: {
+        request: () =>
+          new Promise((resolve) => {
+            grant = resolve;
+          }),
+      },
+    });
+    server(newDocument({ status: 'signed', signatures: [signedPatient] }));
+    const router = renderIt();
+    expect((await screen.findByRole('timer')).textContent).toMatch(
+      /^Semnat la 11:00/,
+    );
+    await act(() => router.navigate('/patients/p1'));
+    await act(async () => grant({ release }));
+    expect(release).toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, 'wakeLock');
+    // No wake lock in the browser: the pause works all the same.
+    renderIt();
+    expect(await screen.findAllByText('Procedură în curs')).toBeTruthy();
   });
 
   it('keeps the doctor signature to the owner', async () => {

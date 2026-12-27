@@ -134,6 +134,7 @@ export function PatientConsents({ patientId }: { patientId: string }) {
                   doc.status === 'completed'
                     ? consentsApi.pdfUrl(doc.id, 'post')
                     : null,
+                resume: doc.status === 'signed',
               }))}
           />
         </>
@@ -150,12 +151,18 @@ function DocumentList({
 }: {
   label: string;
   empty: string;
-  items: { doc: ConsentDocumentSummary; status: string; pdf: string | null }[];
+  items: {
+    doc: ConsentDocumentSummary;
+    status: string;
+    pdf: string | null;
+    /** A post sheet still to fill: the link says Continuă. */
+    resume?: boolean;
+  }[];
 }) {
   if (items.length === 0) return <p className="mt-3 text-muted">{empty}</p>;
   return (
     <ul className="mt-3 space-y-2" aria-label={label}>
-      {items.map(({ doc, status, pdf }) => (
+      {items.map(({ doc, status, pdf, resume }) => (
         <li
           key={doc.id}
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3"
@@ -183,10 +190,15 @@ function DocumentList({
             )}
             <Link
               to={`/consents/${doc.id}`}
-              aria-label={t('consents.openItem', { name: doc.templateName })}
+              aria-label={t(
+                resume ? 'consents.continueItem' : 'consents.openItem',
+                {
+                  name: doc.templateName,
+                },
+              )}
               className="inline-flex min-h-[44px] items-center text-wine underline"
             >
-              {t('consents.open')}
+              {t(resume ? 'consents.continue' : 'consents.open')}
             </Link>
           </div>
         </li>
