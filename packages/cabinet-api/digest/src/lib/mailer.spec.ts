@@ -40,6 +40,24 @@ describe('mailer', () => {
     });
   });
 
+  it('attaches files in base64', async () => {
+    const fetchFn = vi.fn<typeof fetch>(
+      async () => new Response('{}', { status: 201 }),
+    );
+    await createMailer(
+      { BREVO_API_KEY: 'k', MAIL_FROM: 'no-reply@example.com' },
+      fetchFn,
+    )?.send({
+      ...email,
+      attachments: [
+        { name: 'a.pdf', content: new TextEncoder().encode('%PDF') },
+      ],
+    });
+    expect(
+      JSON.parse(String(fetchFn.mock.calls[0][1]?.body)).attachment,
+    ).toEqual([{ name: 'a.pdf', content: 'JVBERg==' }]);
+  });
+
   it('fails with the status only, and defaults the name', async () => {
     const fetchFn = vi.fn<typeof fetch>(
       async () => new Response('x', { status: 401 }),

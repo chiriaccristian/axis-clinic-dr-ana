@@ -15,6 +15,7 @@ import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import {
   ConsentCrypto,
   createConsentsRouter,
+  ConsentCopyService,
   ConsentPdfService,
   DocumentsService,
   readConsentFonts,
@@ -119,6 +120,10 @@ async function start() {
       : null;
     mounts.push((api) => api.use(createPhotosRouter(photos, requireUser)));
 
+    // Brevo, for the evening e-mail and the patients' signed copies.
+    const mailer = createMailer(process.env);
+    const logError = (message: string) => console.error(`[ error ] ${message}`);
+
     // Consent forms: each user's signature, sealed with CABINET_DATA_KEY.
     const consentCrypto = new ConsentCrypto(dataKey);
     const signatures = new SignaturesService(connection.db, consentCrypto);
@@ -128,17 +133,25 @@ async function start() {
       patientsService,
       signatures,
     );
+    const consentPdfs = new ConsentPdfService(
+      connection.db,
+      consentDocuments,
+      catalog,
+      readConsentFonts(join(__dirname, 'fonts')),
+    );
     mounts.push((api) =>
       api.use(
         createConsentsRouter(
           signatures,
           new TemplatesService(connection.db),
           consentDocuments,
-          new ConsentPdfService(
-            connection.db,
+          consentPdfs,
+          new ConsentCopyService(
             consentDocuments,
+            consentPdfs,
             catalog,
-            readConsentFonts(join(__dirname, 'fonts')),
+            mailer,
+            logError,
           ),
           requireUser,
         ),
@@ -148,7 +161,6 @@ async function start() {
     // The 22:00 e-mail: Brevo sends it, Cloud Scheduler calls it with an
     // OIDC token for DIGEST_AUDIENCE (this service's URL) signed as
     // DIGEST_SERVICE_ACCOUNT. Missing settings leave the trigger off.
-    const mailer = createMailer(process.env);
     const audience = process.env.DIGEST_AUDIENCE;
     const serviceAccount = process.env.DIGEST_SERVICE_ACCOUNT;
     const scheduler =
@@ -160,7 +172,7 @@ async function start() {
       mailer ?? {
         send: () => Promise.reject(new Error('mail_not_configured')),
       },
-      (message) => console.error(`[ error ] ${message}`),
+      logError,
       (tenantId, day) => recallsService.dueCount(tenantId, day),
     );
     mounts.push((api) =>

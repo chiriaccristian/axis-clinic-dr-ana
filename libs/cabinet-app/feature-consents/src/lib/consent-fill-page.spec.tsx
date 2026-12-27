@@ -138,6 +138,8 @@ function newDocument(
     createdAt: '2026-12-27T09:00:00Z',
     signedAt: null,
     completedAt: null,
+    copyEmail: null,
+    copySentAt: null,
     ...overrides,
   };
 }
@@ -182,6 +184,16 @@ function server(
       return fail(next.split(' ')[2]);
     }
     if (key === 'GET /api/consents/d1') return json(200, { data: doc });
+    if (key === 'GET /api/patients/p1')
+      return json(200, { data: { id: 'p1', email: 'pacient@example.test' } });
+    if (key === 'PUT /api/consents/d1/copy') {
+      doc = { ...doc, copyEmail: (sent as { email: string | null }).email };
+      return json(200, { data: doc });
+    }
+    if (key === 'POST /api/consents/d1/copy/send') {
+      doc = { ...doc, copySentAt: '2026-12-27T11:00:00Z' };
+      return json(200, { data: doc });
+    }
     if (key === 'DELETE /api/consents/d1') return json(204, undefined);
     if (key === 'PUT /api/consents/d1/answers') {
       const { answers } = sent as { answers: Record<string, string> };
@@ -207,6 +219,8 @@ function server(
         doc.status = doc.answers['decizie'] === 'refuz' ? 'refused' : 'signed';
       if (doc.status === 'signed' && done(['post-p', 'post-m']))
         doc.status = 'completed';
+      if (['refused', 'completed'].includes(doc.status) && doc.copyEmail)
+        doc.copySentAt = '2026-12-27T11:00:00Z';
       return json(201, { data: doc });
     }
     throw new Error(`unexpected ${key}`);
@@ -321,6 +335,13 @@ describe('ConsentFillPage', () => {
     fireEvent.click(screen.getByLabelText('glabelă'));
     fireEvent.click(screen.getByLabelText('frunte'));
     fireEvent.click(button('Dă tableta pacientului'));
+    fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
+    const address = screen.getByLabelText(
+      'Adresa de e-mail',
+    ) as HTMLInputElement;
+    expect(address.value).toBe('pacient@example.test');
+    fireEvent.change(address, { target: { value: 'alt@example.test' } });
+    fireEvent.blur(address);
     draw('Semnează aici: Am primit recomandările');
     await waitFor(() => expect(button('Semnează').disabled).toBe(false));
     fireEvent.click(button('Semnează'));
@@ -331,10 +352,23 @@ describe('ConsentFillPage', () => {
     expect(
       await screen.findByText('Formularul este complet și semnat.'),
     ).toBeTruthy();
+    expect(
+      screen.getByText(/Copia a fost trimisă la alt@example.test/),
+    ).toBeTruthy();
 
     const sent = calls
-      .filter((c) => c.key.startsWith('PUT') || c.key.startsWith('POST'))
+      .filter(
+        (c) =>
+          (c.key.startsWith('PUT') || c.key.startsWith('POST')) &&
+          !c.key.endsWith('/copy'),
+      )
       .map((c) => [c.key.split(' ')[1].split('/').pop(), c.body]);
+    expect(
+      calls.filter((c) => c.key.endsWith('/copy')).map((c) => c.body),
+    ).toEqual([
+      { email: 'pacient@example.test' },
+      { email: 'alt@example.test' },
+    ]);
     expect(sent).toEqual([
       ['answers', { stage: 'before', answers: { plan: 'Glabelă, 20 U' } }],
       ['answers', { stage: 'before', answers: { decizie: 'acord' } }],
@@ -393,6 +427,53 @@ describe('ConsentFillPage', () => {
     expect(
       screen.getByRole('link', { name: 'Deschide PDF-ul semnat' }),
     ).toBeTruthy();
+    expect(
+      screen.getByText('Pacientul nu a cerut o copie pe e-mail.'),
+    ).toBeTruthy();
+    const address = screen.getByLabelText('Adresa de e-mail');
+    fireEvent.change(address, { target: { value: '' } });
+    expect(button('Trimite copia').disabled).toBe(true);
+    fireEvent.change(address, { target: { value: 'p@example.test' } });
+    fireEvent.click(button('Trimite copia'));
+    expect(
+      await screen.findByText(/Copia a fost trimisă la p@example.test/),
+    ).toBeTruthy();
+  });
+
+  it('says when the copy could not be asked for or sent', async () => {
+    server(
+      newDocument({
+        status: 'refused',
+        copyEmail: 'p@example.test',
+        answers: { decizie: 'refuz' },
+      }),
+      {
+        refuse: [
+          'GET /api/patients/p1 internal_error',
+          'POST /api/consents/d1/copy/send copy_send_failed',
+        ],
+      },
+    );
+    renderIt();
+    expect(await screen.findByText('Copia nu a plecat încă.')).toBeTruthy();
+    fireEvent.click(button('Trimite copia'));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Copia nu a putut fi trimisă. Încearcă din nou.',
+    );
+  });
+
+  it('shows a refused address on the tablet', async () => {
+    server(newDocument(), {
+      refuse: ['PUT /api/consents/d1/copy invalid_email'],
+    });
+    renderIt();
+    fireEvent.click(await screen.findByText('Dă tableta pacientului'));
+    fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Adresa de e-mail nu este validă.',
+    );
+    fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
+    expect(screen.queryByLabelText('Adresa de e-mail')).toBeNull();
   });
 
   it('keeps the doctor signature to the owner and shows refusals', async () => {

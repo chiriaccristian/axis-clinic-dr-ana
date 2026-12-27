@@ -2,6 +2,7 @@ import {
   ApiError,
   catalogApi,
   consentsApi,
+  patientsApi,
   useSession,
 } from '@org/cabinet-app-data-access';
 import { errorMessage, formatTime, t } from '@org/cabinet-app-util-i18n';
@@ -20,6 +21,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnswerBlock, ProviderBlock, visibleTo } from './consent-blocks';
+import { CopyPanel, CopyRequest } from './consent-copy';
 
 const primary =
   'inline-flex min-h-[52px] items-center justify-center rounded-full bg-wine px-6 font-semibold text-ivory disabled:opacity-60';
@@ -47,7 +49,13 @@ export function sectionStage(section: ConsentSection): ConsentStage {
 type Load =
   | { status: 'loading' }
   | { status: 'error'; code: string }
-  | { status: 'ready'; document: ConsentDocument; practice: PracticeProfile };
+  | {
+      status: 'ready';
+      document: ConsentDocument;
+      practice: PracticeProfile;
+      /** The address on the patient's record, offered for the copy. */
+      email: string | null;
+    };
 
 /**
  * A consent form on the clinic tablet (route /consents/:id, full screen).
@@ -61,10 +69,13 @@ export function ConsentFillPage() {
   useEffect(() => {
     let live = true;
     Promise.all([consentsApi.document(id), catalogApi.practice()])
-      .then(
-        ([document, practice]) =>
-          live && setLoad({ status: 'ready', document, practice }),
-      )
+      .then(async ([document, practice]) => {
+        const email = await patientsApi
+          .get(document.patientId)
+          .then((patient) => patient.email)
+          .catch(() => null);
+        if (live) setLoad({ status: 'ready', document, practice, email });
+      })
       .catch(
         (err: unknown) =>
           live && setLoad({ status: 'error', code: codeOf(err) }),
@@ -91,7 +102,11 @@ export function ConsentFillPage() {
           </>
         )}
         {load.status === 'ready' && (
-          <ConsentForm initial={load.document} practice={load.practice} />
+          <ConsentForm
+            initial={load.document}
+            practice={load.practice}
+            email={load.email}
+          />
         )}
       </main>
     </div>
@@ -101,9 +116,11 @@ export function ConsentFillPage() {
 function ConsentForm({
   initial,
   practice,
+  email,
 }: {
   initial: ConsentDocument;
   practice: PracticeProfile;
+  email: string | null;
 }) {
   const navigate = useNavigate();
   const { state: session } = useSession();
@@ -119,7 +136,7 @@ function ConsentForm({
   const stage = openStage(document);
   const back = `/patients/${document.patientId}`;
 
-  if (!stage) return <Finished document={document} back={back} />;
+  if (!stage) return <Finished document={document} back={back} email={email} />;
 
   const sigs = signatureBlocks(document.body).filter((b) => b.stage === stage);
   const signedAt = (blockId: string) =>
@@ -301,6 +318,13 @@ function ConsentForm({
               ? t('consents.missingCount', { count: missing.length })
               : t('consents.missing', { fields: missing.join(', ') })}
           </p>
+        )}
+        {holder === 'patient' && (
+          <CopyRequest
+            document={document}
+            suggested={email}
+            onSaved={setDocument}
+          />
         )}
         {holder === 'patient' ? (
           <PatientSignatures
@@ -498,9 +522,11 @@ function Discard({
 function Finished({
   document,
   back,
+  email,
 }: {
   document: ConsentDocument;
   back: string;
+  email: string | null;
 }) {
   return (
     <div>
@@ -530,6 +556,7 @@ function Finished({
           {t('consents.openPdf')}
         </a>
       </div>
+      <CopyPanel document={document} suggested={email} />
     </div>
   );
 }

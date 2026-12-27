@@ -116,6 +116,8 @@ function document(overrides: Partial<ConsentDocument>): ConsentDocument {
     createdAt: '2026-12-27T09:50:00Z',
     signedAt: '2026-12-27T10:05:00Z',
     completedAt: '2026-12-27T11:00:00Z',
+    copyEmail: null,
+    copySentAt: null,
     ...overrides,
   };
 }

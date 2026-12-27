@@ -407,6 +407,9 @@ export const consentDocuments = pgTable(
     createdAt: createdAt(),
     signedAt: timestamp('signed_at', { withTimezone: true }),
     completedAt: timestamp('completed_at', { withTimezone: true }),
+    /** Where the patient asked for the signed copy (sealed); null: no copy. */
+    copyEmail: text('copy_email'),
+    copySentAt: timestamp('copy_sent_at', { withTimezone: true }),
   },
   (t) => [
     index('consent_documents_patient_idx').on(

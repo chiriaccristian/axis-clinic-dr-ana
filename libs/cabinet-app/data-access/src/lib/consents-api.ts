@@ -47,6 +47,17 @@ export const consentsApi = {
       method: 'POST',
       body: image === undefined ? { blockId } : { blockId, image },
     }),
+  /** Where the patient wants the signed copy; null for none. */
+  setCopy: (id: string, email: string | null) =>
+    apiRequest<ConsentDocument>(`/consents/${id}/copy`, {
+      method: 'PUT',
+      body: { email },
+    }),
+  /** Sends the copy now (it also goes by itself when the form ends). */
+  sendCopy: (id: string) =>
+    apiRequest<ConsentDocument>(`/consents/${id}/copy/send`, {
+      method: 'POST',
+    }),
   /** Throws away a draft nobody signed yet. */
   discard: (id: string) =>
     apiRequest<void>(`/consents/${id}`, { method: 'DELETE' }),

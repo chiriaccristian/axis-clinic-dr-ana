@@ -44,6 +44,11 @@ export type PatientSummary = Pick<
 >;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A plausible e-mail address (the mail provider has the last word). */
+export function isEmail(value: string): boolean {
+  return EMAIL.test(value);
+}
 const PHONE = /^\+?[\d\s().-]{6,20}$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
