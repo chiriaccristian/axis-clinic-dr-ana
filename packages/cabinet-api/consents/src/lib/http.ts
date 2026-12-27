@@ -48,12 +48,13 @@ function ownerOf(res: Response): SignatureOwner {
  *   GET/POST /patients/:id/consents ({ templateId } starts one),
  *   GET/DELETE /consents/:id (delete: only an unsigned draft),
  *   PUT /consents/:id/answers { stage, answers },
- *   POST /consents/:id/signatures { blockId, image? } (the doctor's block
- *   takes her saved signature; owner only),
+ *   POST /consents/:id/signatures { blockId, image } (the patient, one
+ *   place at a time), POST /consents/:id/doctor-signature (owner only: her
+ *   saved signature on every doctor place of the open stage, which closes it),
  *   GET /consents/:id/pdf (once signed; the file name holds no name),
  *   PUT /consents/:id/copy { email | null } (the patient's copy, confirmed
  *   on the tablet), POST /consents/:id/copy/send (again, after a failure).
- *   The copy also goes out by itself with the signature that ends the form.
+ *   The copy also goes out by itself when the doctor signs the post sheet.
  */
 export function createConsentsRouter(
   signatures: SignaturesService,
@@ -206,8 +207,17 @@ export function createConsentsRouter(
         if (!parsed.ok) throw new HttpError(400, parsed.code, 'Invalid input');
         image = parsed.value;
       }
+      res.status(201).json({
+        data: found(await documents.sign(actorOf(res), id, blockId, image)),
+      });
+    }),
+  );
+  router.post(
+    '/consents/:id/doctor-signature',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
       const actor = actorOf(res);
-      const signed = found(await documents.sign(actor, id, blockId, image));
+      const signed = found(await documents.signAsDoctor(actor, id));
       res.status(201).json({ data: await copies.sendIfReady(actor, signed) });
     }),
   );

@@ -21,8 +21,6 @@ export interface CopyMailer {
   send(email: CopyEmail): Promise<void>;
 }
 
-const FINAL = new Set(['refused', 'completed']);
-
 function printed(iso: string): string {
   const [y, m, d] = dateKey(new Date(iso)).split('-');
   return `${d}.${m}.${y}`;
@@ -66,9 +64,9 @@ export function copyMessage(
 }
 
 /**
- * Sends the patient the signed PDF once, when the form is final (refused,
- * or completed with the post-procedure sheet), to the address confirmed
- * on the tablet.
+ * Sends the patient the signed PDF once, when the post-procedure sheet is
+ * signed (Cristian, 2026-12-27: a refused form means no procedure and no
+ * e-mail), to the address confirmed on the tablet.
  */
 export class ConsentCopyService {
   constructor(
@@ -83,7 +81,7 @@ export class ConsentCopyService {
   async send(actor: ConsentActor, id: string): Promise<ConsentDocument | null> {
     const document = await this.documents.get(actor, id);
     if (!document) return null;
-    if (!FINAL.has(document.status))
+    if (document.status !== 'completed')
       throw new HttpError(409, 'consent_not_final', 'Not final');
     if (!document.copyEmail)
       throw new HttpError(409, 'copy_email_missing', 'No address');
@@ -120,7 +118,7 @@ export class ConsentCopyService {
   /** After a signature: sends when everything is in place, never throws. */
   async sendIfReady(actor: ConsentActor, document: ConsentDocument) {
     if (
-      !FINAL.has(document.status) ||
+      document.status !== 'completed' ||
       !document.copyEmail ||
       document.copySentAt ||
       !this.mailer

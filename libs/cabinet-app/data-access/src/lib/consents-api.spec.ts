@@ -35,7 +35,7 @@ describe('consentsApi', () => {
     await consentsApi.document('d1');
     await consentsApi.saveAnswers('d1', 'before', { a: 'x' });
     await consentsApi.sign('d1', 's1', 'data:image/png;base64,x');
-    await consentsApi.sign('d1', 's2');
+    await consentsApi.signAsDoctor('d1');
     await consentsApi.setCopy('d1', 'a@example.test');
     await consentsApi.sendCopy('d1');
     await consentsApi.discard('d1');
@@ -59,7 +59,7 @@ describe('consentsApi', () => {
         'POST',
         '{"blockId":"s1","image":"data:image/png;base64,x"}',
       ],
-      ['/api/consents/d1/signatures', 'POST', '{"blockId":"s2"}'],
+      ['/api/consents/d1/doctor-signature', 'POST', undefined],
       ['/api/consents/d1/copy', 'PUT', '{"email":"a@example.test"}'],
       ['/api/consents/d1/copy/send', 'POST', undefined],
       ['/api/consents/d1', 'DELETE', undefined],

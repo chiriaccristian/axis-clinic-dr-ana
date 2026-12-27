@@ -175,13 +175,15 @@ function ConsentForm({
     try {
       await saves.current;
       let latest = document;
-      for (const block of sigs)
-        if (block.by === by && !signedAt(block.id))
-          latest = await consentsApi.sign(
-            document.id,
-            block.id,
-            by === 'patient' ? images[block.id] : undefined,
-          );
+      if (by === 'doctor') latest = await consentsApi.signAsDoctor(document.id);
+      else
+        for (const block of sigs)
+          if (block.by === 'patient' && !signedAt(block.id))
+            latest = await consentsApi.sign(
+              document.id,
+              block.id,
+              images[block.id],
+            );
       setDocument(latest);
       if (openStage(latest) !== stage) {
         setAnswers(latest.answers);
