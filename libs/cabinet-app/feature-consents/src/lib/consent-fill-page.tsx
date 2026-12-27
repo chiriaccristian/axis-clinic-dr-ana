@@ -11,7 +11,6 @@ import {
   answerableBlocks,
   missingAnswers,
   signatureBlocks,
-  type ConsentActor,
   type ConsentAnswers,
   type ConsentDocument,
   type ConsentSection,
@@ -20,7 +19,7 @@ import {
 } from '@org/cabinet-models';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AnswerBlock, ProviderBlock, visibleTo } from './consent-blocks';
+import { AnswerBlock, ProviderBlock } from './consent-blocks';
 import { CopyPanel, CopyRequest } from './consent-copy';
 
 const primary =
@@ -58,9 +57,10 @@ type Load =
     };
 
 /**
- * A consent form on the clinic tablet (route /consents/:id, full screen).
- * The doctor fills her part, hands the tablet over, the patient answers
- * and signs, then the doctor confirms and applies her saved signature.
+ * A consent form on the clinic tablet (route /consents/:id, full screen),
+ * one form per page with Înapoi / Următorul at the bottom (Cristian,
+ * 2026-12-27). The patient signs each page; at the end of each step the
+ * doctor confirms once and her saved signature goes on all her places.
  */
 export function ConsentFillPage() {
   const { id = '' } = useParams();
@@ -128,9 +128,12 @@ function ConsentForm({
     session.status === 'authenticated' && session.user.role === 'owner';
   const [document, setDocument] = useState(initial);
   const [answers, setAnswers] = useState<ConsentAnswers>(initial.answers);
-  const [holder, setHolder] = useState<ConsentActor>('doctor');
+  const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The copy by e-mail is wanted unless the patient unticks it.
+  const [copyWanted, setCopyWanted] = useState(true);
+  const [copyEmail, setCopyEmail] = useState(initial.copyEmail ?? email ?? '');
   const saves = useRef<Promise<unknown>>(Promise.resolve());
 
   const stage = openStage(document);
@@ -138,29 +141,37 @@ function ConsentForm({
 
   if (!stage) return <Finished document={document} back={back} email={email} />;
 
-  const sigs = signatureBlocks(document.body).filter((b) => b.stage === stage);
+  const pages = document.body.sections.filter((s) => sectionStage(s) === stage);
+  const current = pages[Math.min(page, pages.length - 1)];
+  const last = page >= pages.length - 1;
   const signedAt = (blockId: string) =>
     document.signatures.find((s) => s.blockId === blockId)?.signedAt ?? null;
-  const hasSigned = (by: ConsentActor) =>
-    sigs.some((b) => b.by === by && signedAt(b.id));
-  const patientDone = sigs
-    .filter((b) => b.by === 'patient')
-    .every((b) => signedAt(b.id));
+  const patientSigned = (section: ConsentSection) =>
+    section.blocks.some(
+      (b) => b.type === 'signature' && b.by === 'patient' && signedAt(b.id),
+    );
   const labels = new Map(
     answerableBlocks(document.body).map((b) => [b.id, b.label]),
   );
-  const missing = missingAnswers(document.body, answers, stage, holder).map(
-    (blockId) => labels.get(blockId) ?? blockId,
+  const missingOnPage = missingAnswers(
+    { sections: [current] },
+    answers,
+    stage,
+    'patient',
   );
+  const pageDone =
+    missingOnPage.length === 0 &&
+    current.blocks.every(
+      (b) => b.type !== 'signature' || b.by !== 'patient' || signedAt(b.id),
+    );
 
   function change(blockId: string, value: string | string[]) {
-    setAnswers((current) => ({ ...current, [blockId]: value }));
+    setAnswers((now) => ({ ...now, [blockId]: value }));
   }
 
   /** Saves in order; signing waits for every save before it. */
   function commit(blockId: string, value: string | string[]) {
-    if (!stage) return;
-    const open = stage;
+    const open = stage as ConsentStage;
     saves.current = saves.current
       .then(() =>
         consentsApi.saveAnswers(document.id, open, { [blockId]: value }),
@@ -169,25 +180,17 @@ function ConsentForm({
       .catch((err: unknown) => setError(codeOf(err)));
   }
 
-  async function signAll(by: ConsentActor, images: Record<string, string>) {
+  async function run(action: () => Promise<ConsentDocument>) {
     setBusy(true);
     setError(null);
     try {
       await saves.current;
-      let latest = document;
-      if (by === 'doctor') latest = await consentsApi.signAsDoctor(document.id);
-      else
-        for (const block of sigs)
-          if (block.by === 'patient' && !signedAt(block.id))
-            latest = await consentsApi.sign(
-              document.id,
-              block.id,
-              images[block.id],
-            );
+      const latest = await action();
       setDocument(latest);
       if (openStage(latest) !== stage) {
         setAnswers(latest.answers);
-        setHolder('doctor');
+        setPage(0);
+        window.scrollTo?.({ top: 0 });
       }
     } catch (err) {
       setError(codeOf(err));
@@ -195,6 +198,19 @@ function ConsentForm({
       setBusy(false);
     }
   }
+
+  /** The patient signs one place; on the post sheet the copy is set first. */
+  const signPatient = (blockId: string, image: string) =>
+    run(async () => {
+      if (stage === 'after')
+        await consentsApi.setCopy(
+          document.id,
+          copyWanted && copyEmail.trim() ? copyEmail.trim() : null,
+        );
+      return consentsApi.sign(document.id, blockId, image);
+    });
+
+  const signDoctor = () => run(() => consentsApi.signAsDoctor(document.id));
 
   async function discard() {
     setBusy(true);
@@ -207,47 +223,36 @@ function ConsentForm({
     }
   }
 
-  const sections = document.body.sections.filter(
-    (s) => sectionStage(s) === stage,
+  function go(to: number) {
+    setPage(to);
+    setError(null);
+    window.scrollTo?.({ top: 0 });
+  }
+
+  const missingAll = missingAnswers(document.body, answers, stage).map(
+    (blockId) => labels.get(blockId) ?? blockId,
   );
+  const patientDone = signatureBlocks(document.body)
+    .filter((b) => b.stage === stage && b.by === 'patient')
+    .every((b) => signedAt(b.id));
+
   return (
     <div>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          {holder === 'doctor' && (
-            <Link
-              to={back}
-              className="inline-flex min-h-[44px] items-center text-wine underline"
-            >
-              {t('consents.back')}
-            </Link>
-          )}
-          <h1 className="font-serif text-[28px] text-wine">
-            {document.templateName}
-          </h1>
-          <p className="text-muted">
-            {t('consents.version', { version: document.version })}
-            {stage === 'after' && ` · ${t('consents.stage.after')}`}
-            {' · '}
-            {t(
-              holder === 'doctor'
-                ? 'consents.mode.doctor'
-                : 'consents.mode.patient',
-            )}
-          </p>
-        </div>
-        <button
-          type="button"
-          className={secondary}
-          onClick={() => {
-            setHolder(holder === 'doctor' ? 'patient' : 'doctor');
-            window.scrollTo?.({ top: 0 });
-          }}
-        >
-          {t(holder === 'doctor' ? 'consents.toPatient' : 'consents.toDoctor')}
-        </button>
-      </header>
-
+      <Link
+        to={back}
+        className="inline-flex min-h-[44px] items-center text-wine underline"
+      >
+        {t('consents.back')}
+      </Link>
+      <h1 className="font-serif text-[28px] text-wine">
+        {document.templateName}
+      </h1>
+      <p className="text-muted">
+        {t('consents.version', { version: document.version })}
+        {stage === 'after' && ` · ${t('consents.stage.after')}`}
+        {' · '}
+        {t('consents.page', { page: page + 1, total: pages.length })}
+      </p>
       {document.status === 'signed' && (
         <a
           href={consentsApi.pdfUrl(document.id)}
@@ -259,109 +264,135 @@ function ConsentForm({
         </a>
       )}
 
-      {sections.map((section) => (
-        <section
-          key={section.id}
-          aria-labelledby={`s-${section.id}`}
-          className="mt-6 space-y-4 rounded-2xl border border-line bg-ivory p-4"
-        >
-          <div>
-            <h2
-              id={`s-${section.id}`}
-              className="font-serif text-[24px] text-wine"
-            >
-              {section.title}
-            </h2>
-            {section.intro && <p className="text-muted">{section.intro}</p>}
-          </div>
-          {section.blocks.map((block) => {
-            if (block.type === 'text')
-              return (
-                <div key={block.id}>
-                  {block.title && (
-                    <h3 className="font-semibold text-ink">{block.title}</h3>
-                  )}
-                  <p className="whitespace-pre-line text-ink">{block.text}</p>
-                </div>
-              );
-            if (block.type === 'provider')
-              return <ProviderBlock key={block.id} practice={practice} />;
-            if (block.type === 'signature') return null;
-            const value = answers[block.id];
-            if (!visibleTo(block, holder, value)) return null;
-            return (
-              <AnswerBlock
-                key={block.id}
-                block={block}
-                value={value}
-                editable={
-                  block.by === holder &&
-                  block.stage === stage &&
-                  !hasSigned(block.by)
-                }
-                onChange={(next) => change(block.id, next)}
-                onCommit={(next) => commit(block.id, next)}
-              />
-            );
-          })}
-        </section>
-      ))}
-
       <section
-        aria-labelledby="signatures-title"
-        className="mt-6 space-y-4 rounded-2xl border border-line bg-white p-4"
+        aria-labelledby={`s-${current.id}`}
+        className="mt-6 space-y-4 rounded-2xl border border-line bg-ivory p-4"
       >
-        <h2 id="signatures-title" className="font-serif text-[24px] text-wine">
-          {t('consents.signatures')}
-        </h2>
-        {missing.length > 0 && (
+        <div>
+          <h2
+            id={`s-${current.id}`}
+            className="font-serif text-[24px] text-wine"
+          >
+            {current.title}
+          </h2>
+          {current.intro && <p className="text-muted">{current.intro}</p>}
+        </div>
+        {current.blocks.map((block) => {
+          if (block.type === 'text')
+            return (
+              <div key={block.id}>
+                {block.title && (
+                  <h3 className="font-semibold text-ink">{block.title}</h3>
+                )}
+                <p className="whitespace-pre-line text-ink">{block.text}</p>
+              </div>
+            );
+          if (block.type === 'provider')
+            return <ProviderBlock key={block.id} practice={practice} />;
+          if (block.type === 'signature') {
+            const at = signedAt(block.id);
+            if (at)
+              return <SignedLine key={block.id} label={block.label} at={at} />;
+            if (block.by === 'doctor')
+              return (
+                <p key={block.id} className="text-muted">
+                  <span className="font-medium text-ink">{block.label}</span>:{' '}
+                  {t('consents.doctorAtEnd')}
+                </p>
+              );
+            return (
+              <div key={block.id} className="space-y-3">
+                {stage === 'after' && (
+                  <CopyRequest
+                    wanted={copyWanted}
+                    email={copyEmail}
+                    onWanted={setCopyWanted}
+                    onEmail={setCopyEmail}
+                  />
+                )}
+                <PatientSignature
+                  label={block.label}
+                  ready={missingOnPage.length === 0 && !busy}
+                  onSign={(image) => signPatient(block.id, image)}
+                />
+              </div>
+            );
+          }
+          return (
+            <AnswerBlock
+              key={block.id}
+              block={block}
+              value={answers[block.id]}
+              editable={
+                block.stage === stage &&
+                !(block.by === 'patient' && patientSigned(current))
+              }
+              onChange={(next) => change(block.id, next)}
+              onCommit={(next) => commit(block.id, next)}
+            />
+          );
+        })}
+        {missingOnPage.length > 0 && (
           <p role="note" className="text-wine">
-            {missing.length > 3
-              ? t('consents.missingCount', { count: missing.length })
-              : t('consents.missing', { fields: missing.join(', ') })}
-          </p>
-        )}
-        {holder === 'patient' && (
-          <CopyRequest
-            document={document}
-            suggested={email}
-            onSaved={setDocument}
-          />
-        )}
-        {holder === 'patient' ? (
-          <PatientSignatures
-            blocks={sigs.filter((b) => b.by === 'patient')}
-            signedAt={signedAt}
-            ready={missing.length === 0 && !busy}
-            onSign={(images) => signAll('patient', images)}
-          />
-        ) : (
-          <DoctorSignatures
-            blocks={sigs.filter((b) => b.by === 'doctor')}
-            signedAt={signedAt}
-            isOwner={isOwner}
-            patientDone={patientDone}
-            ready={missing.length === 0 && !busy}
-            onSign={() => signAll('doctor', {})}
-          />
-        )}
-        {error && (
-          <p role="alert" className="text-wine">
-            {errorMessage(error)}
+            {missingOnPage.length > 3
+              ? t('consents.missingCount', { count: missingOnPage.length })
+              : t('consents.missing', {
+                  fields: missingOnPage
+                    .map((id) => labels.get(id) ?? id)
+                    .join(', '),
+                })}
           </p>
         )}
       </section>
 
-      {holder === 'doctor' &&
-        document.status === 'draft' &&
-        document.signatures.length === 0 && (
-          <Discard busy={busy} onDiscard={discard} />
+      {last && (
+        <DoctorSignature
+          // A new step asks for a new confirmation.
+          key={stage}
+          isOwner={isOwner}
+          patientDone={patientDone}
+          missing={missingAll}
+          busy={busy}
+          onSign={signDoctor}
+        />
+      )}
+
+      {error && (
+        <p role="alert" className="mt-4 text-wine">
+          {errorMessage(error)}
+        </p>
+      )}
+
+      <nav
+        aria-label={t('consents.pages')}
+        className="mt-6 flex items-center justify-between gap-3"
+      >
+        <button
+          type="button"
+          className={secondary}
+          disabled={page === 0}
+          onClick={() => go(page - 1)}
+        >
+          {t('consents.prev')}
+        </button>
+        {!last && (
+          <button
+            type="button"
+            className={primary}
+            disabled={!pageDone}
+            onClick={() => go(page + 1)}
+          >
+            {t('consents.next')}
+          </button>
         )}
+      </nav>
+
+      {document.status === 'draft' && document.signatures.length === 0 && (
+        <Discard busy={busy} onDiscard={discard} />
+      )}
     </div>
   );
 }
-
-type SignatureBlock = ReturnType<typeof signatureBlocks>[number];
 
 function SignedLine({ label, at }: { label: string; at: string }) {
   return (
@@ -372,54 +403,30 @@ function SignedLine({ label, at }: { label: string; at: string }) {
   );
 }
 
-function PatientSignatures({
-  blocks,
-  signedAt,
+/** One patient signature place: a pad and its own button. */
+function PatientSignature({
+  label,
   ready,
   onSign,
 }: {
-  blocks: SignatureBlock[];
-  signedAt: (blockId: string) => string | null;
+  label: string;
   ready: boolean;
-  onSign: (images: Record<string, string>) => void;
+  onSign: (image: string) => void;
 }) {
-  const [images, setImages] = useState<Record<string, string | null>>({});
-  const open = blocks.filter((b) => !signedAt(b.id));
-  if (open.length === 0)
-    return (
-      <div className="space-y-2">
-        {blocks.map((b) => (
-          <SignedLine key={b.id} label={b.label} at={signedAt(b.id) ?? ''} />
-        ))}
-        <p role="status" className="font-medium text-ink">
-          {t('consents.patientDone')}
-        </p>
-      </div>
-    );
-  const drawn = open.every((b) => images[b.id]);
+  const [image, setImage] = useState<string | null>(null);
   return (
-    <div className="space-y-4">
-      {open.map((b) => (
-        <div key={b.id}>
-          <p className="font-medium text-ink">{b.label}</p>
-          <SignaturePad
-            label={t('consents.padFor', { label: b.label })}
-            clearLabel={t('consents.clear')}
-            onChange={(image) =>
-              setImages((current) => ({ ...current, [b.id]: image }))
-            }
-          />
-        </div>
-      ))}
+    <div>
+      <p className="font-medium text-ink">{label}</p>
+      <SignaturePad
+        label={t('consents.padFor', { label })}
+        clearLabel={t('consents.clear')}
+        onChange={setImage}
+      />
       <button
         type="button"
-        className={primary}
-        disabled={!ready || !drawn}
-        onClick={() => {
-          const done: Record<string, string> = {};
-          for (const b of open) done[b.id] = images[b.id] ?? '';
-          onSign(done);
-        }}
+        className={`${primary} mt-3`}
+        disabled={!ready || !image}
+        onClick={() => image && onSign(image)}
       >
         {t('consents.patientSign')}
       </button>
@@ -427,36 +434,43 @@ function PatientSignatures({
   );
 }
 
-function DoctorSignatures({
-  blocks,
-  signedAt,
+/** At the end of each step: the doctor confirms and signs every place. */
+function DoctorSignature({
   isOwner,
   patientDone,
-  ready,
+  missing,
+  busy,
   onSign,
 }: {
-  blocks: SignatureBlock[];
-  signedAt: (blockId: string) => string | null;
   isOwner: boolean;
   patientDone: boolean;
-  ready: boolean;
+  missing: string[];
+  busy: boolean;
   onSign: () => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
-  const signed = blocks.filter((b) => signedAt(b.id));
-  const open = blocks.length - signed.length;
   return (
-    <div className="space-y-3">
-      {signed.map((b) => (
-        <SignedLine key={b.id} label={b.label} at={signedAt(b.id) ?? ''} />
-      ))}
-      {open > 0 && !patientDone && (
+    <section
+      aria-labelledby="doctor-title"
+      className="mt-6 space-y-3 rounded-2xl border border-line bg-white p-4"
+    >
+      <h2 id="doctor-title" className="font-serif text-[24px] text-wine">
+        {t('consents.doctorTitle')}
+      </h2>
+      {!patientDone && (
         <p className="text-muted">{t('consents.waitPatient')}</p>
       )}
-      {open > 0 && patientDone && !isOwner && (
+      {patientDone && missing.length > 0 && (
+        <p className="text-wine">
+          {missing.length > 3
+            ? t('consents.missingCount', { count: missing.length })
+            : t('consents.missing', { fields: missing.join(', ') })}
+        </p>
+      )}
+      {patientDone && !isOwner && (
         <p className="text-muted">{t('consents.ownerOnly')}</p>
       )}
-      {open > 0 && patientDone && isOwner && (
+      {patientDone && isOwner && (
         <>
           <label className="flex items-start gap-3 text-ink">
             <input
@@ -470,14 +484,14 @@ function DoctorSignatures({
           <button
             type="button"
             className={primary}
-            disabled={!confirmed || !ready}
+            disabled={!confirmed || busy || missing.length > 0}
             onClick={onSign}
           >
             {t('consents.doctorSign')}
           </button>
         </>
       )}
-    </div>
+    </section>
   );
 }
 

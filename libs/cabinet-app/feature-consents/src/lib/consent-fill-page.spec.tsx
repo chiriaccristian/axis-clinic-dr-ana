@@ -76,6 +76,25 @@ function body() {
         ],
       },
       {
+        id: 'istoric',
+        title: 'Istoric medical',
+        intro: null,
+        blocks: [
+          {
+            type: 'choice',
+            id: 'alergii',
+            label: 'Alergii',
+            by: 'patient',
+            stage: 'before',
+            required: true,
+            options: [
+              { id: 'da', label: 'DA' },
+              { id: 'nu', label: 'NU' },
+            ],
+          },
+        ],
+      },
+      {
         id: 'post',
         title: 'După procedură',
         intro: null,
@@ -279,80 +298,95 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const signedPatient = {
+  blockId: 'semn-p',
+  role: 'patient' as const,
+  signedAt: '2026-12-27T10:00:00Z',
+};
+
 describe('ConsentFillPage', () => {
-  it('goes doctor → patient → doctor, then through the post sheet', async () => {
+  it('goes page by page, the doctor signs once per step, then the post sheet', async () => {
     const calls = server(newDocument());
     renderIt();
 
-    // The doctor's turn: her plan is open, the patient's decision hidden.
+    // Page 1: the consent. Next waits for the page's answers and signature.
     expect(await screen.findByText('Toxină botulinică')).toBeTruthy();
-    expect(screen.getByText(/versiunea 3 · Completează medicul/)).toBeTruthy();
+    expect(screen.getByText(/versiunea 3 · pagina 1 din 2/)).toBeTruthy();
     expect(screen.getByText('Furnizor: Cabinet Exemplu S.R.L.')).toBeTruthy();
     expect(
       screen.getByText('Medic: Dr. Exemplu, medic specialist'),
     ).toBeTruthy();
     expect(screen.getByText('Fără titlu.')).toBeTruthy();
-    expect(screen.queryByText('Decizia')).toBeNull();
-    expect(screen.getByRole('note').textContent).toBe('De completat: Plan');
-    expect(screen.getByText('Pacientul semnează primul.')).toBeTruthy();
+    expect(screen.getByText(/semnează medicul la final/)).toBeTruthy();
+    expect(screen.queryByText('Dă tableta pacientului')).toBeNull();
+    expect(button('Înapoi').disabled).toBe(true);
+    expect(button('Următorul').disabled).toBe(true);
+    expect(screen.getByRole('note').textContent).toBe('De completat: Decizia');
     const plan = screen.getByLabelText(/^Plan/);
     fireEvent.change(plan, { target: { value: 'Glabelă, 20 U' } });
     fireEvent.blur(plan);
-    await waitFor(() => expect(screen.queryByRole('note')).toBeNull());
-
-    // The patient's turn: the plan is shown, the decision is theirs.
-    fireEvent.click(button('Dă tableta pacientului'));
-    expect(screen.queryByText('← Înapoi la pacient')).toBeNull();
-    expect(screen.getByText('Glabelă, 20 U')).toBeTruthy();
-    expect(screen.getByRole('note').textContent).toBe('De completat: Decizia');
-    expect(button('Semnează').disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Accept'));
     draw('Semnează aici: Semnătura pacientului');
     await waitFor(() => expect(button('Semnează').disabled).toBe(false));
     fireEvent.click(button('Semnează'));
-    expect(await screen.findByRole('status')).toBeTruthy();
-    expect(screen.getByText(/Ați semnat/)).toBeTruthy();
-    expect(screen.getByText(/Semnat la 12:15/)).toBeTruthy();
+    expect(await screen.findByText(/Semnat la 12:15/)).toBeTruthy();
     expect((screen.getByLabelText('Accept') as HTMLInputElement).disabled).toBe(
       true,
     );
+    // The doctor's own field stays open until she signs.
+    expect((screen.getByLabelText(/^Plan/) as HTMLInputElement).disabled).toBe(
+      false,
+    );
 
-    // Back to the doctor: confirm, then her saved signature goes on.
-    fireEvent.click(button('Dă tableta medicului'));
+    // Page 2, the last of step 1: the history, then the doctor's signature.
+    fireEvent.click(button('Următorul'));
+    expect(screen.getByText('Istoric medical')).toBeTruthy();
+    expect(screen.getByText(/pagina 2 din 2/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Următorul' })).toBeNull();
+    expect(screen.getAllByText('De completat: Alergii')).toHaveLength(2);
+    fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     expect(button('Aplică semnătura mea').disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText(/Am verificat formularul/));
+    fireEvent.click(button('Înapoi'));
+    expect(screen.getByText(/pagina 1 din 2/)).toBeTruthy();
+    fireEvent.click(button('Următorul'));
+    fireEvent.click(screen.getByLabelText('NU'));
+    fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
+
+    // Step 2: the post sheet, with the consent's PDF ready.
     expect(await screen.findByText('După procedură')).toBeTruthy();
-    expect(screen.getByText(/Fișa de după procedură/)).toBeTruthy();
+    expect(
+      screen.getByText(/Fișa de după procedură · pagina 1 din 1/),
+    ).toBeTruthy();
     expect(
       screen
         .getByRole('link', { name: 'Deschide PDF-ul semnat' })
         .getAttribute('href'),
     ).toBe('/api/consents/d1/pdf');
-    expect(screen.queryByText('Consimțământ')).toBeNull();
     expect(screen.queryByText('Renunță la formular')).toBeNull();
-
-    // The post sheet: lot and zones by the doctor, then both sign.
     const lot = screen.getByLabelText(/^Lot/);
     fireEvent.change(lot, { target: { value: 'L-123' } });
     fireEvent.blur(lot);
     fireEvent.click(screen.getByLabelText('frunte'));
     fireEvent.click(screen.getByLabelText('glabelă'));
     fireEvent.click(screen.getByLabelText('frunte'));
-    fireEvent.click(button('Dă tableta pacientului'));
-    fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
+    // The copy is wanted from the start, to the record's address.
+    const want = screen.getByLabelText(
+      /Doresc să primesc pe e-mail/,
+    ) as HTMLInputElement;
+    expect(want.checked).toBe(true);
     const address = screen.getByLabelText(
       'Adresa de e-mail',
     ) as HTMLInputElement;
     expect(address.value).toBe('pacient@example.test');
     fireEvent.change(address, { target: { value: 'alt@example.test' } });
-    fireEvent.blur(address);
+    expect(
+      screen.getByText('Pacientul semnează primul, pe fiecare pagină.'),
+    ).toBeTruthy();
     draw('Semnează aici: Am primit recomandările');
     await waitFor(() => expect(button('Semnează').disabled).toBe(false));
     fireEvent.click(button('Semnează'));
-    await screen.findByRole('status');
-    fireEvent.click(button('Dă tableta medicului'));
-    fireEvent.click(screen.getByLabelText(/Am verificat formularul/));
+    fireEvent.click(await screen.findByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
     expect(
       await screen.findByText('Formularul este complet și semnat.'),
@@ -362,27 +396,19 @@ describe('ConsentFillPage', () => {
     ).toBeTruthy();
 
     const sent = calls
-      .filter(
-        (c) =>
-          (c.key.startsWith('PUT') || c.key.startsWith('POST')) &&
-          !c.key.endsWith('/copy'),
-      )
+      .filter((c) => c.key.startsWith('PUT') || c.key.startsWith('POST'))
       .map((c) => [c.key.split(' ')[1].split('/').pop(), c.body]);
-    expect(
-      calls.filter((c) => c.key.endsWith('/copy')).map((c) => c.body),
-    ).toEqual([
-      { email: 'pacient@example.test' },
-      { email: 'alt@example.test' },
-    ]);
     expect(sent).toEqual([
       ['answers', { stage: 'before', answers: { plan: 'Glabelă, 20 U' } }],
       ['answers', { stage: 'before', answers: { decizie: 'acord' } }],
       ['signatures', { blockId: 'semn-p', image: PNG }],
+      ['answers', { stage: 'before', answers: { alergii: 'nu' } }],
       ['doctor-signature', undefined],
       ['answers', { stage: 'after', answers: { lot: 'L-123' } }],
       ['answers', { stage: 'after', answers: { zone: ['frunte'] } }],
       ['answers', { stage: 'after', answers: { zone: ['frunte', 'glabela'] } }],
       ['answers', { stage: 'after', answers: { zone: ['glabela'] } }],
+      ['copy', { email: 'alt@example.test' }],
       ['signatures', { blockId: 'post-p', image: PNG }],
       ['doctor-signature', undefined],
     ]);
@@ -396,7 +422,7 @@ describe('ConsentFillPage', () => {
         type: 'field',
         id: `q${n}`,
         label: `Întrebarea ${n}`,
-        by: 'doctor',
+        by: 'patient',
         stage: 'before',
         multiline: false,
         required: true,
@@ -410,21 +436,16 @@ describe('ConsentFillPage', () => {
     );
   });
 
-  it('ends at refused, with the PDF of the refusal', async () => {
+  it('ends at refused: the PDF, no post sheet and no copy', async () => {
     server(
       newDocument({
-        answers: { decizie: 'refuz', plan: 'x' },
-        signatures: [
-          {
-            blockId: 'semn-p',
-            role: 'patient',
-            signedAt: '2026-12-27T10:00:00Z',
-          },
-        ],
+        answers: { decizie: 'refuz', plan: 'x', alergii: 'nu' },
+        signatures: [signedPatient],
       }),
     );
     renderIt();
-    fireEvent.click(await screen.findByLabelText(/Am verificat formularul/));
+    fireEvent.click(await screen.findByText('Următorul'));
+    fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
     expect(
       await screen.findByText(/Pacientul a refuzat procedura/),
@@ -432,7 +453,6 @@ describe('ConsentFillPage', () => {
     expect(
       screen.getByRole('link', { name: 'Deschide PDF-ul semnat' }),
     ).toBeTruthy();
-    // No procedure, so no post sheet and no copy by e-mail.
     expect(screen.queryByText(/fișa post procedură \(PDF\)/)).toBeNull();
     expect(screen.queryByText('Copie pe e-mail')).toBeNull();
   });
@@ -458,7 +478,7 @@ describe('ConsentFillPage', () => {
     ).toBeTruthy();
   });
 
-  it('says when the copy could not be asked for or sent', async () => {
+  it('says when the copy could not be sent', async () => {
     server(
       newDocument({
         status: 'completed',
@@ -480,51 +500,52 @@ describe('ConsentFillPage', () => {
     );
   });
 
-  it('shows a refused address on the tablet', async () => {
-    server(newDocument(), {
-      refuse: ['PUT /api/consents/d1/copy invalid_email'],
-    });
+  it('on the post sheet, an unticked copy sends no address; a bad one stops the signature', async () => {
+    const calls = server(
+      newDocument({
+        status: 'signed',
+        answers: { decizie: 'acord', lot: 'L-1' },
+        signatures: [signedPatient],
+      }),
+      { refuse: ['PUT /api/consents/d1/copy invalid_email'] },
+    );
     renderIt();
-    fireEvent.click(await screen.findByText('Dă tableta pacientului'));
-    fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
+    await screen.findByText('După procedură');
+    draw('Semnează aici: Am primit recomandările');
+    await waitFor(() => expect(button('Semnează').disabled).toBe(false));
+    fireEvent.click(button('Semnează'));
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Adresa de e-mail nu este validă.',
     );
     fireEvent.click(screen.getByLabelText(/Doresc să primesc pe e-mail/));
     expect(screen.queryByLabelText('Adresa de e-mail')).toBeNull();
+    fireEvent.click(button('Semnează'));
+    expect(await screen.findByText(/Semnat la 12:15/)).toBeTruthy();
+    expect(
+      calls.filter((c) => c.key.endsWith('/copy')).map((c) => c.body),
+    ).toEqual([{ email: 'pacient@example.test' }, { email: null }]);
   });
 
-  it('keeps the doctor signature to the owner and shows refusals', async () => {
+  it('keeps the doctor signature to the owner', async () => {
     server(
       newDocument({
-        answers: { decizie: 'acord', plan: 'x' },
-        signatures: [
-          {
-            blockId: 'semn-p',
-            role: 'patient',
-            signedAt: '2026-12-27T10:00:00Z',
-          },
-        ],
+        answers: { decizie: 'acord', plan: 'x', alergii: 'nu' },
+        signatures: [signedPatient],
       }),
       { role: 'admin' },
     );
     renderIt();
+    fireEvent.click(await screen.findByText('Următorul'));
     expect(
-      await screen.findByText('Doar medicul își poate aplica semnătura.'),
+      screen.getByText('Doar medicul își poate aplica semnătura.'),
     ).toBeTruthy();
   });
 
   it('says why a signature or a save failed', async () => {
     server(
       newDocument({
-        answers: { decizie: 'acord', plan: 'x' },
-        signatures: [
-          {
-            blockId: 'semn-p',
-            role: 'patient',
-            signedAt: '2026-12-27T10:00:00Z',
-          },
-        ],
+        answers: { decizie: 'acord', plan: 'x', alergii: 'nu' },
+        signatures: [signedPatient],
       }),
       {
         refuse: [
@@ -534,11 +555,13 @@ describe('ConsentFillPage', () => {
       },
     );
     renderIt();
-    fireEvent.click(await screen.findByLabelText(/Am verificat formularul/));
+    fireEvent.click(await screen.findByText('Următorul'));
+    fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /Nu ai o semnătură salvată/,
     );
+    fireEvent.click(button('Înapoi'));
     const plan = screen.getByLabelText(/^Plan/);
     fireEvent.change(plan, { target: { value: 'y' } });
     fireEvent.blur(plan);

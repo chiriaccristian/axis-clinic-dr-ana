@@ -16,42 +16,29 @@ function codeOf(err: unknown): string {
 }
 
 /**
- * On the tablet: the patient asks for the signed copy and checks the
- * address (from the record, or typed). Saved when ticked or edited.
+ * On the post sheet, next to the patient's signature: the copy by e-mail,
+ * ticked from the start (Cristian, 2026-12-27), with the record's address.
+ * It is saved when the patient signs.
  */
 export function CopyRequest({
-  document,
-  suggested,
-  onSaved,
+  wanted,
+  email,
+  onWanted,
+  onEmail,
 }: {
-  document: ConsentDocument;
-  suggested: string | null;
-  onSaved: (document: ConsentDocument) => void;
+  wanted: boolean;
+  email: string;
+  onWanted: (wanted: boolean) => void;
+  onEmail: (email: string) => void;
 }) {
-  const [wanted, setWanted] = useState(document.copyEmail !== null);
-  const [email, setEmail] = useState(document.copyEmail ?? suggested ?? '');
-  const [error, setError] = useState<string | null>(null);
-
-  function save(next: string | null) {
-    setError(null);
-    consentsApi
-      .setCopy(document.id, next)
-      .then(onSaved)
-      .catch((err: unknown) => setError(codeOf(err)));
-  }
-
   return (
-    <div className="space-y-3 rounded-xl border border-line bg-ivory p-3">
-      <p className="font-medium text-ink">{t('consents.copy.title')}</p>
+    <div className="space-y-3 rounded-xl border border-line bg-white p-3">
       <label className="flex items-start gap-3 text-ink">
         <input
           type="checkbox"
           className="mt-1 size-6 accent-wine"
           checked={wanted}
-          onChange={(e) => {
-            setWanted(e.target.checked);
-            save(e.target.checked && email.trim() ? email : null);
-          }}
+          onChange={(e) => onWanted(e.target.checked)}
         />
         {t('consents.copy.want')}
       </label>
@@ -65,17 +52,11 @@ export function CopyRequest({
               autoComplete="off"
               className={inputClass}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => save(email.trim() ? email : null)}
+              onChange={(e) => onEmail(e.target.value)}
             />
           </label>
           <p className="text-[14px] text-muted">{t('consents.copy.when')}</p>
         </>
-      )}
-      {error && (
-        <p role="alert" className="text-wine">
-          {errorMessage(error)}
-        </p>
       )}
     </div>
   );

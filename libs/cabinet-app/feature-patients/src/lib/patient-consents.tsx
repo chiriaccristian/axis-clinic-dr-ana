@@ -73,52 +73,15 @@ export function PatientConsents({ patientId }: { patientId: string }) {
       {state.status === 'error' && <ErrorNote code={state.code} />}
       {state.status === 'ready' && (
         <>
-          {state.documents.length === 0 ? (
-            <p className="mt-3 text-muted">{t('consents.empty')}</p>
-          ) : (
-            <ul className="mt-3 space-y-2" aria-label={t('consents.title')}>
-              {state.documents.map((doc) => (
-                <li
-                  key={doc.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3"
-                >
-                  <div>
-                    <p className="font-medium text-ink">{doc.templateName}</p>
-                    <p className="text-[14px] text-muted">
-                      {t(STATUS[doc.status])} ·{' '}
-                      {t('consents.startedOn', {
-                        date: formatShortDate(doc.createdAt),
-                      })}
-                    </p>
-                  </div>
-                  <div className="flex gap-3">
-                    {doc.status !== 'draft' && (
-                      <a
-                        href={consentsApi.pdfUrl(doc.id)}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={t('consents.pdfItem', {
-                          name: doc.templateName,
-                        })}
-                        className="inline-flex min-h-[44px] items-center text-wine underline"
-                      >
-                        {t('consents.pdf')}
-                      </a>
-                    )}
-                    <Link
-                      to={`/consents/${doc.id}`}
-                      aria-label={t('consents.openItem', {
-                        name: doc.templateName,
-                      })}
-                      className="inline-flex min-h-[44px] items-center text-wine underline"
-                    >
-                      {t('consents.open')}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <DocumentList
+            label={t('consents.title')}
+            empty={t('consents.empty')}
+            items={state.documents.map((doc) => ({
+              doc,
+              status: t(STATUS[doc.status]),
+              pdf: doc.status === 'draft' ? null : consentsApi.pdfUrl(doc.id),
+            }))}
+          />
           {state.templates.length === 0 ? (
             <p className="mt-3 text-muted">{t('consents.noTemplates')}</p>
           ) : (
@@ -150,6 +113,84 @@ export function PatientConsents({ patientId }: { patientId: string }) {
           <ErrorNote code={error} />
         </>
       )}
+      {state.status === 'ready' && (
+        <>
+          <h2 className="mt-8 font-serif text-[24px] text-wine">
+            {t('consents.postTitle')}
+          </h2>
+          <DocumentList
+            label={t('consents.postTitle')}
+            empty={t('consents.postEmpty')}
+            items={state.documents
+              .filter((d) => d.status === 'signed' || d.status === 'completed')
+              .map((doc) => ({
+                doc,
+                status: t(
+                  doc.status === 'completed'
+                    ? 'consents.post.done'
+                    : 'consents.post.pending',
+                ),
+                pdf:
+                  doc.status === 'completed'
+                    ? consentsApi.pdfUrl(doc.id, 'post')
+                    : null,
+              }))}
+          />
+        </>
+      )}
     </section>
+  );
+}
+
+/** Forms of one kind, each with its status, its PDF and a way in. */
+function DocumentList({
+  label,
+  empty,
+  items,
+}: {
+  label: string;
+  empty: string;
+  items: { doc: ConsentDocumentSummary; status: string; pdf: string | null }[];
+}) {
+  if (items.length === 0) return <p className="mt-3 text-muted">{empty}</p>;
+  return (
+    <ul className="mt-3 space-y-2" aria-label={label}>
+      {items.map(({ doc, status, pdf }) => (
+        <li
+          key={doc.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3"
+        >
+          <div>
+            <p className="font-medium text-ink">{doc.templateName}</p>
+            <p className="text-[14px] text-muted">
+              {status} ·{' '}
+              {t('consents.startedOn', {
+                date: formatShortDate(doc.createdAt),
+              })}
+            </p>
+          </div>
+          <div className="flex gap-3">
+            {pdf && (
+              <a
+                href={pdf}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t('consents.pdfItem', { name: doc.templateName })}
+                className="inline-flex min-h-[44px] items-center text-wine underline"
+              >
+                {t('consents.pdf')}
+              </a>
+            )}
+            <Link
+              to={`/consents/${doc.id}`}
+              aria-label={t('consents.openItem', { name: doc.templateName })}
+              className="inline-flex min-h-[44px] items-center text-wine underline"
+            >
+              {t('consents.open')}
+            </Link>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
