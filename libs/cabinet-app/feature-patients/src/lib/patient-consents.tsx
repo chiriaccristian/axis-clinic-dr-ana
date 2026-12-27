@@ -1,21 +1,14 @@
 import { consentsApi } from '@org/cabinet-app-data-access';
 import { formatShortDate, t } from '@org/cabinet-app-util-i18n';
-import type {
-  ConsentDocumentSummary,
-  ConsentTemplate,
-} from '@org/cabinet-models';
+import type { ConsentDocumentSummary } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { codeOf, ErrorNote, inputClass, primaryButton } from './shared';
+import { Link } from 'react-router-dom';
+import { codeOf, ErrorNote } from './shared';
 
 type Load =
   | { status: 'loading' }
   | { status: 'error'; code: string }
-  | {
-      status: 'ready';
-      documents: ConsentDocumentSummary[];
-      templates: ConsentTemplate[];
-    };
+  | { status: 'ready'; documents: ConsentDocumentSummary[] };
 
 const STATUS = {
   draft: 'consents.status.draft',
@@ -24,23 +17,18 @@ const STATUS = {
   completed: 'consents.status.completed',
 } as const;
 
-/** The patient's consent forms, and a new one started on the tablet. */
+/**
+ * The patient's consent forms and post sheets. A new one starts from the
+ * "Procedură nouă" button at the top of the record.
+ */
 export function PatientConsents({ patientId }: { patientId: string }) {
-  const navigate = useNavigate();
   const [state, setState] = useState<Load>({ status: 'loading' });
-  const [templateId, setTemplateId] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
-    Promise.all([consentsApi.forPatient(patientId), consentsApi.templates()])
-      .then(([documents, all]) => {
-        if (!live) return;
-        const templates = all.filter((x) => x.active);
-        setState({ status: 'ready', documents, templates });
-        setTemplateId(templates[0]?.id ?? '');
-      })
+    consentsApi
+      .forPatient(patientId)
+      .then((documents) => live && setState({ status: 'ready', documents }))
       .catch(
         (err: unknown) =>
           live && setState({ status: 'error', code: codeOf(err) }),
@@ -49,18 +37,6 @@ export function PatientConsents({ patientId }: { patientId: string }) {
       live = false;
     };
   }, [patientId]);
-
-  function start() {
-    setBusy(true);
-    setError(null);
-    consentsApi
-      .start(patientId, templateId)
-      .then((document) => navigate(`/consents/${document.id}`))
-      .catch((err: unknown) => {
-        setError(codeOf(err));
-        setBusy(false);
-      });
-  }
 
   return (
     <section className="mt-8" aria-labelledby="consents-title">
@@ -82,39 +58,6 @@ export function PatientConsents({ patientId }: { patientId: string }) {
               pdf: doc.status === 'draft' ? null : consentsApi.pdfUrl(doc.id),
             }))}
           />
-          {state.templates.length === 0 ? (
-            <p className="mt-3 text-muted">{t('consents.noTemplates')}</p>
-          ) : (
-            <div className="mt-4 flex flex-wrap items-end gap-3">
-              <label className="block min-w-[220px] flex-1 text-[15px] font-medium text-ink">
-                {t('consents.template')}
-                <select
-                  className={inputClass}
-                  value={templateId}
-                  onChange={(e) => setTemplateId(e.target.value)}
-                >
-                  {state.templates.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                className={primaryButton}
-                disabled={busy}
-                onClick={start}
-              >
-                {t('consents.start')}
-              </button>
-            </div>
-          )}
-          <ErrorNote code={error} />
-        </>
-      )}
-      {state.status === 'ready' && (
-        <>
           <h2 className="mt-8 font-serif text-[24px] text-wine">
             {t('consents.postTitle')}
           </h2>

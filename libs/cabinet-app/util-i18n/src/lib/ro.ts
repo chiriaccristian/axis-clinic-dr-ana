@@ -14,10 +14,13 @@ export const ro = {
   'history.title': 'Istoric',
   'consents.title': 'Consimțăminte',
   'consents.empty': 'Niciun formular completat încă.',
-  'consents.template': 'Formular',
   'consents.noTemplates':
     'Nu ai formulare. Importă-le în Setări, la „Formulare de consimțământ”.',
-  'consents.start': 'Consimțământ nou',
+  'procedure.new': 'Procedură',
+  'procedure.title': 'Procedură nouă',
+  'procedure.intro':
+    'Alege procedura. Se deschide formularul de consimțământ pentru pacient.',
+  'procedure.list': 'Proceduri',
   'consents.version': 'versiunea {version}',
   'consents.status.draft': 'În lucru',
   'consents.status.signed': 'Semnat',
