@@ -55,7 +55,8 @@ export function PatientConsents({ patientId }: { patientId: string }) {
             items={state.documents.map((doc) => ({
               doc,
               status: t(STATUS[doc.status]),
-              pdf: doc.status === 'draft' ? null : consentsApi.pdfUrl(doc.id),
+              pdf:
+                doc.status === 'draft' ? null : consentsApi.viewerPath(doc.id),
             }))}
           />
           <h2 className="mt-8 font-serif text-[24px] text-wine">
@@ -75,7 +76,7 @@ export function PatientConsents({ patientId }: { patientId: string }) {
                 ),
                 pdf:
                   doc.status === 'completed'
-                    ? consentsApi.pdfUrl(doc.id, 'post')
+                    ? consentsApi.viewerPath(doc.id, 'post')
                     : null,
                 resume: doc.status === 'signed',
               }))}
@@ -121,15 +122,13 @@ function DocumentList({
           </div>
           <div className="flex gap-3">
             {pdf && (
-              <a
-                href={pdf}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to={pdf}
                 aria-label={t('consents.pdfItem', { name: doc.templateName })}
                 className="inline-flex min-h-[44px] items-center text-wine underline"
               >
                 {t('consents.pdf')}
-              </a>
+              </Link>
             )}
             <Link
               to={`/consents/${doc.id}`}

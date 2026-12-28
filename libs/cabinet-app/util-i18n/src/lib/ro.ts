@@ -88,6 +88,10 @@ export const ro = {
   'consents.done.completed': 'Formularul este complet și semnat.',
   'consents.openPdf': 'Deschide PDF-ul semnat',
   'consents.openPostPdf': 'Deschide fișa post procedură (PDF)',
+  'consents.viewer.consent': 'Consimțământ semnat (PDF)',
+  'consents.viewer.post': 'Fișă post procedură (PDF)',
+  'consents.viewer.close': 'Închide',
+  'consents.viewer.download': 'Descarcă',
   'consents.copy.title': 'Copie pe e-mail',
   'consents.copy.want':
     'Doresc să primesc pe e-mail copia documentelor semnate (consimțământul și această fișă, PDF).',

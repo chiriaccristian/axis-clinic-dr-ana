@@ -1,7 +1,10 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
 import { AgendaPage } from '@org/cabinet-app-feature-agenda';
 import { LoginPage, RequireAuth } from '@org/cabinet-app-feature-auth';
-import { ConsentFillPage } from '@org/cabinet-app-feature-consents';
+import {
+  ConsentFillPage,
+  ConsentPdfPage,
+} from '@org/cabinet-app-feature-consents';
 import { MoneyPage, ReportPage } from '@org/cabinet-app-feature-money';
 import {
   EditPatientPage,
@@ -21,6 +24,15 @@ export const routes = [
     element: (
       <RequireAuth>
         <ConsentFillPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    // A signed PDF inside the app, with Închide (no new tab to get lost in).
+    path: '/consents/:id/pdf',
+    element: (
+      <RequireAuth>
+        <ConsentPdfPage />
       </RequireAuth>
     ),
   },

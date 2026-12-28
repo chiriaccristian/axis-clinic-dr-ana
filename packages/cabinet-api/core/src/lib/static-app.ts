@@ -16,7 +16,8 @@ export const CONTENT_SECURITY_POLICY = [
   // Patient photos come from (and are uploaded to) signed Cloud Storage links.
   "img-src 'self' data: blob: https://storage.googleapis.com",
   "connect-src 'self' https://accounts.google.com/gsi/ https://storage.googleapis.com",
-  'frame-src https://accounts.google.com/gsi/',
+  // Signed PDFs open inside the app (consent viewer), from /api.
+  "frame-src 'self' https://accounts.google.com/gsi/",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

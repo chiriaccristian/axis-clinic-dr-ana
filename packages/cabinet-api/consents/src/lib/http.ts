@@ -191,6 +191,9 @@ export function createConsentsRouter(
         .type('application/pdf')
         .set('Content-Disposition', `inline; filename="${name}-${id}.pdf"`)
         .set('Cache-Control', 'no-store')
+        // Shown inside the app's own page (with Închide), never elsewhere.
+        .set('X-Frame-Options', 'SAMEORIGIN')
+        .set('Content-Security-Policy', "frame-ancestors 'self'")
         .send(Buffer.from(pdf));
     }),
   );

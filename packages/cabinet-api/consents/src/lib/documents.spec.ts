@@ -500,6 +500,11 @@ describe('consent documents', () => {
     expect(pdf.headers['content-disposition']).toBe(
       `inline; filename="consimtamant-${id}.pdf"`,
     );
+    // Framed only by the app's own viewer page.
+    expect(pdf.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(pdf.headers['content-security-policy']).toBe(
+      "frame-ancestors 'self'",
+    );
     expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
     const exported = await new AuditRepository(db).history(
       actor.tenantId,
