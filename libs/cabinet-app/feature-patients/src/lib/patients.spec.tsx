@@ -194,9 +194,7 @@ describe('PatientDetailPage', () => {
     expect(screen.getByText('P0042')).toBeTruthy();
     // Birthday is tomorrow: still 35.
     expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
-    expect(
-      screen.getByText('Alergii, antecedente și note medicale'),
-    ).toBeTruthy();
+    expect(screen.getByText('Observații')).toBeTruthy();
     expect(screen.getByText(/Alergii: penicilină/)).toBeTruthy();
     expect(screen.queryByText('Alergii')).toBeNull();
     expect(screen.getByText('Str. Exemplu nr. 1, Galați')).toBeTruthy();
@@ -445,7 +443,7 @@ describe('patient form', () => {
     set(/^Telefon/, '0712345678');
     set(/^Data nașterii/, '1990-12-23');
     set('Domiciliu / reședință', 'Str. Exemplu nr. 1, Galați');
-    set('Alergii, antecedente și note medicale', 'Hipertensiune');
+    set('Observații', 'Hipertensiune');
     expect(highlighted()).toEqual([]);
     save();
 

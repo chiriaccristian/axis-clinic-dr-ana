@@ -310,7 +310,7 @@ export const ro = {
   'patients.field.email': 'E-mail',
   'patients.field.birthDate': 'Data nașterii',
   'patients.field.address': 'Domiciliu / reședință',
-  'patients.field.medicalNotes': 'Alergii, antecedente și note medicale',
+  'patients.field.medicalNotes': 'Observații',
   'patients.required': 'obligatoriu',
   'error.patient_fields':
     'Unele câmpuri nu sunt completate corect. Le-am evidențiat mai sus.',
