@@ -79,6 +79,9 @@ export function PatientConsents({ patientId }: { patientId: string }) {
                     ? consentsApi.viewerPath(doc.id, 'post')
                     : null,
                 resume: doc.status === 'signed',
+                sheet: doc.hasRecommendations
+                  ? consentsApi.viewerPath(doc.id, 'recommendations')
+                  : null,
               }))}
           />
         </>
@@ -101,12 +104,14 @@ function DocumentList({
     pdf: string | null;
     /** A post sheet still to fill: the link says Continuă. */
     resume?: boolean;
+    /** The form's recommendations sheet, filled in, when it has one. */
+    sheet?: string | null;
   }[];
 }) {
   if (items.length === 0) return <p className="mt-3 text-muted">{empty}</p>;
   return (
     <ul className="mt-3 space-y-2" aria-label={label}>
-      {items.map(({ doc, status, pdf, resume }) => (
+      {items.map(({ doc, status, pdf, resume, sheet }) => (
         <li
           key={doc.id}
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3"
@@ -128,6 +133,17 @@ function DocumentList({
                 className="inline-flex min-h-[44px] items-center text-wine underline"
               >
                 {t('consents.pdf')}
+              </Link>
+            )}
+            {sheet && (
+              <Link
+                to={sheet}
+                aria-label={t('consents.recommendationsItem', {
+                  name: doc.templateName,
+                })}
+                className="inline-flex min-h-[44px] items-center text-wine underline"
+              >
+                {t('consents.recommendations')}
               </Link>
             )}
             <Link

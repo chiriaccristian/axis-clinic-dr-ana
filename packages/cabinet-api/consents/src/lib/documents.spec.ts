@@ -1010,9 +1010,19 @@ describe('consent documents', () => {
       .get(`/api/consents/${id}/pdf?part=recommendations`)
       .expect(404);
 
+    const listed = async () =>
+      (
+        (await doctor.get(`/api/patients/${patientId}/consents`)).body.data as {
+          id: string;
+          hasRecommendations: boolean;
+        }[]
+      ).find((d) => d.id === id)?.hasRecommendations;
+    expect(await listed()).toBe(true);
+
     // Without the picture, nothing more is sent and there is no sheet.
     await otherDoctor.delete(image).expect(404);
     await doctor.delete(image).expect(204);
+    expect(await listed()).toBe(false);
     await doctor
       .get(`/api/consents/${id}/pdf?part=recommendations`)
       .expect(404);

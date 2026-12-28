@@ -29,19 +29,27 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
  */
 export async function apiRequest<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown } = {},
+  options: {
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    body?: unknown;
+    /** A file sent as it is (its own type), in place of a JSON body. */
+    file?: Blob;
+  } = {},
 ): Promise<T> {
   let response: Response;
+  const { file } = options;
   try {
     response = await fetch(`/api${path}`, {
       method: options.method ?? 'GET',
       credentials: 'same-origin',
-      headers:
-        options.body === undefined
+      headers: file
+        ? { Accept: 'application/json', 'Content-Type': file.type }
+        : options.body === undefined
           ? { Accept: 'application/json' }
           : { Accept: 'application/json', 'Content-Type': 'application/json' },
       body:
-        options.body === undefined ? undefined : JSON.stringify(options.body),
+        file ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
     });
   } catch {
     throw new ApiError(0, 'network');

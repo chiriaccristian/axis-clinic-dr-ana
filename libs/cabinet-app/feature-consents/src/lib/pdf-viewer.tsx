@@ -1,9 +1,15 @@
-import { consentsApi } from '@org/cabinet-app-data-access';
+import { consentsApi, type ConsentPdfPart } from '@org/cabinet-app-data-access';
 import { t } from '@org/cabinet-app-util-i18n';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
-export type PdfPart = 'consent' | 'post';
+export type PdfPart = ConsentPdfPart;
+
+const TITLE = {
+  consent: 'consents.viewer.consent',
+  post: 'consents.viewer.post',
+  recommendations: 'consents.viewer.recommendations',
+} as const;
 
 /**
  * A signed PDF shown inside the app, under a bar with "Închide".
@@ -22,9 +28,7 @@ export function PdfViewer({
 }) {
   const close = useRef<HTMLButtonElement>(null);
   const url = consentsApi.pdfUrl(id, part);
-  const title = t(
-    part === 'post' ? 'consents.viewer.post' : 'consents.viewer.consent',
-  );
+  const title = t(TITLE[part]);
 
   useEffect(() => {
     close.current?.focus();
@@ -66,7 +70,7 @@ export function PdfViewer({
 }
 
 /**
- * Route /consents/:id/pdf (?part=post), opened from the patient's
+ * Route /consents/:id/pdf (?part=post|recommendations), opened from the patient's
  * record. Închide goes back where the doctor came from, or to the
  * form when the page was opened on its own.
  */
@@ -74,7 +78,9 @@ export function ConsentPdfPage() {
   const { id = '' } = useParams();
   const [search] = useSearchParams();
   const navigate = useNavigate();
-  const part: PdfPart = search.get('part') === 'post' ? 'post' : 'consent';
+  const asked = search.get('part');
+  const part: PdfPart =
+    asked === 'post' || asked === 'recommendations' ? asked : 'consent';
   const onClose = () => {
     const state: unknown = window.history.state;
     const idx =

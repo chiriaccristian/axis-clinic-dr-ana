@@ -2,6 +2,7 @@ import { consentsApi } from '@org/cabinet-app-data-access';
 import { formatShortDate, t } from '@org/cabinet-app-util-i18n';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { FormError, InactiveBadge, ListStatus, Section } from './form-parts';
+import { RecommendationSheet } from './recommendation-sheet';
 import { codeOf, useList } from './use-list';
 
 /** Reads a chosen file as JSON; null when it is not JSON. */
@@ -91,40 +92,44 @@ export function ConsentFormsSection() {
           {state.items.map((form) => (
             <li
               key={form.id}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-ivory p-4"
+              className="rounded-2xl border border-line bg-ivory p-4"
             >
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ink">
-                  {form.name}
-                  <InactiveBadge active={form.active} />
-                </p>
-                <p className="text-[15px] text-muted">
-                  {t('settings.consents.version', {
-                    version: String(form.version),
-                    date: formatShortDate(form.publishedAt),
-                  })}
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink">
+                    {form.name}
+                    <InactiveBadge active={form.active} />
+                  </p>
+                  <p className="text-[15px] text-muted">
+                    {t('settings.consents.version', {
+                      version: String(form.version),
+                      date: formatShortDate(form.publishedAt),
+                    })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(() =>
+                      consentsApi.setTemplateActive(form.id, !form.active),
+                    )
+                  }
+                  aria-label={t(
+                    form.active
+                      ? 'settings.consents.hideItem'
+                      : 'settings.consents.showItem',
+                    { name: form.name },
+                  )}
+                  className="min-h-[44px] px-2 text-wine underline disabled:opacity-60"
+                >
+                  {form.active
+                    ? t('settings.consents.hide')
+                    : t('settings.consents.show')}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void run(() =>
-                    consentsApi.setTemplateActive(form.id, !form.active),
-                  )
-                }
-                aria-label={t(
-                  form.active
-                    ? 'settings.consents.hideItem'
-                    : 'settings.consents.showItem',
-                  { name: form.name },
-                )}
-                className="min-h-[44px] px-2 text-wine underline disabled:opacity-60"
-              >
-                {form.active
-                  ? t('settings.consents.hide')
-                  : t('settings.consents.show')}
-              </button>
+              {/* A new version of the form may bring a layout: load again. */}
+              <RecommendationSheet key={form.versionId} form={form} />
             </li>
           ))}
         </ul>
