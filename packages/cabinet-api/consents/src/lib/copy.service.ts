@@ -7,6 +7,7 @@ import {
 } from '@org/cabinet-models';
 import type { ConsentActor, DocumentsService } from './documents.service';
 import type { ConsentPdfService } from './pdf.service';
+import type { RecommendationsService } from './recommendations.service';
 
 /** An e-mail with files, as the Brevo mailer sends it. */
 export interface CopyEmail {
@@ -62,8 +63,9 @@ export function copyMessage(
   document: ConsentDocument,
   practice: PracticeProfile,
   firstName: string | null,
+  withRecommendations = false,
 ): Omit<CopyEmail, 'to' | 'attachments'> & {
-  files: { consent: string; post: string };
+  files: { consent: string; post: string; recommendations: string };
 } {
   const day = printed(
     document.completedAt ?? document.signedAt ?? document.createdAt,
@@ -76,6 +78,7 @@ export function copyMessage(
   const files = [
     'Formularele de consimțământ semnate',
     'Fișa post-procedură și recomandările de îngrijire',
+    ...(withRecommendations ? ['Fișa cu recomandări după procedură'] : []),
   ];
   const keep =
     'Vă recomandăm să păstrați aceste documente și să consultați cu atenție recomandările primite.';
@@ -132,12 +135,14 @@ export function copyMessage(
     files: {
       consent: `consimtamant-${day}.pdf`,
       post: `fisa-post-procedura-${day}.pdf`,
+      recommendations: `recomandari-${day}.pdf`,
     },
   };
 }
 
 /**
- * Sends the patient the signed PDF once, when the post-procedure sheet is
+ * Sends the patient the signed PDFs (and the form's recommendations
+ * sheet, when it has one) once, when the post-procedure sheet is
  * signed (Cristian, 2026-12-27: a refused form means no procedure and no
  * e-mail), to the address confirmed on the tablet.
  */
@@ -145,6 +150,7 @@ export class ConsentCopyService {
   constructor(
     private readonly documents: DocumentsService,
     private readonly pdfs: ConsentPdfService,
+    private readonly recommendations: RecommendationsService,
     private readonly catalog: Catalog,
     private readonly mailer: CopyMailer | null,
     private readonly logError: (message: string) => void,
@@ -165,10 +171,13 @@ export class ConsentCopyService {
     try {
       const consent = await this.pdfs.render(actor, id, 'consent');
       const post = await this.pdfs.render(actor, id, 'post');
+      // The form's own designed sheet, when it has one (Cristian, 2026-12-28).
+      const sheet = await this.recommendations.render(actor, id);
       const message = copyMessage(
         document,
         await this.catalog.profile(actor.tenantId),
         await this.documents.patientFirstName(actor, document),
+        !!sheet,
       );
       await this.mailer.send({
         to: document.copyEmail,
@@ -178,6 +187,9 @@ export class ConsentCopyService {
         attachments: [
           { name: message.files.consent, content: consent ?? new Uint8Array() },
           { name: message.files.post, content: post ?? new Uint8Array() },
+          ...(sheet
+            ? [{ name: message.files.recommendations, content: sheet }]
+            : []),
         ],
       });
     } catch (err) {

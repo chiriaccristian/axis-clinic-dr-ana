@@ -49,7 +49,12 @@ describe('copyMessage', () => {
     expect(message.files).toEqual({
       consent: 'consimtamant-26.12.2026.pdf',
       post: 'fisa-post-procedura-26.12.2026.pdf',
+      recommendations: 'recomandari-26.12.2026.pdf',
     });
+    // The form's own sheet, when it has one, is listed third.
+    expect(copyMessage(document, practice, 'Ioana', true).text).toContain(
+      'îngrijire\n* Fișa cu recomandări după procedură\n\n',
+    );
   });
 
   it('leaves out what the profile does not have, and escapes the rest', () => {

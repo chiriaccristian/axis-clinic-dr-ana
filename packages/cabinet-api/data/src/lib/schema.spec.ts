@@ -3,6 +3,7 @@ import {
   appointments,
   auditLog,
   consentDocuments,
+  consentRecommendationImages,
   consentSignatures,
   consentTemplates,
   consentTemplateVersions,
@@ -105,6 +106,15 @@ describe('schema', () => {
         onDelete: 'cascade',
       },
       { columns: ['user_id'], to: 'users', onDelete: 'no action' },
+    ]);
+    expect(foreignKeys(consentRecommendationImages)).toEqual([
+      {
+        columns: ['template_id'],
+        to: 'consent_templates',
+        onDelete: 'no action',
+      },
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['updated_by'], to: 'users', onDelete: 'no action' },
     ]);
     expect(getTableConfig(tenants).foreignKeys).toEqual([]);
   });

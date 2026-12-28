@@ -24,6 +24,7 @@ import { createConsentsRouter } from './http';
 import { ConsentPdfService, readConsentFonts } from './pdf.service';
 import { Catalog } from '@org/cabinet-api-catalog';
 import { join } from 'node:path';
+import { RecommendationsService } from './recommendations.service';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
 
@@ -111,6 +112,11 @@ describe('consent routes', () => {
       new Catalog(db),
       readConsentFonts(join(__dirname, '../../fonts')),
     );
+    const recommendations = new RecommendationsService(
+      db,
+      documents,
+      readConsentFonts(join(__dirname, '../../fonts')),
+    );
     app = createCabinetApp({
       logError: () => undefined,
       mount: (api) => {
@@ -124,10 +130,12 @@ describe('consent routes', () => {
             new ConsentCopyService(
               documents,
               pdfs,
+              recommendations,
               new Catalog(db),
               null,
               () => undefined,
             ),
+            recommendations,
             createRequireUser(auth, options),
           ),
         );

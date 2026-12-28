@@ -27,6 +27,7 @@ import { ConsentPdfService, readConsentFonts } from './pdf.service';
 import { Catalog } from '@org/cabinet-api-catalog';
 import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
 import { join } from 'node:path';
+import { RecommendationsService } from './recommendations.service';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
 
@@ -228,6 +229,7 @@ describe('consent documents', () => {
   let templateId: string;
   let actor: { tenantId: string; userId: string; role: 'owner' };
   let pdfs: ConsentPdfService;
+  let recommendations: RecommendationsService;
   let patients: PatientsService;
   const mail: CopyEmail[] = [];
   const logged: string[] = [];
@@ -308,6 +310,11 @@ describe('consent documents', () => {
       new Catalog(db),
       readConsentFonts(join(__dirname, '../../fonts')),
     );
+    recommendations = new RecommendationsService(
+      db,
+      documents,
+      readConsentFonts(join(__dirname, '../../fonts')),
+    );
     const mailer = {
       send: async (email: CopyEmail) => {
         if (mailFails) throw new Error('brevo_send_failed_500');
@@ -327,10 +334,12 @@ describe('consent documents', () => {
             new ConsentCopyService(
               documents,
               pdfs,
+              recommendations,
               new Catalog(db),
               mailer,
               (message) => logged.push(message),
             ),
+            recommendations,
             createRequireUser(auth, options),
           ),
         );
@@ -727,6 +736,7 @@ describe('consent documents', () => {
     const offline = new ConsentCopyService(
       documents,
       pdfs,
+      recommendations,
       new Catalog(db),
       null,
       () => undefined,
@@ -881,6 +891,140 @@ describe('consent documents', () => {
     expect(
       (await doctor.get(`/api/consents/${first}`)).body.data.answers['img-cod'],
     ).toBe(code(1));
+  });
+
+  it("sends the form's own recommendations sheet with the two PDFs", async () => {
+    const tiny = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const jpeg = Buffer.from(
+      '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAMAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDuqKKKRR//2Q==',
+      'base64',
+    );
+    const image = `/api/consent-templates/${templateId}/recommendations/image`;
+    const put = (agent: Agent, type: string, data: Buffer) =>
+      agent.put(image).set('Content-Type', type).send(data);
+    const info = () =>
+      doctor.get(`/api/consent-templates/${templateId}/recommendations`);
+
+    // The form has neither a layout nor a picture yet.
+    expect((await info().expect(200)).body.data).toEqual({
+      layout: false,
+      image: null,
+    });
+    await doctor.get(image).expect(404);
+    // A layout comes with the form (a new version), the picture apart.
+    await doctor
+      .post('/api/consent-templates')
+      .send({
+        ...form,
+        body: {
+          ...form.body,
+          recommendations: {
+            width: 100,
+            height: 150,
+            fields: [
+              { value: 'patient.name', x: 10, y: 120, width: 40 },
+              { value: 'document.date', x: 10, y: 125, width: 40 },
+              { value: 'document.code', x: 10, y: 130, width: 40 },
+              { block: 'lot', x: 10, y: 135, width: 40 },
+              { block: 'observatii', x: 10, y: 140, width: 20 },
+              { block: 'decizie', x: 10, y: 145, width: 40 },
+            ],
+            signature: {
+              block: 'post-medic',
+              x: 60,
+              y: 120,
+              width: 30,
+              height: 20,
+            },
+          },
+        },
+      })
+      .expect(200);
+    expect((await put(doctor, 'image/webp', tiny)).body.error.code).toBe(
+      'invalid_image_type',
+    );
+    expect(
+      (await put(doctor, 'image/png', Buffer.from('not a picture'))).body.error
+        .code,
+    ).toBe('invalid_image');
+    expect((await doctor.put(image).send({ image: 'x' })).body.error.code).toBe(
+      'invalid_image_type',
+    );
+    expect(
+      (await put(doctor, 'image/png', Buffer.alloc(6 * 1024 * 1024))).status,
+    ).toBe(413);
+    expect((await put(otherDoctor, 'image/png', tiny)).status).toBe(404);
+    const saved = await put(doctor, 'image/jpeg', jpeg).expect(200);
+    expect(saved.body.data).toMatchObject({
+      contentType: 'image/jpeg',
+      sizeBytes: jpeg.length,
+    });
+    // Replaced by a PNG; assistants may too, as for the forms.
+    await put(assistant, 'image/png', tiny).expect(200);
+    const shown = await doctor.get(image).expect(200);
+    expect(shown.headers['content-type']).toBe('image/png');
+    expect(Buffer.from(shown.body).equals(tiny)).toBe(true);
+    expect((await info()).body.data).toMatchObject({
+      layout: true,
+      image: { contentType: 'image/png', sizeBytes: tiny.length },
+    });
+    await otherDoctor.get(image).expect(404);
+
+    // Completed with an address: three files in one e-mail.
+    const id = await start();
+    expect(
+      (await doctor.get(`/api/consents/${id}/pdf?part=recommendations`)).body
+        .error.code,
+    ).toBe('post_not_signed');
+    await doctor
+      .put(`/api/consents/${id}/copy`)
+      .send({ email: 'pacient@example.com' })
+      .expect(200);
+    await signConsent(id, 'acord');
+    await answer(id, 'after', {
+      lot: 'L-7',
+      observatii: 'O observație foarte lungă care nu încape pe linie. '.repeat(
+        5,
+      ),
+    }).expect(200);
+    await sign(doctor, id, 'post-pacient', png('p')).expect(201);
+    const before = mail.length;
+    await doctorSign(doctor, id).expect(201);
+    const email = mail[before];
+    expect(email.attachments.map((a) => a.name)).toEqual([
+      'consimtamant-26.12.2026.pdf',
+      'fisa-post-procedura-26.12.2026.pdf',
+      'recomandari-26.12.2026.pdf',
+    ]);
+    expect(email.text).toContain('* Fișa cu recomandări după procedură');
+    const sheet = await doctor
+      .get(`/api/consents/${id}/pdf?part=recommendations`)
+      .expect(200);
+    expect(sheet.headers['content-disposition']).toBe(
+      `inline; filename="recomandari-${id}.pdf"`,
+    );
+    await otherDoctor
+      .get(`/api/consents/${id}/pdf?part=recommendations`)
+      .expect(404);
+
+    // Without the picture, nothing more is sent and there is no sheet.
+    await otherDoctor.delete(image).expect(404);
+    await doctor.delete(image).expect(204);
+    await doctor
+      .get(`/api/consents/${id}/pdf?part=recommendations`)
+      .expect(404);
+    expect(
+      await recommendations.render(
+        actor,
+        '00000000-0000-4000-8000-000000000009',
+      ),
+    ).toBeNull();
+    // A form version without a layout has no sheet either.
+    const older = await start();
+    expect(await documents.get(actor, older)).toMatchObject({ version: 2 });
   });
 
   it('leaves the notes of an unknown patient alone', async () => {

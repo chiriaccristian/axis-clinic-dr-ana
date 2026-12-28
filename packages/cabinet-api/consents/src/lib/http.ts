@@ -3,16 +3,18 @@ import { HttpError } from '@org/cabinet-api-core';
 import {
   asRecord,
   isUuid,
+  MAX_RECOMMENDATION_IMAGE_BYTES,
   parseConsentTemplateInput,
   parseCopyEmail,
   parseSignatureImage,
 } from '@org/cabinet-models';
-import { Router, type RequestHandler, type Response } from 'express';
+import express, { Router, type RequestHandler, type Response } from 'express';
 import type { SignatureOwner, SignaturesService } from './signatures.service';
 import type { TemplatesService } from './templates.service';
 import type { ConsentActor, DocumentsService } from './documents.service';
 import type { ConsentCopyService } from './copy.service';
 import type { ConsentPdfService } from './pdf.service';
+import type { RecommendationsService } from './recommendations.service';
 
 function actorOf(res: Response): ConsentActor {
   const user = currentUser(res);
@@ -43,7 +45,11 @@ function ownerOf(res: Response): SignatureOwner {
  *   GET /consent-templates (latest version of each),
  *   GET /consent-templates/:id (with its body),
  *   POST /consent-templates (import: { key, name, body }; same key = new version),
- *   PUT /consent-templates/:id/active { active };
+ *   PUT /consent-templates/:id/active { active },
+ *   GET /consent-templates/:id/recommendations ({ layout, image } of the
+ *   form's recommendations sheet),
+ *   GET/PUT/DELETE /consent-templates/:id/recommendations/image (the
+ *   sheet's picture; PUT sends the JPEG or PNG file itself);
  * and for the forms filled for patients:
  *   GET/POST /patients/:id/consents ({ templateId } starts one),
  *   GET /patients/:id/image-consent (may images be published: the answer
@@ -53,8 +59,9 @@ function ownerOf(res: Response): SignatureOwner {
  *   POST /consents/:id/signatures { blockId, image } (the patient, one
  *   place at a time), POST /consents/:id/doctor-signature (owner only: her
  *   saved signature on every doctor place of the open stage, which closes it),
- *   GET /consents/:id/pdf[?part=post] (the consent once signed, the post
- *   sheet once signed too; the file name holds no name),
+ *   GET /consents/:id/pdf[?part=post|recommendations] (the consent once
+ *   signed, the post sheet and the recommendations sheet once signed too;
+ *   the file name holds no name),
  *   PUT /consents/:id/copy { email | null } (the patient's copy, confirmed
  *   on the tablet), POST /consents/:id/copy/send (again, after a failure).
  *   The copy also goes out by itself when the doctor signs the post sheet.
@@ -65,6 +72,7 @@ export function createConsentsRouter(
   documents: DocumentsService,
   pdfs: ConsentPdfService,
   copies: ConsentCopyService,
+  recommendations: RecommendationsService,
   requireUser: RequestHandler,
 ): Router {
   const router = Router();
@@ -136,6 +144,67 @@ export function createConsentsRouter(
   );
 
   router.get(
+    '/consent-templates/:id/recommendations',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const tenantId = ownerOf(res).tenantId;
+      const template = found(await templates.get(tenantId, id));
+      const image = await recommendations.image(tenantId, id);
+      res.json({
+        data: {
+          layout: !!template.body.recommendations,
+          image: image && {
+            contentType: image.contentType,
+            sizeBytes: image.sizeBytes,
+            updatedAt: image.updatedAt,
+          },
+        },
+      });
+    }),
+  );
+  router.get(
+    '/consent-templates/:id/recommendations/image',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const image = found(
+        await recommendations.image(ownerOf(res).tenantId, id),
+      );
+      res.type(image.contentType).send(Buffer.from(image.data));
+    }),
+  );
+  router.put(
+    '/consent-templates/:id/recommendations/image',
+    // The file itself: JSON bodies stay small, a designed page is not.
+    express.raw({
+      type: () => true,
+      limit: MAX_RECOMMENDATION_IMAGE_BYTES,
+    }),
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      const data: unknown = req.body;
+      res.json({
+        data: found(
+          await recommendations.setImage(
+            ownerOf(res),
+            id,
+            req.headers['content-type'],
+            Buffer.isBuffer(data) ? data : new Uint8Array(),
+          ),
+        ),
+      });
+    }),
+  );
+  router.delete(
+    '/consent-templates/:id/recommendations/image',
+    handle(async (req, res) => {
+      const id = uuidParam(req.params['id']);
+      if (!(await recommendations.removeImage(ownerOf(res), id)))
+        throw new HttpError(404, 'not_found', 'Not found');
+      res.status(204).end();
+    }),
+  );
+
+  router.get(
     '/patients/:id/consents',
     handle(async (req, res) => {
       const id = uuidParam(req.params['id']);
@@ -184,9 +253,19 @@ export function createConsentsRouter(
     '/consents/:id/pdf',
     handle(async (req, res) => {
       const id = uuidParam(req.params['id']);
-      const part = req.query['part'] === 'post' ? 'post' : 'consent';
-      const pdf = found(await pdfs.render(actorOf(res), id, part));
-      const name = part === 'post' ? 'fisa-post-procedura' : 'consimtamant';
+      const asked = req.query['part'];
+      const part =
+        asked === 'post' || asked === 'recommendations' ? asked : 'consent';
+      const pdf = found(
+        part === 'recommendations'
+          ? await recommendations.render(actorOf(res), id)
+          : await pdfs.render(actorOf(res), id, part),
+      );
+      const name = {
+        consent: 'consimtamant',
+        post: 'fisa-post-procedura',
+        recommendations: 'recomandari',
+      }[part];
       res
         .type('application/pdf')
         .set('Content-Disposition', `inline; filename="${name}-${id}.pdf"`)
