@@ -70,6 +70,10 @@ describe('consentsApi', () => {
       ['/api/consents/d1', 'DELETE', undefined],
     ]);
     expect(consentsApi.pdfUrl('d1')).toBe('/api/consents/d1/pdf');
+    expect(consentsApi.viewerPath('d1')).toBe('/consents/d1/pdf');
+    expect(consentsApi.viewerPath('d1', 'post')).toBe(
+      '/consents/d1/pdf?part=post',
+    );
     expect(consentsApi.pdfUrl('d1', 'post')).toBe(
       '/api/consents/d1/pdf?part=post',
     );

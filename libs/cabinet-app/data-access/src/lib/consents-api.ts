@@ -75,4 +75,7 @@ export const consentsApi = {
     part === 'post'
       ? `/api/consents/${id}/pdf?part=post`
       : `/api/consents/${id}/pdf`,
+  /** The app page that shows a signed file, with a way back (Închide). */
+  viewerPath: (id: string, part: 'consent' | 'post' = 'consent') =>
+    part === 'post' ? `/consents/${id}/pdf?part=post` : `/consents/${id}/pdf`,
 };

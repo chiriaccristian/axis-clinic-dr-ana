@@ -18,15 +18,49 @@ import {
   type ConsentStage,
   type PracticeProfile,
 } from '@org/cabinet-models';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnswerBlock, ProviderBlock } from './consent-blocks';
 import { CopyPanel, CopyRequest } from './consent-copy';
+import { PdfViewer, type PdfPart } from './pdf-viewer';
 
 const primary =
   'inline-flex min-h-[52px] items-center justify-center rounded-full bg-wine px-6 font-semibold text-ivory disabled:opacity-60';
 const secondary =
   'inline-flex min-h-[52px] items-center justify-center rounded-full border border-line bg-white px-6 text-ink';
+
+/**
+ * Opens a signed PDF over the form, so the form keeps its place and
+ * Închide brings the doctor straight back to it.
+ */
+function PdfButton({
+  id,
+  part = 'consent',
+  className,
+  children,
+}: {
+  id: string;
+  part?: PdfPart;
+  className: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const onClose = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={className}>
+        {children}
+      </button>
+      {open && <PdfViewer id={id} part={part} onClose={onClose} />}
+    </>
+  );
+}
 
 function codeOf(err: unknown): string {
   return err instanceof ApiError ? err.code : 'generic';
@@ -265,14 +299,12 @@ function ConsentForm({
         {t('consents.page', { page: page + 1, total: pages.length })}
       </p>
       {document.status === 'signed' && (
-        <a
-          href={consentsApi.pdfUrl(document.id)}
-          target="_blank"
-          rel="noreferrer"
+        <PdfButton
+          id={document.id}
           className="mt-2 inline-flex min-h-[44px] items-center text-wine underline"
         >
           {t('consents.openPdf')}
-        </a>
+        </PdfButton>
       )}
 
       <section
@@ -621,14 +653,12 @@ function Pause({
           {elapsed(minutes)}
         </p>
         <p className="text-muted">{t('consents.pause.hint')}</p>
-        <a
-          href={consentsApi.pdfUrl(doc.id)}
-          target="_blank"
-          rel="noreferrer"
+        <PdfButton
+          id={doc.id}
           className="inline-flex min-h-[44px] items-center text-wine underline"
         >
           {t('consents.openPdf')}
-        </a>
+        </PdfButton>
       </section>
       <div className="mt-6 flex flex-col gap-3">
         {asking ? (
@@ -698,23 +728,13 @@ function Finished({
         )}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <a
-          href={consentsApi.pdfUrl(document.id)}
-          target="_blank"
-          rel="noreferrer"
-          className={primary}
-        >
+        <PdfButton id={document.id} className={primary}>
           {t('consents.openPdf')}
-        </a>
+        </PdfButton>
         {document.status === 'completed' && (
-          <a
-            href={consentsApi.pdfUrl(document.id, 'post')}
-            target="_blank"
-            rel="noreferrer"
-            className={secondary}
-          >
+          <PdfButton id={document.id} part="post" className={secondary}>
             {t('consents.openPostPdf')}
-          </a>
+          </PdfButton>
         )}
       </div>
       {/* A refusal means no procedure, so no copy goes out. */}

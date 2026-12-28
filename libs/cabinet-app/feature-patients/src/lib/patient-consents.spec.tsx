@@ -69,7 +69,7 @@ describe('PatientConsents', () => {
       within(items[0])
         .getByRole('link', { name: 'PDF Toxină botulinică' })
         .getAttribute('href'),
-    ).toBe('/api/consents/d1/pdf');
+    ).toBe('/consents/d1/pdf');
     expect(items[1].textContent).toContain('În lucru');
     expect(within(items[1]).queryByText('PDF')).toBeNull();
     expect(items[2].textContent).toContain('Semnat');
@@ -82,7 +82,7 @@ describe('PatientConsents', () => {
     expect(post[0].textContent).toContain('Completată');
     expect(
       within(post[0]).getByRole('link', { name: /PDF/ }).getAttribute('href'),
-    ).toBe('/api/consents/d1/pdf?part=post');
+    ).toBe('/consents/d1/pdf?part=post');
     expect(post[1].textContent).toContain('De completat');
     expect(within(post[1]).queryByText('PDF')).toBeNull();
     expect(within(post[0]).getByText('Deschide')).toBeTruthy();

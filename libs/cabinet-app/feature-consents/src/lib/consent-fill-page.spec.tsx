@@ -369,16 +369,19 @@ describe('ConsentFillPage', () => {
     fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
     fireEvent.click(button('Aplică semnătura mea'));
 
-    // The pause while the procedure is done, with the consent's PDF.
+    // The pause while the procedure is done, with the consent's PDF,
+    // shown over the page and closed with Închide (no new tab).
     expect(await screen.findByText('Procedură în curs')).toBeTruthy();
     expect(screen.getByRole('timer').textContent).toMatch(
       /^Semnat la 12:15 · acum \d+ (h \d+ )?min$/,
     );
+    fireEvent.click(button('Deschide PDF-ul semnat'));
     expect(
-      screen
-        .getByRole('link', { name: 'Deschide PDF-ul semnat' })
-        .getAttribute('href'),
+      screen.getByTitle('Consimțământ semnat (PDF)').getAttribute('src'),
     ).toBe('/api/consents/d1/pdf');
+    fireEvent.click(button('Închide'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Procedură în curs')).toBeTruthy();
     expect(
       screen
         .getByRole('link', { name: 'Închide, revin mai târziu' })
@@ -396,11 +399,10 @@ describe('ConsentFillPage', () => {
     expect(
       screen.getByText(/Fișa de după procedură · pagina 1 din 1/),
     ).toBeTruthy();
-    expect(
-      screen
-        .getByRole('link', { name: 'Deschide PDF-ul semnat' })
-        .getAttribute('href'),
-    ).toBe('/api/consents/d1/pdf');
+    fireEvent.click(button('Deschide PDF-ul semnat'));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('După procedură')).toBeTruthy();
     expect(screen.queryByText('Renunță la formular')).toBeNull();
     const lot = screen.getByLabelText(/^Lot/);
     fireEvent.change(lot, { target: { value: 'L-123' } });
@@ -515,9 +517,7 @@ describe('ConsentFillPage', () => {
     expect(
       await screen.findByText(/Pacientul a refuzat procedura/),
     ).toBeTruthy();
-    expect(
-      screen.getByRole('link', { name: 'Deschide PDF-ul semnat' }),
-    ).toBeTruthy();
+    expect(button('Deschide PDF-ul semnat')).toBeTruthy();
     expect(screen.queryByText(/fișa post procedură \(PDF\)/)).toBeNull();
     expect(screen.queryByText('Copie pe e-mail')).toBeNull();
   });
@@ -528,11 +528,14 @@ describe('ConsentFillPage', () => {
     expect(
       await screen.findByText('Pacientul nu a cerut o copie pe e-mail.'),
     ).toBeTruthy();
+    fireEvent.click(button('Deschide fișa post procedură (PDF)'));
     expect(
-      screen
-        .getByRole('link', { name: 'Deschide fișa post procedură (PDF)' })
-        .getAttribute('href'),
+      screen.getByTitle('Fișă post procedură (PDF)').getAttribute('src'),
     ).toBe('/api/consents/d1/pdf?part=post');
+    expect(
+      screen.getByRole('link', { name: 'Descarcă' }).getAttribute('href'),
+    ).toBe('/api/consents/d1/pdf?part=post');
+    fireEvent.click(button('Închide'));
     const address = screen.getByLabelText('Adresa de e-mail');
     fireEvent.change(address, { target: { value: '' } });
     expect(button('Trimite copia').disabled).toBe(true);
