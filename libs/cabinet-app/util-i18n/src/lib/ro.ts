@@ -191,6 +191,15 @@ export const ro = {
     'Butonul Google nu s-a putut încărca. Verifică internetul și reîncarcă pagina.',
   'session.loading': 'Se verifică sesiunea…',
   'session.logout': 'Ieșire',
+  'settings.tabs': 'Secțiuni din setări',
+  'settings.tab.practice': 'Cabinet',
+  'settings.tab.practiceHint': 'Locații, proceduri',
+  'settings.tab.forms': 'Formulare',
+  'settings.tab.formsHint': 'Consimțăminte, semnătură',
+  'settings.tab.emails': 'E-mailuri',
+  'settings.tab.emailsHint': 'De seară, către pacient',
+  'settings.tab.company': 'Firmă',
+  'settings.tab.companyHint': 'Firma și medicul de pe formulare',
   'settings.intro':
     'Locațiile unde lucrezi și procedurile pe care le faci. Ce dezactivezi rămâne în istoric.',
   'settings.loading': 'Se încarcă…',
@@ -229,9 +238,12 @@ export const ro = {
   'settings.digest.off':
     'Emailul este oprit. Completează o adresă ca să-l pornești.',
   'settings.digest.clear': 'Lasă câmpul gol ca să oprești emailul.',
-  'settings.practice.title': 'Datele de pe formulare',
+  'settings.practice.title': 'Firma și medicul',
   'settings.practice.intro':
     'Apar în antetul consimțămintelor (firma și medicul care semnează) și în e-mailul trimis pacientului după procedură.',
+  'settings.practice.emailTitle': 'E-mailul către pacient',
+  'settings.practice.emailIntro':
+    'Cum se prezintă cabinetul în e-mailul cu documentele, trimis pacientului după procedură.',
   'settings.practice.legalName': 'Denumirea firmei',
   'settings.practice.taxId': 'CUI / CIF',
   'settings.practice.tradeRegister': 'Nr. Registrul Comerțului',
@@ -265,7 +277,7 @@ export const ro = {
   'settings.consents.hideItem': 'Ascunde {name}',
   'settings.consents.showItem': 'Arată {name}',
   'settings.consents.sheet': 'Fișa de recomandări',
-  'settings.consents.sheetNone': 'fără poză',
+  'settings.consents.sheetNone': 'lipsește poza',
   'settings.consents.sheetOn': 'poză încărcată {date}',
   'settings.consents.sheetNoLayout':
     'Formularul nu spune încă unde se scriu detaliile. Importă versiunea cu fișă.',

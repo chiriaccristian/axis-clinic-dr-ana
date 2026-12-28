@@ -12,7 +12,9 @@ import {
   FormError,
   InactiveBadge,
   inputClass,
+  listClass,
   ListStatus,
+  rowClass,
   Section,
 } from './form-parts';
 import { codeOf, useList } from './use-list';
@@ -47,12 +49,9 @@ export function LocationsSection() {
       ) : state.items.length === 0 ? (
         <p className="text-muted">{t('settings.locations.empty')}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className={listClass}>
           {state.items.map((location) => (
-            <li
-              key={location.id}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-ivory p-4"
-            >
+            <li key={location.id} className={rowClass}>
               <span
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0 rounded-full"

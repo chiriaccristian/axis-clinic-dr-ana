@@ -16,7 +16,9 @@ import {
   FormError,
   InactiveBadge,
   inputClass,
+  listClass,
   ListStatus,
+  rowClass,
   Section,
 } from './form-parts';
 import { ActiveCheckbox } from './locations-section';
@@ -31,7 +33,6 @@ const lineLabel = (line: PracticeLine) =>
 
 function details(procedure: Procedure): string {
   const parts = [
-    lineLabel(procedure.line),
     t('settings.procedures.minutes', { count: procedure.durationMin }),
   ];
   if (procedure.priceBani !== null)
@@ -70,30 +71,44 @@ export function ProceduresSection() {
       ) : state.items.length === 0 ? (
         <p className="text-muted">{t('settings.procedures.empty')}</p>
       ) : (
-        <ul className="space-y-3">
-          {state.items.map((procedure) => (
-            <li
-              key={procedure.id}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-ivory p-4"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ink">
-                  {procedure.name}
-                  <InactiveBadge active={procedure.active} />
-                </p>
-                <p className="text-[15px] text-muted">{details(procedure)}</p>
+        <div className={listClass}>
+          {PRACTICE_LINES.map((line) => {
+            const items = state.items.filter((item) => item.line === line);
+            if (items.length === 0) return null;
+            return (
+              <div key={line}>
+                <h3 className="bg-blush/60 px-4 py-2 text-[13px] font-bold uppercase tracking-wide text-muted">
+                  {lineLabel(line)}
+                </h3>
+                <ul className="divide-y divide-line border-t border-line">
+                  {items.map((procedure) => (
+                    <li key={procedure.id} className={rowClass}>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-ink">
+                          {procedure.name}
+                          <InactiveBadge active={procedure.active} />
+                        </p>
+                        <p className="text-[15px] text-muted">
+                          {details(procedure)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEditing({ procedure })}
+                        aria-label={t('settings.editItem', {
+                          name: procedure.name,
+                        })}
+                        className="min-h-[44px] px-2 text-wine underline"
+                      >
+                        {t('settings.edit')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditing({ procedure })}
-                aria-label={t('settings.editItem', { name: procedure.name })}
-                className="min-h-[44px] px-2 text-wine underline"
-              >
-                {t('settings.edit')}
-              </button>
-            </li>
-          ))}
-        </ul>
+            );
+          })}
+        </div>
       )}
     </Section>
   );

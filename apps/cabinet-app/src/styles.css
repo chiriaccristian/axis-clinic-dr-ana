@@ -14,6 +14,9 @@
   /* A form field to fix: clearly apart from the wine accent. */
   --color-alert: #b42318;
   --color-alert-soft: #fdecea;
+  /* Something still to set up (not an error). */
+  --color-warn: #7a4f0f;
+  --color-warn-soft: #fbf0dc;
 }
 
 html {

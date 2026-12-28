@@ -6,6 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
+import { MemoryRouter } from 'react-router-dom';
 import { SettingsPage } from './settings-page';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -100,6 +101,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The page in a router, opened on one tab (the first one by default). */
+function renderPage(tab?: string) {
+  return render(
+    <MemoryRouter initialEntries={[tab ? `/settings?tab=${tab}` : '/settings']}>
+      <SettingsPage />
+    </MemoryRouter>,
+  );
+}
+
 function field(form: HTMLElement, label: string, value: string) {
   fireEvent.change(within(form).getByLabelText(label), { target: { value } });
 }
@@ -110,15 +120,13 @@ describe('SettingsPage', () => {
       'GET /api/locations': () => json(200, { data: [alfa, beta] }),
       'GET /api/procedures': () => json(200, { data: [extraction, filler] }),
     });
-    render(<SettingsPage />);
+    renderPage();
 
     expect(await screen.findByText('Clinica Alfa')).toBeTruthy();
     expect(screen.getByText('Str. Exemplu 1')).toBeTruthy();
     expect(screen.getAllByText('inactiv')).toHaveLength(2);
-    expect(
-      screen.getByText('Chirurgie · 45 min · control după 7 zile'),
-    ).toBeTruthy();
-    expect(screen.getByText(/Estetică · 30 min · 1\.200,50/)).toBeTruthy();
+    expect(screen.getByText('45 min · control după 7 zile')).toBeTruthy();
+    expect(screen.getByText(/^30 min · 1\.200,50/)).toBeTruthy();
   });
 
   it('says when the lists are empty or could not load', async () => {
@@ -126,8 +134,8 @@ describe('SettingsPage', () => {
       'GET /api/locations': () => json(200, { data: [] }),
       'GET /api/procedures': () => fail('internal_error', 500),
     });
-    render(<SettingsPage />);
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(6);
+    renderPage();
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(2);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();
@@ -141,7 +149,7 @@ describe('SettingsPage', () => {
       'GET /api/locations': () => Promise.reject(new TypeError('offline')),
       'GET /api/procedures': () => json(200, { data: [] }),
     });
-    render(<SettingsPage />);
+    renderPage();
     expect(
       await screen.findByText('Nu ai adăugat încă nicio procedură.'),
     ).toBeTruthy();
@@ -160,7 +168,7 @@ describe('SettingsPage', () => {
         return json(201, { data: list[1] });
       },
     });
-    render(<SettingsPage />);
+    renderPage();
     await screen.findByText('Clinica Alfa');
 
     fireEvent.click(screen.getByRole('button', { name: 'Adaugă locație' }));
@@ -199,7 +207,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => json(200, { data: [] }),
       'PUT /api/locations/l1': () => answer,
     });
-    render(<SettingsPage />);
+    renderPage();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Editează Clinica Alfa' }),
     );
@@ -244,7 +252,7 @@ describe('SettingsPage', () => {
       'POST /api/procedures': (body) =>
         json(201, { data: { ...(body as typeof filler), id: 'p9' } }),
     });
-    render(<SettingsPage />);
+    renderPage();
     await screen.findByText('Nu ai adăugat încă nicio procedură.');
     fireEvent.click(screen.getByRole('button', { name: 'Adaugă procedură' }));
     const form = screen.getByRole('form', { name: 'Adaugă procedură' });
@@ -296,7 +304,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => json(200, { data: [filler] }),
       'PUT /api/procedures/p2': () => fail('invalid_line'),
     });
-    render(<SettingsPage />);
+    renderPage();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Editează Acid hialuronic' }),
     );
@@ -340,7 +348,7 @@ describe('SettingsPage', () => {
         return json(200, { data: settings() });
       },
     });
-    render(<SettingsPage />);
+    renderPage('emails');
     const form = screen.getByRole('form', { name: 'Emailul de seară' });
     expect(within(form).getByText('Se încarcă…')).toBeTruthy();
     const input = (await within(form).findByLabelText(
@@ -407,7 +415,7 @@ describe('SettingsPage', () => {
           },
         }),
     });
-    render(<SettingsPage />);
+    renderPage('emails');
     const form = screen.getByRole('form', { name: 'Emailul de seară' });
     expect(
       await within(form).findByText('Sâmbătă, 26 decembrie, 09:30 · trimis ✓'),
@@ -422,7 +430,7 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => json(200, { data: [] }),
       'GET /api/settings/digest': () => fail('internal_error', 500),
     });
-    render(<SettingsPage />);
+    renderPage('emails');
     const form = screen.getByRole('form', { name: 'Emailul de seară' });
     expect((await within(form).findByRole('alert')).textContent).toBe(
       'A apărut o eroare. Încearcă din nou.',
@@ -442,8 +450,8 @@ describe('SettingsPage', () => {
         return json(200, { data: stored });
       },
     });
-    render(<SettingsPage />);
-    const form = screen.getByRole('form', { name: 'Datele de pe formulare' });
+    renderPage('company');
+    const form = screen.getByRole('form', { name: 'Firma și medicul' });
     expect(within(form).getByText('Se încarcă…')).toBeTruthy();
     const name = (await within(form).findByLabelText(
       'Denumirea firmei',
@@ -484,8 +492,8 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => json(200, { data: [] }),
       'GET /api/settings/practice': () => fail('internal_error', 500),
     });
-    render(<SettingsPage />);
-    const form = screen.getByRole('form', { name: 'Datele de pe formulare' });
+    renderPage('company');
+    const form = screen.getByRole('form', { name: 'Firma și medicul' });
     expect((await within(form).findByRole('alert')).textContent).toBe(
       'A apărut o eroare. Încearcă din nou.',
     );
@@ -532,7 +540,7 @@ describe('SettingsPage', () => {
         'DELETE /api/settings/signature': () =>
           new Response(null, { status: 204 }),
       });
-      render(<SettingsPage />);
+      renderPage('forms');
       const pad = await screen.findByRole('img', {
         name: 'Chenar pentru semnătură',
       });
@@ -581,7 +589,7 @@ describe('SettingsPage', () => {
         'GET /api/procedures': () => json(200, { data: [] }),
         'GET /api/settings/signature': () => fail('internal_error', 500),
       });
-      render(<SettingsPage />);
+      renderPage('forms');
       const section = (
         await screen.findByRole('heading', { name: 'Semnătura mea' })
       ).closest('section') as HTMLElement;
@@ -620,7 +628,7 @@ describe('SettingsPage', () => {
         return json(200, { data: forms[1] });
       },
     });
-    render(<SettingsPage />);
+    renderPage('forms');
     expect(await screen.findByText('versiunea 1 · 27 dec.')).toBeTruthy();
     const file = screen.getByLabelText(
       'Fișierul formularului (JSON)',
@@ -697,8 +705,8 @@ describe('SettingsPage', () => {
         return new Response(null, { status: 204 });
       },
     });
-    render(<SettingsPage />);
-    expect(await line('Fișa de recomandări: fără poză')).toBeTruthy();
+    renderPage('forms');
+    expect(await line('Fișa de recomandări: lipsește poza')).toBeTruthy();
     // A form whose sheet could not be read says so on its own row.
     expect((await screen.findAllByRole('alert'))[0].textContent).toBe(
       'A apărut o eroare. Încearcă din nou.',
@@ -755,7 +763,7 @@ describe('SettingsPage', () => {
         name: 'Șterge poza fișei pentru Toxină botulinică',
       }),
     );
-    expect(await line('Fișa de recomandări: fără poză')).toBeTruthy();
+    expect(await line('Fișa de recomandări: lipsește poza')).toBeTruthy();
     expect(
       screen.queryByRole('img', {
         name: 'Fișa de recomandări pentru Toxină botulinică',
@@ -785,7 +793,7 @@ describe('SettingsPage', () => {
       'GET /api/consent-templates/t1/recommendations': () =>
         json(200, { data: { layout: false, image: null } }),
     });
-    render(<SettingsPage />);
+    renderPage('forms');
     expect(
       await screen.findByText(
         'Formularul nu spune încă unde se scriu detaliile. Importă versiunea cu fișă.',
@@ -798,9 +806,106 @@ describe('SettingsPage', () => {
       'GET /api/locations': () => json(200, { data: [] }),
       'GET /api/procedures': () => json(200, { data: [] }),
     });
-    render(<SettingsPage />);
+    renderPage('forms');
     expect(
       await screen.findByText('Nu ai importat încă niciun formular.'),
     ).toBeTruthy();
+  });
+
+  describe('tabs', () => {
+    const tab = (name: string) =>
+      screen.getByRole('tab', { name: new RegExp(`^${name}`) });
+
+    it('opens one tab at a time, by tap or arrow keys', async () => {
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [] }),
+      });
+      renderPage();
+      expect(tab('Cabinet').getAttribute('aria-selected')).toBe('true');
+      expect(
+        await screen.findByText('Nu ai adăugat încă nicio locație.'),
+      ).toBeTruthy();
+      expect(screen.queryByText('Formulare de consimțământ')).toBeNull();
+
+      fireEvent.click(tab('Formulare'));
+      expect(tab('Formulare').getAttribute('aria-selected')).toBe('true');
+      expect(tab('Cabinet').tabIndex).toBe(-1);
+      expect(screen.getByRole('tabpanel', { name: /^Formulare/ })).toBeTruthy();
+      expect(
+        await screen.findByText('Nu ai importat încă niciun formular.'),
+      ).toBeTruthy();
+      expect(screen.queryByText('Locații')).toBeNull();
+
+      const list = screen.getByRole('tablist', { name: 'Secțiuni din setări' });
+      fireEvent.keyDown(list, { key: 'ArrowRight' });
+      expect(document.activeElement).toBe(tab('E-mailuri'));
+      expect(
+        screen.getByRole('form', { name: 'Emailul de seară' }),
+      ).toBeTruthy();
+      fireEvent.keyDown(list, { key: 'ArrowDown' });
+      expect(tab('Firmă').getAttribute('aria-selected')).toBe('true');
+      fireEvent.keyDown(list, { key: 'ArrowRight' });
+      expect(tab('Cabinet').getAttribute('aria-selected')).toBe('true');
+      fireEvent.keyDown(list, { key: 'ArrowLeft' });
+      expect(tab('Firmă').getAttribute('aria-selected')).toBe('true');
+      fireEvent.keyDown(list, { key: 'ArrowUp' });
+      expect(tab('E-mailuri').getAttribute('aria-selected')).toBe('true');
+      fireEvent.keyDown(list, { key: 'Enter' });
+      expect(tab('E-mailuri').getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('falls back to the first tab for an unknown one', async () => {
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [] }),
+      });
+      renderPage('nope');
+      expect(tab('Cabinet').getAttribute('aria-selected')).toBe('true');
+      expect(
+        await screen.findByText('Nu ai adăugat încă nicio locație.'),
+      ).toBeTruthy();
+    });
+
+    it('groups procedures by direction, leaving out an empty one', async () => {
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [filler] }),
+      });
+      renderPage();
+      expect(
+        await screen.findByRole('heading', { name: 'Estetică' }),
+      ).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'Chirurgie' })).toBeNull();
+    });
+
+    it('saves the e-mail fields and keeps the company ones', async () => {
+      const stored = {
+        ...EMPTY_PRACTICE_PROFILE,
+        legalName: 'Cabinet Exemplu',
+        brandName: 'Clinica Exemplu',
+      };
+      serve({
+        'GET /api/settings/practice': () => json(200, { data: stored }),
+        'PUT /api/settings/practice': (body) => json(200, { data: body }),
+      });
+      renderPage('emails');
+      const form = screen.getByRole('form', { name: 'E-mailul către pacient' });
+      const brand = (await within(form).findByLabelText(
+        'Numele cabinetului (în e-mailuri)',
+      )) as HTMLInputElement;
+      expect(brand.value).toBe('Clinica Exemplu');
+      expect(within(form).queryByLabelText('Denumirea firmei')).toBeNull();
+      field(form, 'E-mail de contact', 'contact@exemplu.ro');
+      fireEvent.click(within(form).getByRole('button', { name: 'Salvează' }));
+      expect((await within(form).findByRole('status')).textContent).toBe(
+        'Salvat.',
+      );
+      expect(sentBody('PUT', '/api/settings/practice')).toMatchObject({
+        legalName: 'Cabinet Exemplu',
+        brandName: 'Clinica Exemplu',
+        contactEmail: 'contact@exemplu.ro',
+      });
+    });
   });
 });
