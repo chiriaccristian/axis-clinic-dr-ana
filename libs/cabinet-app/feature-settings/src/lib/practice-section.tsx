@@ -19,6 +19,9 @@ const LABELS: Record<keyof PracticeProfile, MessageKey> = {
   phone: 'settings.practice.phone',
   doctorName: 'settings.practice.doctorName',
   doctorTitle: 'settings.practice.doctorTitle',
+  brandName: 'settings.practice.brandName',
+  contactEmail: 'settings.practice.contactEmail',
+  signOffName: 'settings.practice.signOffName',
 };
 
 function valuesOf(profile: PracticeProfile): Values {

@@ -183,6 +183,9 @@ describe('catalog routes', () => {
       phone: null,
       doctorName: null,
       doctorTitle: null,
+      brandName: null,
+      contactEmail: null,
+      signOffName: null,
     });
     const profile = {
       legalName: 'Cabinet Exemplu S.R.L.',
@@ -192,6 +195,9 @@ describe('catalog routes', () => {
       phone: '0700 000 000',
       doctorName: 'Dr. Maria Exemplu',
       doctorTitle: 'medic specialist',
+      brandName: 'Clinica Exemplu by Dr. Maria',
+      contactEmail: 'contact@example.com',
+      signOffName: 'Dr. Maria',
     };
     const saved = await doctor
       .put('/api/settings/practice')

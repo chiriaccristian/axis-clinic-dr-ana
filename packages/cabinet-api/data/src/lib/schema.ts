@@ -36,6 +36,10 @@ export const tenants = pgTable('tenants', {
   phone: text('phone'),
   doctorName: text('doctor_name'),
   doctorTitle: text('doctor_title'),
+  /** The patient e-mail after a procedure: brand, contact, sign-off. */
+  brandName: text('brand_name'),
+  contactEmail: text('contact_email'),
+  signOffName: text('sign_off_name'),
   /**
    * The number the next new patient gets. Only ever grows, so a deleted
    * patient's number is never given to someone else.

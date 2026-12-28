@@ -25,6 +25,7 @@ import { DocumentsService } from './documents.service';
 import { createConsentsRouter } from './http';
 import { ConsentPdfService, readConsentFonts } from './pdf.service';
 import { Catalog } from '@org/cabinet-api-catalog';
+import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
 import { join } from 'node:path';
 import { SignaturesService } from './signatures.service';
 import { TemplatesService } from './templates.service';
@@ -643,6 +644,11 @@ describe('consent documents', () => {
       return (await doctorSign(doctor, id).expect(201)).body.data;
     };
 
+    await new Catalog(db).setProfile(actor.tenantId, {
+      ...EMPTY_PRACTICE_PROFILE,
+      brandName: 'Clinica Exemplu by Dr. Maria',
+      contactEmail: 'contact@example.com',
+    });
     // Confirmed on the tablet, then sent by the doctor's last signature.
     const first = await start();
     expect((await copy(first, 'nu-e-adresa')).body.error.code).toBe(
@@ -664,7 +670,14 @@ describe('consent documents', () => {
     expect(mail).toHaveLength(1);
     const [email] = mail;
     expect(email.to).toBe('pacient@example.com');
-    expect(email.subject).toBe('Copia documentelor semnate pe 26.12.2026');
+    // Greeted by first name; brand and contact from the practice profile.
+    expect(email.subject).toBe(
+      'Documentele vizitei din 26.12.2026 · Clinica Exemplu by Dr. Maria',
+    );
+    expect(email.text).toContain('Bună ziua, Ioana,');
+    expect(email.text).toContain('vizitei dumneavoastră din 26.12.2026');
+    expect(email.text).toContain('contact@example.com');
+    expect(email.html).toContain('Clinica Exemplu</div>');
     // One e-mail, two files: the consent and the post-procedure sheet.
     expect(email.attachments.map((a) => a.name)).toEqual([
       'consimtamant-26.12.2026.pdf',
@@ -672,7 +685,7 @@ describe('consent documents', () => {
     ]);
     for (const file of email.attachments)
       expect(Buffer.from(file.content).subarray(0, 5).toString()).toBe('%PDF-');
-    // No medical data in the message: neither the patient nor the form.
+    // No medical data in the message: no last name, not the form.
     expect(email.text).not.toMatch(/Popescu|Formular test/i);
     expect((await send(first)).body.error.code).toBe('copy_already_sent');
     expect((await copy(first, null)).body.error.code).toBe('copy_already_sent');

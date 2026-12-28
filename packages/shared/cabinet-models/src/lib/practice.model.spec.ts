@@ -21,6 +21,9 @@ describe('parsePracticeProfile', () => {
         phone: '0700 000 000',
         doctorName: 'Dr. Maria Exemplu',
         doctorTitle: '  ',
+        brandName: ' Clinica Exemplu by Dr. Maria ',
+        contactEmail: 'contact@example.com',
+        signOffName: 'Dr. Maria',
       }),
     ).toEqual({
       ok: true,
@@ -32,6 +35,9 @@ describe('parsePracticeProfile', () => {
         phone: '0700 000 000',
         doctorName: 'Dr. Maria Exemplu',
         doctorTitle: null,
+        brandName: 'Clinica Exemplu by Dr. Maria',
+        contactEmail: 'contact@example.com',
+        signOffName: 'Dr. Maria',
       },
     });
   });
@@ -44,6 +50,10 @@ describe('parsePracticeProfile', () => {
     expect(parsePracticeProfile({ doctorName: 5 })).toEqual({
       ok: false,
       code: 'invalid_practice_doctorName',
+    });
+    expect(parsePracticeProfile({ contactEmail: 'nu-e-adresa' })).toEqual({
+      ok: false,
+      code: 'invalid_practice_contactEmail',
     });
   });
 });

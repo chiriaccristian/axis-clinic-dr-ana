@@ -293,6 +293,16 @@ export class DocumentsService {
     return this.load(actor, id);
   }
 
+  /** How the patient is greeted in e-mails (read audited on the patient). */
+  async patientFirstName(
+    actor: ConsentActor,
+    document: ConsentDocument,
+  ): Promise<string | null> {
+    return (
+      (await this.patients.get(actor, document.patientId))?.firstName ?? null
+    );
+  }
+
   async get(actor: ConsentActor, id: string): Promise<ConsentDocument | null> {
     const document = await this.load(actor, id);
     if (document) await this.record(actor, 'read', id);
