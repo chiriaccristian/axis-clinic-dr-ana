@@ -112,7 +112,12 @@ function PatientForm({ patient }: { patient: Patient | null }) {
       ? patientsApi.update(patient.id, parsed.value)
       : patientsApi.create(parsed.value)
     ).then(
-      (saved) => navigate(`/patients/${saved.id}`, { replace: true }),
+      (saved) =>
+        navigate(`/patients/${saved.id}`, {
+          replace: true,
+          // A new patient usually came in for a procedure: open its picker.
+          state: patient ? undefined : { pickProcedure: true },
+        }),
       (err: unknown) => {
         setSaving(false);
         setError(codeOf(err));
