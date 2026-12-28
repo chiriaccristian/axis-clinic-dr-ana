@@ -77,5 +77,32 @@ describe('consentsApi', () => {
     expect(consentsApi.pdfUrl('d1', 'post')).toBe(
       '/api/consents/d1/pdf?part=post',
     );
+    expect(consentsApi.viewerPath('d1', 'recommendations')).toBe(
+      '/consents/d1/pdf?part=recommendations',
+    );
+  });
+
+  it("reads, uploads and removes a form's recommendations picture", async () => {
+    const file = new Blob(['x'], { type: 'image/png' });
+    await consentsApi.recommendations('t1');
+    await consentsApi.uploadRecommendationImage('t1', file);
+    await consentsApi.removeRecommendationImage('t1');
+    const [, upload] = fetchMock.mock.calls;
+    expect(upload[0]).toBe('/api/consent-templates/t1/recommendations/image');
+    expect(upload[1]).toMatchObject({
+      method: 'PUT',
+      body: file,
+      headers: { 'Content-Type': 'image/png' },
+    });
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [url, init?.method]),
+    ).toEqual([
+      ['/api/consent-templates/t1/recommendations', 'GET'],
+      ['/api/consent-templates/t1/recommendations/image', 'PUT'],
+      ['/api/consent-templates/t1/recommendations/image', 'DELETE'],
+    ]);
+    expect(consentsApi.recommendationImageUrl('t1')).toBe(
+      '/api/consent-templates/t1/recommendations/image',
+    );
   });
 });

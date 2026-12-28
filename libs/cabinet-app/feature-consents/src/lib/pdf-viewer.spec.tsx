@@ -46,6 +46,13 @@ describe('ConsentPdfPage', () => {
     expect(router.state.location.pathname).toBe('/consents/d1');
   });
 
+  it('shows the recommendations sheet', () => {
+    renderAt(['/consents/d3/pdf?part=recommendations'], 0);
+    expect(
+      screen.getByTitle('Recomandări după procedură (PDF)').getAttribute('src'),
+    ).toBe('/api/consents/d3/pdf?part=recommendations');
+  });
+
   it('treats an unknown history entry as the first one', () => {
     window.history.replaceState('x', '');
     renderAt(['/consents/d2/pdf'], 0);

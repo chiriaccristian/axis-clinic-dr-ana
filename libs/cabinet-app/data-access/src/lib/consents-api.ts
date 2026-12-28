@@ -6,8 +6,21 @@ import type {
   ConsentTemplate,
   ConsentTemplateDetail,
   ImageConsent,
+  RecommendationImage,
 } from '@org/cabinet-models';
 import { apiRequest } from './api-client';
+
+/** The signed files of a form: consent, post sheet, recommendations sheet. */
+export type ConsentPdfPart = 'consent' | 'post' | 'recommendations';
+
+/** Whether a form places details on a sheet, and the sheet's picture. */
+export interface RecommendationsInfo {
+  layout: boolean;
+  image: RecommendationImage | null;
+}
+
+const partQuery = (part: ConsentPdfPart) =>
+  part === 'consent' ? '' : `?part=${part}`;
 
 /** The practice's consent forms. */
 export const consentsApi = {
@@ -25,6 +38,23 @@ export const consentsApi = {
       method: 'PUT',
       body: { active },
     }),
+
+  /** The form's recommendations sheet: layout in the form, picture apart. */
+  recommendations: (id: string) =>
+    apiRequest<RecommendationsInfo>(`/consent-templates/${id}/recommendations`),
+  /** Puts (or replaces) the sheet's picture, a JPEG or PNG file. */
+  uploadRecommendationImage: (id: string, file: Blob) =>
+    apiRequest<RecommendationImage>(
+      `/consent-templates/${id}/recommendations/image`,
+      { method: 'PUT', file },
+    ),
+  removeRecommendationImage: (id: string) =>
+    apiRequest<void>(`/consent-templates/${id}/recommendations/image`, {
+      method: 'DELETE',
+    }),
+  /** The sheet's picture, as uploaded, for a preview. */
+  recommendationImageUrl: (id: string) =>
+    `/api/consent-templates/${id}/recommendations/image`,
 
   /** May the patient's images be published; null before any signed form. */
   imageConsent: (patientId: string) =>
@@ -70,12 +100,10 @@ export const consentsApi = {
   /** Throws away a draft nobody signed yet. */
   discard: (id: string) =>
     apiRequest<void>(`/consents/${id}`, { method: 'DELETE' }),
-  /** Where a signed file opens: the consent, or the post-procedure sheet. */
-  pdfUrl: (id: string, part: 'consent' | 'post' = 'consent') =>
-    part === 'post'
-      ? `/api/consents/${id}/pdf?part=post`
-      : `/api/consents/${id}/pdf`,
+  /** Where a signed file opens: consent, post sheet or recommendations. */
+  pdfUrl: (id: string, part: ConsentPdfPart = 'consent') =>
+    `/api/consents/${id}/pdf${partQuery(part)}`,
   /** The app page that shows a signed file, with a way back (Închide). */
-  viewerPath: (id: string, part: 'consent' | 'post' = 'consent') =>
-    part === 'post' ? `/consents/${id}/pdf?part=post` : `/consents/${id}/pdf`,
+  viewerPath: (id: string, part: ConsentPdfPart = 'consent') =>
+    `/consents/${id}/pdf${partQuery(part)}`,
 };

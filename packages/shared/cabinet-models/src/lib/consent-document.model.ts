@@ -65,7 +65,10 @@ export type ConsentDocumentSummary = Pick<
   | 'createdAt'
   | 'signedAt'
   | 'completedAt'
->;
+> & {
+  /** Completed, and its form has a recommendations sheet to show. */
+  hasRecommendations: boolean;
+};
 
 /** Patient data a form may start with (see ConsentPrefill). */
 export interface ConsentPrefillData {

@@ -72,9 +72,13 @@ function serve(routes: Record<string, Handler>) {
             ? () => json(200, { data: { image: null, updatedAt: null } })
             : key === 'GET /api/consent-templates'
               ? () => json(200, { data: [] })
-              : undefined);
+              : /^GET \/api\/consent-templates\/\w+\/recommendations$/.test(key)
+                ? () => json(200, { data: { layout: true, image: null } })
+                : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
-    return handler(init?.body ? JSON.parse(String(init.body)) : undefined);
+    return handler(
+      typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+    );
   });
 }
 
@@ -651,6 +655,141 @@ describe('SettingsPage', () => {
     );
     expect(
       await screen.findByRole('button', { name: 'Arată Toxină botulinică' }),
+    ).toBeTruthy();
+  });
+
+  it("uploads, replaces and removes a form's recommendations picture", async () => {
+    const form = {
+      id: 't1',
+      key: 'toxina',
+      name: 'Toxină botulinică',
+      active: true,
+      version: 2,
+      versionId: 'v2',
+      sha256: 'a'.repeat(64),
+      publishedAt: '2026-12-28T10:00:00Z',
+    };
+    const plain = { ...form, id: 't2', name: 'Buze', versionId: 'v3' };
+    let image: object | null = null;
+    const line = (text: string) =>
+      screen.findByText(
+        (_, el) => el?.tagName === 'P' && el.textContent === text,
+      );
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/consent-templates': () => json(200, { data: [form, plain] }),
+      'GET /api/consent-templates/t1/recommendations': () =>
+        json(200, { data: { layout: true, image } }),
+      'GET /api/consent-templates/t2/recommendations': () =>
+        fail('internal_error', 500),
+      'PUT /api/consent-templates/t1/recommendations/image': () => {
+        if (image) return fail('invalid_image');
+        image = {
+          contentType: 'image/png',
+          sizeBytes: 3,
+          updatedAt: '2026-12-28T11:00:00Z',
+        };
+        return json(200, { data: image });
+      },
+      'DELETE /api/consent-templates/t1/recommendations/image': () => {
+        image = null;
+        return new Response(null, { status: 204 });
+      },
+    });
+    render(<SettingsPage />);
+    expect(await line('Fișa de recomandări: fără poză')).toBeTruthy();
+    // A form whose sheet could not be read says so on its own row.
+    expect((await screen.findAllByRole('alert'))[0].textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+    const file = screen.getByLabelText(
+      'Poza fișei de recomandări pentru Toxină botulinică (JPEG sau PNG)',
+    ) as HTMLInputElement;
+    const click = vi.spyOn(file, 'click').mockImplementation(() => undefined);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Încarcă poza fișei pentru Toxină botulinică',
+      }),
+    );
+    expect(click).toHaveBeenCalled();
+    const pick = (picked: File[]) =>
+      fireEvent.change(file, { target: { files: picked } });
+
+    pick([new File(['x'], 'f.webp', { type: 'image/webp' })]);
+    expect(
+      await screen.findByText('Poza trebuie să fie JPEG sau PNG.'),
+    ).toBeTruthy();
+    const big = new File(['x'], 'f.png', { type: 'image/png' });
+    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
+    pick([big]);
+    expect(
+      await screen.findByText('Poza trebuie să aibă cel mult 5 MB.'),
+    ).toBeTruthy();
+    pick([]);
+    pick([new File(['png'], 'f.png', { type: 'image/png' })]);
+    expect(
+      await line('Fișa de recomandări: poză încărcată 28 dec.'),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('img', {
+          name: 'Fișa de recomandări pentru Toxină botulinică',
+        })
+        .getAttribute('src'),
+    ).toBe(
+      '/api/consent-templates/t1/recommendations/image?v=2026-12-28T11%3A00%3A00Z',
+    );
+    const upload = fetchMock.mock.calls.find(
+      ([, init]) => init?.method === 'PUT',
+    );
+    expect(upload?.[1]?.headers).toMatchObject({ 'Content-Type': 'image/png' });
+
+    // The server's refusal is shown under the row.
+    pick([new File(['png'], 'f.png', { type: 'image/png' })]);
+    expect(
+      await screen.findByText('Fișierul nu este o poză care se poate citi.'),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Șterge poza fișei pentru Toxină botulinică',
+      }),
+    );
+    expect(await line('Fișa de recomandări: fără poză')).toBeTruthy();
+    expect(
+      screen.queryByRole('img', {
+        name: 'Fișa de recomandări pentru Toxină botulinică',
+      }),
+    ).toBeNull();
+  });
+
+  it('says when a form does not place details on a sheet yet', async () => {
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/consent-templates': () =>
+        json(200, {
+          data: [
+            {
+              id: 't1',
+              key: 'toxina',
+              name: 'Toxină botulinică',
+              active: true,
+              version: 1,
+              versionId: 'v1',
+              sha256: 'a'.repeat(64),
+              publishedAt: '2026-12-27T10:00:00Z',
+            },
+          ],
+        }),
+      'GET /api/consent-templates/t1/recommendations': () =>
+        json(200, { data: { layout: false, image: null } }),
+    });
+    render(<SettingsPage />);
+    expect(
+      await screen.findByText(
+        'Formularul nu spune încă unde se scriu detaliile. Importă versiunea cu fișă.',
+      ),
     ).toBeTruthy();
   });
 

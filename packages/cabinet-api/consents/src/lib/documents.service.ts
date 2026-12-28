@@ -2,6 +2,7 @@ import { HttpError } from '@org/cabinet-api-core';
 import {
   AuditRepository,
   consentDocuments,
+  consentRecommendationImages,
   consentSignatures,
   consentTemplates,
   consentTemplateVersions,
@@ -131,6 +132,7 @@ export class DocumentsService {
         version: consentTemplateVersions,
         name: consentTemplates.name,
         patientNumber: patients.number,
+        sheet: consentRecommendationImages.templateId,
       })
       .from(consentDocuments)
       .innerJoin(
@@ -142,6 +144,10 @@ export class DocumentsService {
         eq(consentTemplates.id, consentTemplateVersions.templateId),
       )
       .innerJoin(patients, eq(patients.id, consentDocuments.patientId))
+      .leftJoin(
+        consentRecommendationImages,
+        eq(consentRecommendationImages.templateId, consentTemplates.id),
+      )
       .where(
         and(
           eq(consentDocuments.tenantId, actor.tenantId),
@@ -149,7 +155,7 @@ export class DocumentsService {
         ),
       )
       .orderBy(desc(consentDocuments.createdAt));
-    return rows.map(({ doc, version, name, patientNumber }) => ({
+    return rows.map(({ doc, version, name, patientNumber, sheet }) => ({
       id: doc.id,
       code: recordCode(patientNumber, doc.sequence),
       templateName: name,
@@ -158,6 +164,10 @@ export class DocumentsService {
       createdAt: doc.createdAt.toISOString(),
       signedAt: doc.signedAt?.toISOString() ?? null,
       completedAt: doc.completedAt?.toISOString() ?? null,
+      hasRecommendations:
+        doc.status === 'completed' &&
+        !!sheet &&
+        !!(version.body as ConsentTemplateBody).recommendations,
     }));
   }
 

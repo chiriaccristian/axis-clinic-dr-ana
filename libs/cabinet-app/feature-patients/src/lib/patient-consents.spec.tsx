@@ -20,6 +20,7 @@ const summary = (id: string, status: string) => ({
   createdAt: '2026-12-27T09:00:00Z',
   signedAt: null,
   completedAt: null,
+  hasRecommendations: false,
 });
 
 type Handler = (body: unknown) => Response | Promise<Response>;
@@ -56,7 +57,7 @@ describe('PatientConsents', () => {
       'GET /api/patients/p1/consents': () =>
         json(200, {
           data: [
-            summary('d1', 'completed'),
+            { ...summary('d1', 'completed'), hasRecommendations: true },
             summary('d2', 'draft'),
             summary('d3', 'signed'),
           ],
@@ -84,7 +85,14 @@ describe('PatientConsents', () => {
     expect(
       within(post[0]).getByRole('link', { name: /PDF/ }).getAttribute('href'),
     ).toBe('/consents/d1/pdf?part=post');
+    // The form's recommendations sheet, filled in, beside it.
+    expect(
+      within(post[0])
+        .getByRole('link', { name: 'Recomandări Toxină botulinică' })
+        .getAttribute('href'),
+    ).toBe('/consents/d1/pdf?part=recommendations');
     expect(post[1].textContent).toContain('De completat');
+    expect(within(post[1]).queryByText('Recomandări')).toBeNull();
     expect(within(post[1]).queryByText('PDF')).toBeNull();
     expect(within(post[0]).getByText('Deschide')).toBeTruthy();
     expect(
