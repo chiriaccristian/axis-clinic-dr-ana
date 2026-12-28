@@ -15,6 +15,21 @@ const inputClass =
 const optionClass =
   'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-4 text-[17px] has-[:checked]:border-wine has-[:checked]:bg-ivory';
 
+/** A required answer still missing after Următorul: as on the patient form. */
+const invalidInputClass =
+  'mt-1 block min-h-[52px] w-full rounded-xl border-2 border-alert bg-alert-soft px-3 text-[17px] text-ink focus:outline-none';
+const invalidOptionClass =
+  'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl border-2 border-alert bg-alert-soft px-4 text-[17px]';
+
+/** The line under a highlighted answer that says what to do. */
+export function MissingHint({ id, text }: { id: string; text: string }) {
+  return (
+    <p id={id} className="mt-1 text-[14px] font-medium text-alert">
+      {text}
+    </p>
+  );
+}
+
 /** The company and doctor, from Settings, as the form prints them. */
 export function ProviderBlock({ practice }: { practice: PracticeProfile }) {
   const rows = [
@@ -71,12 +86,15 @@ export function AnswerBlock({
   block,
   value,
   editable,
+  invalid = false,
   onChange,
   onCommit,
 }: {
   block: Filled;
   value: Answer;
   editable: boolean;
+  /** Required, still unanswered, and the patient already tried to go on. */
+  invalid?: boolean;
   /** Every keystroke or tap. */
   onChange: (value: string | string[]) => void;
   /** When the answer is final enough to save (tap, or leaving a text box). */
@@ -107,23 +125,32 @@ export function AnswerBlock({
           </p>
         </div>
       );
+    const hintId = `missing-${block.id}`;
+    const base = invalid ? invalidInputClass : inputClass;
     const shared = {
       value: text,
-      className: block.multiline ? `${inputClass} py-2` : inputClass,
+      className: block.multiline ? `${base} py-2` : base,
+      'aria-invalid': invalid ? true : undefined,
+      'aria-describedby': invalid ? hintId : undefined,
       onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
         onChange(e.target.value),
       onBlur: (e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
         onCommit(e.target.value),
     };
     return (
-      <label className="block font-medium text-ink">
-        <Label block={block} />
-        {block.multiline ? (
-          <textarea rows={3} {...shared} />
-        ) : (
-          <input type="text" {...shared} />
-        )}
-      </label>
+      <div>
+        <label
+          className={`block font-medium ${invalid ? 'text-alert' : 'text-ink'}`}
+        >
+          <Label block={block} />
+          {block.multiline ? (
+            <textarea rows={3} {...shared} />
+          ) : (
+            <input type="text" {...shared} />
+          )}
+        </label>
+        {invalid && <MissingHint id={hintId} text={t('consents.fillField')} />}
+      </div>
     );
   }
 
@@ -134,14 +161,21 @@ export function AnswerBlock({
       ? picked.filter((id) => id !== optionId)
       : [...picked, optionId];
   };
+  const hintId = `missing-${block.id}`;
   return (
-    <fieldset>
-      <legend className="font-medium text-ink">
+    <fieldset
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={invalid ? hintId : undefined}
+    >
+      <legend className={`font-medium ${invalid ? 'text-alert' : 'text-ink'}`}>
         <Label block={block} />
       </legend>
       <div className="mt-2 space-y-2">
         {block.options.map((option) => (
-          <label key={option.id} className={optionClass}>
+          <label
+            key={option.id}
+            className={invalid ? invalidOptionClass : optionClass}
+          >
             <input
               type={block.type === 'choice' ? 'radio' : 'checkbox'}
               name={block.id}
@@ -158,6 +192,7 @@ export function AnswerBlock({
           </label>
         ))}
       </div>
+      {invalid && <MissingHint id={hintId} text={t('consents.pickOption')} />}
     </fieldset>
   );
 }
