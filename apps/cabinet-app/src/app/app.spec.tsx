@@ -100,6 +100,23 @@ describe('App', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
+  it('shows the doctor name from Settings next to the logo', async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const path = String(input);
+      if (path === '/api/auth/me') return json(200, { data: user });
+      if (path === '/api/settings/practice')
+        return json(200, { data: { doctorName: 'Dr. Exemplu Medic' } });
+      return json(404, { error: { code: 'not_found', message: 'x' } });
+    });
+    await renderAt('/');
+
+    const banner = screen.getByRole('banner');
+    expect(await within(banner).findByText('Dr. Exemplu Medic')).toBeTruthy();
+    expect(
+      within(banner).getByRole('link', { name: 'Cabinet Dr. Exemplu Medic' }),
+    ).toBeTruthy();
+  });
+
   it('logs out and sends the user to the login page', async () => {
     const router = await renderAt('/patients');
 

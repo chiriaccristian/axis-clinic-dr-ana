@@ -7,6 +7,7 @@ import type {
   ProcedureInput,
 } from '@org/cabinet-models';
 import { apiRequest } from './api-client';
+import { notifyPracticeSaved } from './practice-profile';
 
 /** Locations and procedures of the practice (Settings). */
 export const catalogApi = {
@@ -29,9 +30,12 @@ export const catalogApi = {
     }),
   /** Company and doctor printed on consent forms. */
   practice: () => apiRequest<PracticeProfile>('/settings/practice'),
-  setPractice: (profile: PracticeProfile) =>
-    apiRequest<PracticeProfile>('/settings/practice', {
+  setPractice: async (profile: PracticeProfile) => {
+    const saved = await apiRequest<PracticeProfile>('/settings/practice', {
       method: 'PUT',
       body: profile,
-    }),
+    });
+    notifyPracticeSaved(saved);
+    return saved;
+  },
 };

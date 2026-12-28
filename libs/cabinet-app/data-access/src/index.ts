@@ -11,3 +11,4 @@ export { recallsApi } from './lib/recalls-api';
 export { signatureApi } from './lib/signature-api';
 export { consentsApi } from './lib/consents-api';
 export type { ConsentPdfPart, RecommendationsInfo } from './lib/consents-api';
+export { useDoctorName } from './lib/practice-profile';
