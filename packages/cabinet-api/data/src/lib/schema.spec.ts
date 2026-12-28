@@ -145,6 +145,7 @@ describe('schema', () => {
       'locations_tenant_idx',
       'procedures_tenant_idx',
       'patients_tenant_idx',
+      'patients_number_idx',
       'patients_search_idx',
       'appointments_tenant_starts_idx',
       'appointments_patient_idx',
@@ -154,6 +155,7 @@ describe('schema', () => {
       'consent_templates_tenant_key_idx',
       'consent_template_versions_template_version_idx',
       'consent_documents_patient_idx',
+      'consent_documents_sequence_idx',
       'consent_signatures_document_block_idx',
     ]);
     expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([

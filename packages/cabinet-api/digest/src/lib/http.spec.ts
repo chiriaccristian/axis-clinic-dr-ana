@@ -103,7 +103,12 @@ describe('evening digest', () => {
       .returning();
     const [patient] = await db
       .insert(patients)
-      .values({ id: crypto.randomUUID(), tenantId, data: 'v1.secret' })
+      .values({
+        id: crypto.randomUUID(),
+        tenantId,
+        number: 1,
+        data: 'v1.secret',
+      })
       .returning();
     const slot = (start: string, end: string, extra: object = {}) => ({
       tenantId,

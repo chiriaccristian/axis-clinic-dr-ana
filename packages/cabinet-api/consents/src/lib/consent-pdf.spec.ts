@@ -102,6 +102,7 @@ function body() {
 function document(overrides: Partial<ConsentDocument>): ConsentDocument {
   return {
     id: '00000000-0000-4000-8000-0000000000aa',
+    code: 'P0001-01',
     patientId: '00000000-0000-4000-8000-0000000000bb',
     templateId: '00000000-0000-4000-8000-0000000000cc',
     templateName: 'Toxină botulinică',

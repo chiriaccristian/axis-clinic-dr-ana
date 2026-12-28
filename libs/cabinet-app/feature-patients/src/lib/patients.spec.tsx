@@ -26,6 +26,7 @@ const fail = (code: string, status = 400) =>
 
 const ioana = {
   id: 'p1',
+  number: 42,
   lastName: 'Popescu',
   firstName: 'Ioana',
   phone: '0712 345 678',
@@ -189,6 +190,8 @@ describe('PatientDetailPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Popescu Ioana' }),
     ).toBeTruthy();
+    expect(screen.getByText('Număr pacient')).toBeTruthy();
+    expect(screen.getByText('P0042')).toBeTruthy();
     // Birthday is tomorrow: still 35.
     expect(screen.getByText('23.12.1990 (35 ani)')).toBeTruthy();
     expect(

@@ -13,9 +13,16 @@ export type ConsentActor = 'patient' | 'doctor';
 /** Before the procedure (consent) or after it (post-procedure sheet). */
 export type ConsentStage = 'before' | 'after';
 
-/** Patient data copied into a field when the form starts. */
+/**
+ * Data copied into a field when the form starts. `document.code` is the
+ * form's own code (e.g. "P0042-03"): set by the server, never editable.
+ */
 export type ConsentPrefill =
-  'patient.name' | 'patient.birthDate' | 'patient.address' | 'today';
+  | 'patient.name'
+  | 'patient.birthDate'
+  | 'patient.address'
+  | 'today'
+  | 'document.code';
 
 export interface ConsentOption {
   id: string;
@@ -122,6 +129,7 @@ const PREFILLS: ConsentPrefill[] = [
   'patient.birthDate',
   'patient.address',
   'today',
+  'document.code',
 ];
 const LIMITS = { sections: 12, blocks: 60, options: 12, text: 4000 };
 

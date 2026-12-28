@@ -305,6 +305,7 @@ export const ro = {
   'patients.cancel': 'Renunță',
   'patients.field.lastName': 'Nume',
   'patients.field.firstName': 'Prenume',
+  'patients.field.number': 'Număr pacient',
   'patients.field.phone': 'Telefon',
   'patients.field.email': 'E-mail',
   'patients.field.birthDate': 'Data nașterii',

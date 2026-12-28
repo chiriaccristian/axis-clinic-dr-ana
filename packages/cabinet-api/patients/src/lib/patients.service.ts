@@ -5,6 +5,7 @@ import {
   consentDocuments,
   patientPhotos,
   patients,
+  tenants,
   type Db,
 } from '@org/cabinet-api-data';
 import type {
@@ -71,6 +72,7 @@ export class PatientsService {
   private toPatient(row: Row): Patient {
     return {
       id: row.id,
+      number: row.number,
       ...this.crypto.decrypt(row.data, row.tenantId, row.id),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
@@ -151,18 +153,32 @@ export class PatientsService {
     return this.toPatient(row);
   }
 
+  /**
+   * Creates a record with the practice's next patient number. The counter
+   * row stays locked until the insert is done, so two records created at
+   * once never share a number, and numbers are never reused.
+   */
   async create(actor: Actor, input: PatientInput): Promise<Patient> {
     const id = randomUUID();
-    const [row] = await this.db
-      .insert(patients)
-      .values({
-        id,
-        tenantId: actor.tenantId,
-        data: this.crypto.encrypt(input, actor.tenantId, id),
-        search: this.crypto.searchHashes(input, actor.tenantId),
-        createdBy: actor.userId,
-      })
-      .returning();
+    const row = await this.db.transaction(async (tx) => {
+      const [counter] = await tx
+        .update(tenants)
+        .set({ nextPatientNumber: sql`${tenants.nextPatientNumber} + 1` })
+        .where(eq(tenants.id, actor.tenantId))
+        .returning({ next: tenants.nextPatientNumber });
+      const [created] = await tx
+        .insert(patients)
+        .values({
+          id,
+          tenantId: actor.tenantId,
+          number: counter.next - 1,
+          data: this.crypto.encrypt(input, actor.tenantId, id),
+          search: this.crypto.searchHashes(input, actor.tenantId),
+          createdBy: actor.userId,
+        })
+        .returning();
+      return created;
+    });
     await this.record(actor, 'create', id);
     return this.toPatient(row);
   }

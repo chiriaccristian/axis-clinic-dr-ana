@@ -66,6 +66,14 @@ const form = {
             ],
           },
           {
+            type: 'field',
+            id: 'img-cod',
+            label: 'Cod fișier/dosar',
+            by: 'doctor',
+            stage: 'before',
+            prefill: 'document.code',
+          },
+          {
             type: 'signature',
             id: 'img-pacient',
             label: 'Semnătura pacientului',
@@ -825,6 +833,41 @@ describe('consent documents', () => {
     expect(JSON.stringify(await db.select().from(patientsTable))).not.toContain(
       'latex',
     );
+  });
+
+  it('gives every form a code that nobody can change', async () => {
+    const other = await patients.create(actor, {
+      lastName: 'Ionescu',
+      firstName: 'Maria',
+      phone: null,
+      email: null,
+      birthDate: null,
+      address: null,
+      medicalNotes: null,
+    });
+    const first = await start(other.id);
+    const second = await start(other.id);
+    const code = (n: number) =>
+      `P${String(other.number).padStart(4, '0')}-0${n}`;
+    const opened = (await doctor.get(`/api/consents/${first}`)).body.data;
+    expect(opened.code).toBe(code(1));
+    expect(opened.answers['img-cod']).toBe(code(1));
+    expect((await doctor.get(`/api/consents/${second}`)).body.data.code).toBe(
+      code(2),
+    );
+    const list = (await doctor.get(`/api/patients/${other.id}/consents`)).body
+      .data;
+    expect(list.map((d: { code: string }) => d.code)).toEqual([
+      code(2),
+      code(1),
+    ]);
+    expect(
+      (await answer(first, 'before', { 'img-cod': 'P9999-99' })).body.error
+        .code,
+    ).toBe('invalid_answers');
+    expect(
+      (await doctor.get(`/api/consents/${first}`)).body.data.answers['img-cod'],
+    ).toBe(code(1));
   });
 
   it('leaves the notes of an unknown patient alone', async () => {
