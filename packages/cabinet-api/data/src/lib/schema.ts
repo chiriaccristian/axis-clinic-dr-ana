@@ -390,6 +390,29 @@ export const consentTemplateVersions = pgTable(
   ],
 );
 
+/**
+ * The picture of a form's recommendations sheet (the practice's own
+ * design, no patient data), sent with the signed forms. Where the details
+ * go on it is in the form's versions (body.recommendations).
+ */
+export const consentRecommendationImages = pgTable(
+  'consent_recommendation_images',
+  {
+    templateId: uuid('template_id')
+      .primaryKey()
+      .references(() => consentTemplates.id),
+    tenantId: tenantId(),
+    contentType: text('content_type').notNull(),
+    /** The file, base64. */
+    data: text('data').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+);
+
 export const consentStatus = pgEnum('consent_status', [
   'draft',
   'signed',

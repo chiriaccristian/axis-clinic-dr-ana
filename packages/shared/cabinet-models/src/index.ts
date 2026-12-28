@@ -15,3 +15,4 @@ export * from './lib/practice.model.js';
 export * from './lib/signature.model.js';
 export * from './lib/consent-template.model.js';
 export * from './lib/consent-document.model.js';
+export * from './lib/recommendation-sheet.model.js';

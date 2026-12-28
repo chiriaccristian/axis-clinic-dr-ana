@@ -16,6 +16,7 @@ import {
   ConsentCrypto,
   createConsentsRouter,
   ConsentCopyService,
+  RecommendationsService,
   ConsentPdfService,
   DocumentsService,
   readConsentFonts,
@@ -138,11 +139,17 @@ async function start() {
       patientsService,
       signatures,
     );
+    const consentFonts = readConsentFonts(join(__dirname, 'fonts'));
     const consentPdfs = new ConsentPdfService(
       connection.db,
       consentDocuments,
       catalog,
-      readConsentFonts(join(__dirname, 'fonts')),
+      consentFonts,
+    );
+    const recommendations = new RecommendationsService(
+      connection.db,
+      consentDocuments,
+      consentFonts,
     );
     mounts.push((api) =>
       api.use(
@@ -154,10 +161,12 @@ async function start() {
           new ConsentCopyService(
             consentDocuments,
             consentPdfs,
+            recommendations,
             catalog,
             mailer,
             logError,
           ),
+          recommendations,
           requireUser,
         ),
       ),

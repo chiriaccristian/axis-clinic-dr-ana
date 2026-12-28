@@ -1,4 +1,8 @@
 import {
+  parseRecommendationLayout,
+  type RecommendationLayout,
+} from './recommendation-sheet.model.js';
+import {
   asRecord,
   fail,
   ok,
@@ -94,6 +98,12 @@ export interface ConsentSection {
 /** One version of a form's content, as stored and as the tablet shows it. */
 export interface ConsentTemplateBody {
   sections: ConsentSection[];
+  /**
+   * Where the details go on the practice's recommendations sheet, sent
+   * with the signed forms. Left out (not null) when the form has none, so
+   * forms without one keep their hash.
+   */
+  recommendations?: RecommendationLayout;
 }
 
 /** A form as the import accepts it. */
@@ -266,7 +276,14 @@ export function parseConsentTemplateBody(
       },
     );
     checkConditions(sections);
-    return ok({ sections });
+    const raw = asRecord(input)['recommendations'];
+    if (raw === undefined || raw === null) return ok({ sections });
+    const layout = parseRecommendationLayout(
+      raw,
+      sections.flatMap((s) => s.blocks),
+    );
+    if (!layout.ok) return layout;
+    return ok({ sections, recommendations: layout.value });
   } catch {
     return fail('invalid_template_body');
   }

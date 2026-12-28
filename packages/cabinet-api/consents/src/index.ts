@@ -14,3 +14,10 @@ export type {
 export { ConsentPdfService, readConsentFonts } from './lib/pdf.service';
 export { ConsentCopyService, copyMessage } from './lib/copy.service';
 export type { CopyEmail, CopyMailer } from './lib/copy.service';
+export { RecommendationsService } from './lib/recommendations.service';
+export type { StoredRecommendationImage } from './lib/recommendations.service';
+export {
+  recommendationText,
+  renderRecommendationPdf,
+} from './lib/recommendation-pdf';
+export type { RecommendationPdfInput } from './lib/recommendation-pdf';
