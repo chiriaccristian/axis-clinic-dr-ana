@@ -55,6 +55,11 @@ export const ro = {
   'consents.pages': 'Paginile formularului',
   'consents.prev': 'Înapoi',
   'consents.next': 'Următorul',
+  'consents.fillField': 'Completează acest câmp.',
+  'consents.pickOption': 'Alege un răspuns.',
+  'consents.signHere': 'Semnează aici înainte de a merge mai departe.',
+  'consents.pageMissing':
+    'Pagina nu este completă. Am evidențiat mai sus ce lipsește.',
   'consents.doctorAtEnd': 'semnează medicul la final',
   'consents.doctorTitle': 'Semnătura medicului',
   'consents.postTitle': 'Fișe post procedură',

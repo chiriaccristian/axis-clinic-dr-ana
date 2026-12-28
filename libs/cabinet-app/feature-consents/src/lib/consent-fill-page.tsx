@@ -26,7 +26,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AnswerBlock, ProviderBlock } from './consent-blocks';
+import { AnswerBlock, MissingHint, ProviderBlock } from './consent-blocks';
 import { CopyPanel, CopyRequest } from './consent-copy';
 import { PdfViewer, type PdfPart } from './pdf-viewer';
 
@@ -172,6 +172,11 @@ function ConsentForm({
   // Between the steps the tablet rests while the procedure is done.
   const [resumed, setResumed] = useState(false);
   const saves = useRef<Promise<unknown>>(Promise.resolve());
+  // Set when Următorul (or Semnează) is tapped on a page that is not
+  // complete: what is missing is highlighted until it is filled in, the
+  // same as Salvează on the patient form (Cristian, 2026-12-28).
+  const [reveal, setReveal] = useState(false);
+  const pageRef = useRef<HTMLElement>(null);
 
   const stage = openStage(document);
   const back = `/patients/${document.patientId}`;
@@ -204,11 +209,26 @@ function ConsentForm({
     stage,
     'patient',
   );
-  const pageDone =
-    missingOnPage.length === 0 &&
-    current.blocks.every(
-      (b) => b.type !== 'signature' || b.by !== 'patient' || signedAt(b.id),
+  const unsignedOnPage = current.blocks
+    .filter((b) => b.type === 'signature' && b.by === 'patient')
+    .filter((b) => !signedAt(b.id))
+    .map((b) => b.id);
+  const pageDone = missingOnPage.length === 0 && unsignedOnPage.length === 0;
+  const missingHere = new Set(reveal ? missingOnPage : []);
+
+  /** Highlights what the page still needs and puts the cursor on the first. */
+  function showMissing() {
+    setReveal(true);
+    const [first] = [...missingOnPage, ...unsignedOnPage];
+    const place = pageRef.current?.querySelector<HTMLElement>(
+      `[data-block="${first}"]`,
     );
+    // An answer gets the cursor; a signature has nothing to type in.
+    const input = place?.querySelector<HTMLElement>('input, textarea');
+    input?.focus({ preventScroll: true });
+    // Centred, so the question and its hint stay in view on the tablet.
+    place?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }
 
   function change(blockId: string, value: string | string[]) {
     setAnswers((now) => ({ ...now, [blockId]: value }));
@@ -271,6 +291,7 @@ function ConsentForm({
   function go(to: number) {
     setPage(to);
     setError(null);
+    setReveal(false);
     window.scrollTo?.({ top: 0 });
   }
 
@@ -308,6 +329,7 @@ function ConsentForm({
       )}
 
       <section
+        ref={pageRef}
         aria-labelledby={`s-${current.id}`}
         className="mt-6 space-y-4 rounded-2xl border border-line bg-ivory p-4"
       >
@@ -344,7 +366,7 @@ function ConsentForm({
                 </p>
               );
             return (
-              <div key={block.id} className="space-y-3">
+              <div key={block.id} data-block={block.id} className="space-y-3">
                 {stage === 'after' && (
                   <CopyRequest
                     wanted={copyWanted}
@@ -354,26 +376,34 @@ function ConsentForm({
                   />
                 )}
                 <PatientSignature
+                  id={block.id}
                   label={block.label}
-                  ready={missingOnPage.length === 0 && !busy}
-                  onSign={(image) => signPatient(block.id, image)}
+                  busy={busy}
+                  invalid={reveal}
+                  onSign={(image) =>
+                    missingOnPage.length > 0
+                      ? showMissing()
+                      : signPatient(block.id, image)
+                  }
                 />
               </div>
             );
           }
           if (!isShown(block, answers)) return null;
           return (
-            <AnswerBlock
-              key={block.id}
-              block={block}
-              value={answers[block.id]}
-              editable={
-                block.stage === stage &&
-                !(block.by === 'patient' && patientSigned(current))
-              }
-              onChange={(next) => change(block.id, next)}
-              onCommit={(next) => commit(block.id, next)}
-            />
+            <div key={block.id} data-block={block.id}>
+              <AnswerBlock
+                block={block}
+                value={answers[block.id]}
+                editable={
+                  block.stage === stage &&
+                  !(block.by === 'patient' && patientSigned(current))
+                }
+                invalid={missingHere.has(block.id)}
+                onChange={(next) => change(block.id, next)}
+                onCommit={(next) => commit(block.id, next)}
+              />
+            </div>
           );
         })}
         {missingOnPage.length > 0 && (
@@ -406,6 +436,11 @@ function ConsentForm({
           {errorMessage(error)}
         </p>
       )}
+      {reveal && !pageDone && (
+        <p role="alert" className="mt-4 font-medium text-alert">
+          {t('consents.pageMissing')}
+        </p>
+      )}
 
       <nav
         aria-label={t('consents.pages')}
@@ -420,11 +455,13 @@ function ConsentForm({
           {t('consents.prev')}
         </button>
         {!last && (
+          // Never disabled: on an incomplete page it shows what is missing.
+          // It only looks dimmed until the page is complete.
           <button
             type="button"
-            className={primary}
-            disabled={!pageDone}
-            onClick={() => go(page + 1)}
+            className={pageDone ? primary : `${primary} opacity-60`}
+            aria-disabled={pageDone ? undefined : true}
+            onClick={() => (pageDone ? go(page + 1) : showMissing())}
           >
             {t('consents.next')}
           </button>
@@ -447,29 +484,44 @@ function SignedLine({ label, at }: { label: string; at: string }) {
   );
 }
 
-/** One patient signature place: a pad and its own button. */
+/**
+ * One patient signature place: a pad and its own button. `invalid` marks
+ * it, like a missing answer, once the patient tried to go on unsigned.
+ */
 function PatientSignature({
+  id,
   label,
-  ready,
+  busy,
+  invalid,
   onSign,
 }: {
+  id: string;
   label: string;
-  ready: boolean;
+  busy: boolean;
+  invalid: boolean;
   onSign: (image: string) => void;
 }) {
   const [image, setImage] = useState<string | null>(null);
+  const hintId = `missing-${id}`;
   return (
-    <div>
-      <p className="font-medium text-ink">{label}</p>
+    <div
+      className={
+        invalid ? 'rounded-xl border-2 border-alert bg-alert-soft p-3' : ''
+      }
+    >
+      <p className={`font-medium ${invalid ? 'text-alert' : 'text-ink'}`}>
+        {label}
+      </p>
       <SignaturePad
         label={t('consents.padFor', { label })}
         clearLabel={t('consents.clear')}
         onChange={setImage}
       />
+      {invalid && <MissingHint id={hintId} text={t('consents.signHere')} />}
       <button
         type="button"
         className={`${primary} mt-3`}
-        disabled={!ready || !image}
+        disabled={busy || !image}
         onClick={() => image && onSign(image)}
       >
         {t('consents.patientSign')}

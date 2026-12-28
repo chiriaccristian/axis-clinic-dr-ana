@@ -345,7 +345,7 @@ describe('ConsentFillPage', () => {
     expect(screen.getByText(/semnează medicul la final/)).toBeTruthy();
     expect(screen.queryByText('Dă tableta pacientului')).toBeNull();
     expect(button('Înapoi').disabled).toBe(true);
-    expect(button('Următorul').disabled).toBe(true);
+    expect(button('Următorul').getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByRole('note').textContent).toBe('De completat: Decizia');
     // The file code is generated: shown in a box nobody can type in.
     const code = screen.getByLabelText<HTMLInputElement>('Cod fișier/dosar');
@@ -465,6 +465,80 @@ describe('ConsentFillPage', () => {
       ['signatures', { blockId: 'post-p', image: PNG }],
       ['doctor-signature', undefined],
     ]);
+  });
+
+  it('Următorul stays tappable: it highlights what is missing and focuses it', async () => {
+    const calls = server(newDocument());
+    renderIt();
+    await screen.findByText('Toxină botulinică');
+    const decision = screen.getByRole('group', { name: /Decizia/ });
+    expect(decision.getAttribute('aria-invalid')).toBeNull();
+
+    fireEvent.click(button('Următorul'));
+    // Still on page 1, the decision marked and the cursor on its first option.
+    expect(screen.getByText(/pagina 1 din 2/)).toBeTruthy();
+    expect(decision.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Alege un răspuns.')).toBeTruthy();
+    expect(window.document.activeElement).toBe(screen.getByLabelText('Accept'));
+    expect(
+      screen.getByText('Semnează aici înainte de a merge mai departe.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toMatch(/Am evidențiat/);
+    // The patient's own optional field is not marked.
+    expect(
+      screen.getByLabelText('Pacient').getAttribute('aria-invalid'),
+    ).toBeNull();
+
+    // Signing before answering only points at the answer again.
+    draw('Semnează aici: Semnătura pacientului');
+    await waitFor(() => expect(button('Semnează').disabled).toBe(false));
+    fireEvent.click(button('Semnează'));
+    expect(calls.some((c) => c.key.includes('/signatures'))).toBe(false);
+
+    // Answering clears the mark at once; the signature is still asked.
+    fireEvent.click(screen.getByLabelText('Accept'));
+    expect(decision.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.queryByText('Alege un răspuns.')).toBeNull();
+    fireEvent.click(button('Semnează'));
+    expect(await screen.findByText(/Semnat la 12:15/)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('Următorul').getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(button('Următorul'));
+    expect(screen.getByText(/pagina 2 din 2/)).toBeTruthy();
+  });
+
+  it('marks a missing text answer the same way', async () => {
+    const many = body();
+    many.sections[0].blocks.push({
+      type: 'field',
+      id: 'q1',
+      label: 'Întrebarea 1',
+      by: 'patient',
+      stage: 'before',
+      multiline: true,
+      required: true,
+      prefill: null,
+      defaultValue: null,
+      toMedicalNotes: false,
+      showIf: null,
+    });
+    const calls = server(newDocument({ body: many }));
+    renderIt();
+    await screen.findByText('Toxină botulinică');
+    fireEvent.click(screen.getByLabelText('Accept'));
+    await waitFor(() =>
+      expect(calls.some((c) => c.key.includes('/answers'))).toBe(true),
+    );
+    fireEvent.click(button('Următorul'));
+    const box = screen.getByLabelText(/Întrebarea 1/);
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+    expect(window.document.activeElement).toBe(box);
+    expect(
+      window.document.getElementById(box.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('Completează acest câmp.');
+    fireEvent.change(box, { target: { value: 'Nu' } });
+    expect(box.getAttribute('aria-invalid')).toBeNull();
   });
 
   it('counts the missing answers when there are many', async () => {
