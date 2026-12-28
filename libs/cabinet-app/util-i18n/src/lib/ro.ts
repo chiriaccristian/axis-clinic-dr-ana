@@ -21,6 +21,7 @@ export const ro = {
   'procedure.intro':
     'Alege procedura. Se deschide formularul de consimțământ pentru pacient.',
   'procedure.list': 'Proceduri',
+  'procedure.later': 'Mai târziu',
   'consents.version': 'versiunea {version}',
   'consents.status.draft': 'În lucru',
   'consents.status.signed': 'Semnat',

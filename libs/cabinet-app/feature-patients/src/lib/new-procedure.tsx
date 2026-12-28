@@ -2,7 +2,7 @@ import { consentsApi } from '@org/cabinet-app-data-access';
 import { t } from '@org/cabinet-app-util-i18n';
 import type { ConsentTemplate } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { codeOf, ErrorNote, primaryButton, secondaryButton } from './shared';
 
 type Load =
@@ -12,21 +12,47 @@ type Load =
 
 /**
  * The "Procedură" button next to Editează (same width): a pop-up to pick the
- * procedure, which starts its consent form on the tablet.
+ * procedure, which starts its consent form on the tablet. `openAtStart` opens
+ * the pop-up right away (after saving a new patient); it is then dismissed
+ * with "Mai târziu".
  */
-export function NewProcedure({ patientId }: { patientId: string }) {
-  const [open, setOpen] = useState(false);
+export function NewProcedure({
+  patientId,
+  openAtStart = false,
+}: {
+  patientId: string;
+  openAtStart?: boolean;
+}) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [open, setOpen] = useState(openAtStart);
+  const [later, setLater] = useState(openAtStart);
+
+  useEffect(() => {
+    // Drop the one-time flag so a reload or Back does not open it again.
+    if (openAtStart)
+      navigate(location.pathname, { replace: true, state: null });
+  }, [openAtStart, navigate, location.pathname]);
+
+  function show() {
+    setLater(false);
+    setOpen(true);
+  }
   return (
     <>
       <button
         type="button"
         className={`${primaryButton} w-[128px] px-0`}
-        onClick={() => setOpen(true)}
+        onClick={show}
       >
         {t('procedure.new')}
       </button>
       {open && (
-        <ProcedureDialog patientId={patientId} onClose={() => setOpen(false)} />
+        <ProcedureDialog
+          patientId={patientId}
+          dismissLabel={later ? 'procedure.later' : 'patients.cancel'}
+          onClose={() => setOpen(false)}
+        />
       )}
     </>
   );
@@ -34,9 +60,11 @@ export function NewProcedure({ patientId }: { patientId: string }) {
 
 function ProcedureDialog({
   patientId,
+  dismissLabel,
   onClose,
 }: {
   patientId: string;
+  dismissLabel: 'procedure.later' | 'patients.cancel';
   onClose: () => void;
 }) {
   const navigate = useNavigate();
@@ -130,7 +158,7 @@ function ProcedureDialog({
             disabled={busy}
             onClick={onClose}
           >
-            {t('patients.cancel')}
+            {t(dismissLabel)}
           </button>
         </div>
       </div>

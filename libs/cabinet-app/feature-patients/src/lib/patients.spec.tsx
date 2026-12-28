@@ -384,11 +384,12 @@ describe('patient form', () => {
     // jsdom has no scrolling.
     Element.prototype.scrollIntoView = scrollIntoView;
   });
-  it('adds a patient and opens the record', async () => {
+  it('adds a patient and opens the record with the procedure pop-up', async () => {
     serve({
       'POST /api/patients': (body) =>
         json(201, { data: { ...ioana, ...(body as object), id: 'p9' } }),
       'GET /api/patients/p9': () => json(200, { data: { ...ioana, id: 'p9' } }),
+      'GET /api/consent-templates': () => json(200, { data: [] }),
     });
     const router = renderAt('/patients/new');
     const form = screen.getByRole('form', { name: 'Pacient nou' });
@@ -459,6 +460,23 @@ describe('patient form', () => {
       address: 'Str. Exemplu nr. 1, Galați',
       medicalNotes: 'Hipertensiune',
     });
+
+    // The record opens with "Alege procedura" already up, to go on with the
+    // consents; "Mai târziu" leaves it for patients with no procedure now.
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Procedură nouă',
+    });
+    // The one-time flag is gone, so a reload or Back will not reopen it.
+    await waitFor(() => expect(router.state.location.state).toBeNull());
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mai târziu' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Opened by hand, the pop-up keeps its usual Renunță.
+    fireEvent.click(screen.getByRole('button', { name: 'Procedură' }));
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Renunță',
+      }),
+    ).toBeTruthy();
   });
 
   it('cancels a new patient back to the list', async () => {
@@ -496,6 +514,9 @@ describe('patient form', () => {
     expect(sent('PUT', '/api/patients/p1')).not.toHaveProperty(
       'photoConsentOn',
     );
+    // Only a new patient gets the procedure pop-up.
+    await screen.findByRole('button', { name: 'Procedură' });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('asks for the required fields an older patient lacks, at edit', async () => {

@@ -2,7 +2,7 @@ import { patientsApi } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import { patientCode, type Patient } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { PatientConsents } from './patient-consents';
 import { PatientDelete } from './patient-delete';
 import { NewProcedure } from './new-procedure';
@@ -60,6 +60,8 @@ function Row({ label, value }: { label: MessageKey; value: string | null }) {
 export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
   const { id = '' } = useParams();
   const state = usePatient(id);
+  const location = useLocation();
+  const pickProcedure = isPickProcedure(location.state);
 
   if (state.status === 'loading')
     return <p className="text-muted">{t('patients.loading')}</p>;
@@ -92,7 +94,7 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
           >
             {t('patients.edit')}
           </Link>
-          <NewProcedure patientId={patient.id} />
+          <NewProcedure patientId={patient.id} openAtStart={pickProcedure} />
         </div>
       </div>
       <dl className="mt-4 rounded-2xl border border-line bg-ivory px-4">
@@ -112,5 +114,15 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
       <PatientPhotos patientId={patient.id} />
       <PatientDelete patientId={patient.id} name={fullName(patient)} />
     </div>
+  );
+}
+
+/** Set by the new-patient form after "Salvează". */
+function isPickProcedure(state: unknown): boolean {
+  return (
+    typeof state === 'object' &&
+    state !== null &&
+    'pickProcedure' in state &&
+    state.pickProcedure === true
   );
 }
