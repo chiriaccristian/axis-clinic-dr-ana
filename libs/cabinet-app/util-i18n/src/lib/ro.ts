@@ -222,7 +222,7 @@ export const ro = {
   'settings.digest.clear': 'Lasă câmpul gol ca să oprești emailul.',
   'settings.practice.title': 'Datele de pe formulare',
   'settings.practice.intro':
-    'Apar în antetul consimțămintelor: firma care oferă serviciul și medicul care semnează.',
+    'Apar în antetul consimțămintelor (firma și medicul care semnează) și în e-mailul trimis pacientului după procedură.',
   'settings.practice.legalName': 'Denumirea firmei',
   'settings.practice.taxId': 'CUI / CIF',
   'settings.practice.tradeRegister': 'Nr. Registrul Comerțului',
@@ -230,6 +230,9 @@ export const ro = {
   'settings.practice.phone': 'Telefon',
   'settings.practice.doctorName': 'Numele medicului (cum apare la semnătură)',
   'settings.practice.doctorTitle': 'Specialitatea medicului',
+  'settings.practice.brandName': 'Numele cabinetului (în e-mailuri)',
+  'settings.practice.contactEmail': 'E-mail de contact',
+  'settings.practice.signOffName': 'Semnătura din e-mailuri',
   'settings.practice.saved': 'Salvat.',
   'settings.signature.title': 'Semnătura mea',
   'settings.signature.intro':
@@ -279,6 +282,9 @@ export const ro = {
   'error.invalid_practice_phone': 'Telefonul este prea lung.',
   'error.invalid_practice_doctorName': 'Numele medicului este prea lung.',
   'error.invalid_practice_doctorTitle': 'Specialitatea este prea lungă.',
+  'error.invalid_practice_brandName': 'Numele cabinetului este prea lung.',
+  'error.invalid_practice_contactEmail': 'E-mailul de contact nu este valid.',
+  'error.invalid_practice_signOffName': 'Semnătura este prea lungă.',
   'error.invalid_maps_url': 'Linkul trebuie să înceapă cu https://.',
   'error.invalid_color': 'Alege o culoare.',
   'error.invalid_active': 'Valoare invalidă.',

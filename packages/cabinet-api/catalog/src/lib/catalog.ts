@@ -26,6 +26,9 @@ const profileColumns = {
   phone: tenants.phone,
   doctorName: tenants.doctorName,
   doctorTitle: tenants.doctorTitle,
+  brandName: tenants.brandName,
+  contactEmail: tenants.contactEmail,
+  signOffName: tenants.signOffName,
 };
 
 const procedureColumns = {

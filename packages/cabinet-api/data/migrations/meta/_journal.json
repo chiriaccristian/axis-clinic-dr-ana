@@ -106,6 +106,13 @@
       "when": 1798465643530,
       "tag": "0014_record_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798467522858,
+      "tag": "0015_email_profile",
+      "breakpoints": true
     }
   ]
 }

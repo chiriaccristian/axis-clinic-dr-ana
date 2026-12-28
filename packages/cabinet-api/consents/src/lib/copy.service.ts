@@ -34,33 +34,98 @@ function escape(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+/** "Clinica Exemplu by Dr. Maria" → the name big, "by Dr. Maria" under it. */
+function brandHeader(brand: string): string {
+  const at = brand.search(/\sby\s/i);
+  const [name, by] =
+    at > 0 ? [brand.slice(0, at), brand.slice(at + 1)] : [brand, ''];
+  return (
+    `<div style="font-size:22px;letter-spacing:4px;text-transform:uppercase;color:#4a3b36">${escape(name)}</div>` +
+    (by
+      ? `<div style="font-size:14px;font-style:italic;color:#8a7a72">${escape(by)}</div>`
+      : '')
+  );
+}
+
+const paragraph = (html: string) => `<p style="margin:0 0 14px">${html}</p>`;
+
 /**
- * The message holds no medical data: not the procedure, not the form's
- * name. Everything is in the attached PDF.
+ * The patient's e-mail after a procedure. It holds no medical data: not
+ * the procedure, not the form's name. Everything is in the attached PDFs.
+ * Brand, contact and sign-off come from the practice profile; each line
+ * whose data is missing is left out.
  */
 export function copyMessage(
   document: ConsentDocument,
   practice: PracticeProfile,
+  firstName: string | null,
 ): Omit<CopyEmail, 'to' | 'attachments'> & {
   files: { consent: string; post: string };
 } {
   const day = printed(
     document.completedAt ?? document.signedAt ?? document.createdAt,
   );
-  const sender = practice.legalName ?? practice.doctorName ?? 'Cabinetul';
-  const lines = [
-    'Bună ziua,',
-    `Vă trimitem atașat copiile documentelor semnate la cabinet pe ${day}.`,
-    ...(practice.phone
-      ? [`Pentru întrebări ne puteți suna la ${practice.phone}.`]
-      : []),
-    'Mesaj trimis automat.',
-    sender,
+  const brand = practice.brandName ?? practice.legalName;
+  const signOff = practice.signOffName ?? practice.doctorName;
+  const greeting = firstName ? `Bună ziua, ${firstName},` : 'Bună ziua,';
+  const thanks = 'Vă mulțumim pentru încrederea acordată!';
+  const intro = `În urma vizitei dumneavoastră din ${day}, vă transmitem în atașament următoarele documente:`;
+  const files = [
+    'Formularele de consimțământ semnate',
+    'Fișa post-procedură și recomandările de îngrijire',
   ];
+  const keep =
+    'Vă recomandăm să păstrați aceste documente și să consultați cu atenție recomandările primite.';
+  const questions =
+    'Dacă aveți întrebări sau nelămuriri, vă stăm cu drag la dispoziție.';
+  const contact = [practice.phone, practice.contactEmail].filter(
+    (line): line is string => !!line,
+  );
+  const closing = [
+    'Cu drag,',
+    ...[signOff, practice.brandName].filter((l): l is string => !!l),
+  ];
+  const notice =
+    'Acest mesaj a fost generat automat și conține informații confidențiale, destinate exclusiv persoanei căreia îi este adresat. Dacă l-ați primit din eroare, vă rugăm să ne anunțați și să îl ștergeți.';
+
+  const text = [
+    ...(brand ? [brand] : []),
+    `${greeting}\n${thanks}`,
+    intro,
+    files.map((file) => `* ${file}`).join('\n'),
+    `${keep}\n${questions}`,
+    ...(contact.length ? [contact.join('\n')] : []),
+    closing.join('\n'),
+    '---',
+    notice,
+    ...(practice.legalName ? [practice.legalName] : []),
+  ].join('\n\n');
+
+  const lines = (items: string[]) => items.map(escape).join('<br>');
+  const html =
+    '<div style="font-family:Georgia,\'Times New Roman\',serif;color:#3a302c;font-size:15px;line-height:1.6;max-width:560px;margin:0 auto;padding:24px">' +
+    (brand
+      ? `<div style="text-align:center;margin-bottom:28px">${brandHeader(brand)}</div>`
+      : '') +
+    paragraph(`${escape(greeting)}<br>${escape(thanks)}`) +
+    paragraph(escape(intro)) +
+    `<ul style="margin:0 0 14px;padding-left:22px">${files.map((f) => `<li>${escape(f)}</li>`).join('')}</ul>` +
+    paragraph(`${escape(keep)}<br>${escape(questions)}`) +
+    (contact.length ? paragraph(lines(contact)) : '') +
+    paragraph(lines(closing)) +
+    '<hr style="border:0;border-top:1px solid #e4dcd6;margin:24px 0 12px">' +
+    `<p style="margin:0 0 6px;font-size:12px;color:#8a7a72">${escape(notice)}</p>` +
+    (practice.legalName
+      ? `<p style="margin:0;font-size:12px;color:#8a7a72">${escape(practice.legalName)}</p>`
+      : '') +
+    '</div>';
+
   return {
-    subject: `Copia documentelor semnate pe ${day}`,
-    text: lines.join('\n\n'),
-    html: lines.map((line) => `<p>${escape(line)}</p>`).join(''),
+    subject: brand
+      ? `Documentele vizitei din ${day} · ${brand}`
+      : `Documentele vizitei din ${day}`,
+    text,
+    html,
     files: {
       consent: `consimtamant-${day}.pdf`,
       post: `fisa-post-procedura-${day}.pdf`,
@@ -100,6 +165,7 @@ export class ConsentCopyService {
       const message = copyMessage(
         document,
         await this.catalog.profile(actor.tenantId),
+        await this.documents.patientFirstName(actor, document),
       );
       await this.mailer.send({
         to: document.copyEmail,
