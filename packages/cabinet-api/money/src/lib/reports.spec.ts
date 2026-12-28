@@ -210,18 +210,21 @@ describe('monthly report', () => {
       {
         id: randomUUID(),
         tenantId,
+        number: 902,
         data: 'x',
         createdAt: at('2026-11-15T10:00:00Z'),
       },
       {
         id: randomUUID(),
         tenantId,
+        number: 903,
         data: 'x',
         createdAt: at('2026-12-15T10:00:00Z'),
       },
       {
         id: randomUUID(),
         tenantId: otherTenant,
+        number: 904,
         data: 'x',
         createdAt: at('2026-11-15T10:00:00Z'),
       },

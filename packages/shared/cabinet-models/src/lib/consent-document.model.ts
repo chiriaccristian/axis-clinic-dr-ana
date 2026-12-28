@@ -26,6 +26,8 @@ export interface ConsentSignatureInfo {
 /** A form being filled or signed for one patient, as the tablet shows it. */
 export interface ConsentDocument {
   id: string;
+  /** The form's file code, e.g. "P0042-03" (see recordCode). */
+  code: string;
   patientId: string;
   templateId: string;
   templateName: string;
@@ -56,6 +58,7 @@ export function parseCopyEmail(input: unknown): Parsed<string | null> {
 export type ConsentDocumentSummary = Pick<
   ConsentDocument,
   | 'id'
+  | 'code'
   | 'templateName'
   | 'version'
   | 'status'
@@ -71,6 +74,27 @@ export interface ConsentPrefillData {
   address: string | null;
   /** Today, as printed (e.g. "27.12.2026"). */
   today: string;
+  /** The form's file code (see recordCode). */
+  code: string;
+}
+
+/**
+ * A form's file code: the patient's number, then which of the patient's
+ * forms it is, e.g. patient 42, third form → "P0042-03". Numbers longer
+ * than the padding are printed whole.
+ */
+export function recordCode(patientNumber: number, sequence: number): string {
+  return `${patientCode(patientNumber)}-${String(sequence).padStart(2, '0')}`;
+}
+
+/** The patient's part of every code, e.g. 42 → "P0042". */
+export function patientCode(patientNumber: number): string {
+  return `P${String(patientNumber).padStart(4, '0')}`;
+}
+
+/** Whether a field holds the form's code, which nobody may change. */
+export function isCodeField(block: ConsentBlock): boolean {
+  return block.type === 'field' && block.prefill === 'document.code';
 }
 
 const MAX_FIELD = 4000;
@@ -118,7 +142,9 @@ export function prefillAnswers(
             ? data.address
             : block.prefill === 'today'
               ? data.today
-              : block.defaultValue;
+              : block.prefill === 'document.code'
+                ? data.code
+                : block.defaultValue;
     if (value) answers[block.id] = value;
   }
   return answers;
@@ -126,7 +152,8 @@ export function prefillAnswers(
 
 /**
  * Checks answers sent for one stage: every key is a block of that stage
- * that takes an answer, and every value fits its block. An empty string
+ * that takes an answer (never the form's code), and every value fits its
+ * block. An empty string
  * or list clears an answer.
  */
 export function parseConsentAnswers(
@@ -143,7 +170,7 @@ export function parseConsentAnswers(
   const answers: ConsentAnswers = {};
   for (const [id, value] of Object.entries(sent)) {
     const block = byId.get(id);
-    if (!block) return fail('invalid_answers');
+    if (!block || isCodeField(block)) return fail('invalid_answers');
     const options =
       block.type === 'field' ? [] : block.options.map((o) => o.id);
     if (block.type === 'multi') {

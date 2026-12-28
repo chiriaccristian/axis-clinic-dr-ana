@@ -1,12 +1,15 @@
 import {
   allowsPublishing,
+  isCodeField,
   isRefused,
   isShown,
   medicalNoteTexts,
   missingAnswers,
   parseConsentAnswers,
   parseCopyEmail,
+  patientCode,
   prefillAnswers,
+  recordCode,
   signatureBlocks,
   withFormNotes,
 } from './consent-document.model.js';
@@ -55,6 +58,14 @@ function form(): ConsentTemplateBody {
             by: 'doctor',
             stage: 'before',
             prefill: 'today',
+          },
+          {
+            type: 'field',
+            id: 'cod',
+            label: 'Cod fișier/dosar',
+            by: 'doctor',
+            stage: 'before',
+            prefill: 'document.code',
           },
           {
             type: 'choice',
@@ -124,11 +135,13 @@ describe('prefillAnswers', () => {
         birthDate: '1990-02-28',
         address: null,
         today: '27.12.2026',
+        code: 'P0042-03',
       }),
     ).toEqual({
       pacient: 'Popescu Ioana',
       nastere: '28.02.1990',
       azi: '27.12.2026',
+      cod: 'P0042-03',
       distribuitor: 'Distribuitor Exemplu',
     });
     expect(
@@ -137,8 +150,23 @@ describe('prefillAnswers', () => {
         birthDate: 'altfel',
         address: 'Str. Exemplu 1',
         today: 't',
+        code: 'c',
       }),
     ).toMatchObject({ nastere: 'altfel', adresa: 'Str. Exemplu 1' });
+  });
+});
+
+describe('recordCode and isCodeField', () => {
+  it('pads the patient number and the form sequence', () => {
+    expect(recordCode(42, 3)).toBe('P0042-03');
+    expect(recordCode(1, 1)).toBe('P0001-01');
+    expect(recordCode(12345, 123)).toBe('P12345-123');
+    expect(patientCode(7)).toBe('P0007');
+  });
+
+  it('knows the code field', () => {
+    const blocks = form().sections[0].blocks;
+    expect(blocks.filter(isCodeField).map((b) => b.id)).toEqual(['cod']);
   });
 });
 
@@ -164,6 +192,7 @@ describe('parseConsentAnswers', () => {
     const refused: [Parameters<typeof parseConsentAnswers>[1], object][] = [
       ['before', { necunoscut: 'x' }],
       ['before', { info: 'x' }],
+      ['before', { cod: 'P9999-99' }],
       ['before', { zone: ['a'] }],
       ['before', { decizie: 'poate' }],
       ['before', { decizie: 1 }],

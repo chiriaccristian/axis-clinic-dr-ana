@@ -112,7 +112,11 @@ describe('patient routes', () => {
   it('creates a patient, stored encrypted, and audits the access', async () => {
     const created = await doctor.post('/api/patients').send(ioana).expect(201);
     const id = created.body.data.id;
-    expect(created.body.data).toMatchObject({ ...ioana, address: null });
+    expect(created.body.data).toMatchObject({
+      ...ioana,
+      address: null,
+      number: 1,
+    });
 
     const [row] = await db.select().from(patients);
     expect(row.data).not.toContain('Popescu');
@@ -222,6 +226,31 @@ describe('patient routes', () => {
     expect((await service.names(tenantId, [])).size).toBe(0);
     expect(await service.exists(tenantId, first.id)).toBe(true);
     expect(await service.exists(otherTenant, first.id)).toBe(false);
+  });
+
+  it('numbers patients per practice and never reuses a number', async () => {
+    const actor = { tenantId, userId: doctorId };
+    const input = {
+      ...contact,
+      lastName: 'Număr',
+      firstName: 'Test',
+      address: null,
+      medicalNotes: null,
+    };
+    const a = await service.create(actor, input);
+    const b = await service.create(actor, input);
+    expect(b.number).toBe(a.number + 1);
+    expect(await service.remove(actor, b.id)).toBe(true);
+    const c = await service.create(actor, input);
+    expect(c.number).toBe(b.number + 1);
+    expect((await service.get(actor, c.id))?.number).toBe(c.number);
+
+    const other = (await otherDoctor.get('/api/auth/me')).body.data;
+    const first = await service.create(
+      { tenantId: other.tenantId, userId: other.id },
+      input,
+    );
+    expect(first.number).toBe(1);
   });
 
   it('answers 404 for an id that is not a UUID', async () => {

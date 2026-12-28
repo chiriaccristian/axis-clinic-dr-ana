@@ -40,6 +40,11 @@ export const MEDICAL_NOTES_MAX = 50000;
 
 export interface Patient extends PatientInput {
   id: string;
+  /**
+   * The patient's number in the practice (1, 2, 3…), given once when the
+   * record is created and never reused; the start of every form's code.
+   */
+  number: number;
   createdAt: string;
   updatedAt: string;
 }

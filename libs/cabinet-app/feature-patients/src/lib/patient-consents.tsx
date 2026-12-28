@@ -114,7 +114,7 @@ function DocumentList({
           <div>
             <p className="font-medium text-ink">{doc.templateName}</p>
             <p className="text-[14px] text-muted">
-              {status} ·{' '}
+              {doc.code} · {status} ·{' '}
               {t('consents.startedOn', {
                 date: formatShortDate(doc.createdAt),
               })}

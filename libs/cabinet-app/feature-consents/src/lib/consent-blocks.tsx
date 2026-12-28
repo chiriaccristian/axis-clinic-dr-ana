@@ -1,5 +1,9 @@
 import { t } from '@org/cabinet-app-util-i18n';
-import type { ConsentBlock, PracticeProfile } from '@org/cabinet-models';
+import {
+  isCodeField,
+  type ConsentBlock,
+  type PracticeProfile,
+} from '@org/cabinet-models';
 import type { ChangeEvent, FocusEvent } from 'react';
 
 type Answer = string | string[] | undefined;
@@ -80,6 +84,20 @@ export function AnswerBlock({
 }) {
   if (block.type === 'field') {
     const text = typeof value === 'string' ? value : '';
+    // The form's code comes from the server; it is shown, never typed.
+    if (isCodeField(block))
+      return (
+        <label className="block font-medium text-ink">
+          {block.label}
+          <input
+            type="text"
+            value={text}
+            readOnly
+            aria-readonly="true"
+            className={`${inputClass} cursor-default bg-ivory text-muted`}
+          />
+        </label>
+      );
     if (!editable)
       return (
         <div>

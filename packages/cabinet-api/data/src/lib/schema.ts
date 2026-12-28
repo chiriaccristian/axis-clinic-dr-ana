@@ -36,6 +36,11 @@ export const tenants = pgTable('tenants', {
   phone: text('phone'),
   doctorName: text('doctor_name'),
   doctorTitle: text('doctor_title'),
+  /**
+   * The number the next new patient gets. Only ever grows, so a deleted
+   * patient's number is never given to someone else.
+   */
+  nextPatientNumber: integer('next_patient_number').notNull().default(1),
   createdAt: createdAt(),
 });
 
@@ -157,6 +162,8 @@ export const patients = pgTable(
   {
     id: uuid('id').primaryKey(),
     tenantId: tenantId(),
+    /** The patient's number in the practice, from tenants.next_patient_number. */
+    number: integer('number').notNull(),
     data: text('data').notNull(),
     search: text('search')
       .array()
@@ -170,6 +177,7 @@ export const patients = pgTable(
   },
   (t) => [
     index('patients_tenant_idx').on(t.tenantId, t.updatedAt),
+    uniqueIndex('patients_number_idx').on(t.tenantId, t.number),
     index('patients_search_idx').using('gin', t.search),
   ],
 );
@@ -401,6 +409,8 @@ export const consentDocuments = pgTable(
     templateVersionId: uuid('template_version_id')
       .notNull()
       .references(() => consentTemplateVersions.id),
+    /** Which of the patient's forms this is (1, 2, 3…), for its code. */
+    sequence: integer('sequence').notNull(),
     status: consentStatus('status').notNull().default('draft'),
     answers: text('answers').notNull(),
     createdBy: uuid('created_by').references(() => users.id),
@@ -417,6 +427,7 @@ export const consentDocuments = pgTable(
       t.patientId,
       t.createdAt,
     ),
+    uniqueIndex('consent_documents_sequence_idx').on(t.patientId, t.sequence),
   ],
 );
 

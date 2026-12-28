@@ -1,6 +1,6 @@
 import { patientsApi } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
-import type { Patient } from '@org/cabinet-models';
+import { patientCode, type Patient } from '@org/cabinet-models';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PatientConsents } from './patient-consents';
@@ -96,6 +96,10 @@ export function PatientDetailPage({ today = new Date() }: { today?: Date }) {
         </div>
       </div>
       <dl className="mt-4 rounded-2xl border border-line bg-ivory px-4">
+        <Row
+          label="patients.field.number"
+          value={patientCode(patient.number)}
+        />
         <Row label="patients.field.phone" value={patient.phone} />
         <Row label="patients.field.email" value={patient.email} />
         <Row label="patients.field.birthDate" value={birth} />

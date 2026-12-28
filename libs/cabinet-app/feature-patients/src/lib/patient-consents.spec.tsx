@@ -13,6 +13,7 @@ const fail = (code: string, status = 400) =>
 
 const summary = (id: string, status: string) => ({
   id,
+  code: `P0042-${id}`,
   templateName: 'Toxină botulinică',
   version: 1,
   status,
@@ -64,7 +65,7 @@ describe('PatientConsents', () => {
     renderIt();
     const list = await screen.findByRole('list', { name: 'Consimțăminte' });
     const items = within(list).getAllByRole('listitem');
-    expect(items[0].textContent).toContain('Completat');
+    expect(items[0].textContent).toContain('P0042-d1 · Completat');
     expect(
       within(items[0])
         .getByRole('link', { name: 'PDF Toxină botulinică' })

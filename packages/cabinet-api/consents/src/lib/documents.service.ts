@@ -5,6 +5,7 @@ import {
   consentSignatures,
   consentTemplates,
   consentTemplateVersions,
+  patients,
   type Db,
 } from '@org/cabinet-api-data';
 import type { PatientsService } from '@org/cabinet-api-patients';
@@ -16,6 +17,7 @@ import {
   missingAnswers,
   parseConsentAnswers,
   prefillAnswers,
+  recordCode,
   signatureBlocks,
   type ConsentAnswers,
   type ConsentDocument,
@@ -28,7 +30,7 @@ import {
   type Role,
   withFormNotes,
 } from '@org/cabinet-models';
-import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, max } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { ConsentCrypto } from './consent-crypto';
 import type { SignaturesService } from './signatures.service';
@@ -128,6 +130,7 @@ export class DocumentsService {
         doc: consentDocuments,
         version: consentTemplateVersions,
         name: consentTemplates.name,
+        patientNumber: patients.number,
       })
       .from(consentDocuments)
       .innerJoin(
@@ -138,6 +141,7 @@ export class DocumentsService {
         consentTemplates,
         eq(consentTemplates.id, consentTemplateVersions.templateId),
       )
+      .innerJoin(patients, eq(patients.id, consentDocuments.patientId))
       .where(
         and(
           eq(consentDocuments.tenantId, actor.tenantId),
@@ -145,8 +149,9 @@ export class DocumentsService {
         ),
       )
       .orderBy(desc(consentDocuments.createdAt));
-    return rows.map(({ doc, version, name }) => ({
+    return rows.map(({ doc, version, name, patientNumber }) => ({
       id: doc.id,
+      code: recordCode(patientNumber, doc.sequence),
       templateName: name,
       version: version.version,
       status: doc.status,
@@ -237,26 +242,52 @@ export class DocumentsService {
       .orderBy(desc(consentTemplateVersions.version))
       .limit(1);
     if (!version) throw new HttpError(404, 'template_not_found', 'Not found');
-    const answers = prefillAnswers(
-      version.version.body as ConsentTemplateBody,
-      {
-        name: `${patient.lastName} ${patient.firstName}`,
-        birthDate: patient.birthDate,
-        address: patient.address,
-        today: today(this.now()),
-      },
-    );
     const id = randomUUID();
-    await this.db.insert(consentDocuments).values({
-      id,
-      tenantId: actor.tenantId,
-      patientId,
-      templateVersionId: version.version.id,
-      answers: this.crypto.seal(
-        JSON.stringify(answers),
-        this.binding(actor.tenantId, id),
-      ),
-      createdBy: actor.userId,
+    // The patient's row stays locked while the next sequence is taken, so
+    // two forms started at once never get the same code.
+    await this.db.transaction(async (tx) => {
+      await tx
+        .select({ id: patients.id })
+        .from(patients)
+        .where(
+          and(
+            eq(patients.tenantId, actor.tenantId),
+            eq(patients.id, patientId),
+          ),
+        )
+        .for('update');
+      const [last] = await tx
+        .select({ sequence: max(consentDocuments.sequence) })
+        .from(consentDocuments)
+        .where(
+          and(
+            eq(consentDocuments.tenantId, actor.tenantId),
+            eq(consentDocuments.patientId, patientId),
+          ),
+        );
+      const sequence = (last?.sequence ?? 0) + 1;
+      const answers = prefillAnswers(
+        version.version.body as ConsentTemplateBody,
+        {
+          name: `${patient.lastName} ${patient.firstName}`,
+          birthDate: patient.birthDate,
+          address: patient.address,
+          today: today(this.now()),
+          code: recordCode(patient.number, sequence),
+        },
+      );
+      await tx.insert(consentDocuments).values({
+        id,
+        tenantId: actor.tenantId,
+        patientId,
+        templateVersionId: version.version.id,
+        sequence,
+        answers: this.crypto.seal(
+          JSON.stringify(answers),
+          this.binding(actor.tenantId, id),
+        ),
+        createdBy: actor.userId,
+      });
     });
     await this.record(actor, 'create', id);
     return this.load(actor, id);
@@ -554,6 +585,7 @@ export class DocumentsService {
         doc: consentDocuments,
         version: consentTemplateVersions,
         name: consentTemplates.name,
+        patientNumber: patients.number,
       })
       .from(consentDocuments)
       .innerJoin(
@@ -564,6 +596,7 @@ export class DocumentsService {
         consentTemplates,
         eq(consentTemplates.id, consentTemplateVersions.templateId),
       )
+      .innerJoin(patients, eq(patients.id, consentDocuments.patientId))
       .where(
         and(
           eq(consentDocuments.tenantId, actor.tenantId),
@@ -571,7 +604,7 @@ export class DocumentsService {
         ),
       );
     if (!row) return null;
-    const { doc, version, name } = row;
+    const { doc, version, name, patientNumber } = row;
     const signed = await this.db
       .select({
         blockId: consentSignatures.blockId,
@@ -583,6 +616,7 @@ export class DocumentsService {
       .orderBy(asc(consentSignatures.signedAt));
     return {
       id: doc.id,
+      code: recordCode(patientNumber, doc.sequence),
       patientId: doc.patientId,
       templateId: version.templateId,
       templateName: name,

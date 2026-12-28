@@ -66,6 +66,14 @@ function body() {
             ],
           },
           {
+            type: 'field',
+            id: 'cod',
+            label: 'Cod fișier/dosar',
+            by: 'doctor',
+            stage: 'before',
+            prefill: 'document.code',
+          },
+          {
             type: 'signature',
             id: 'semn-p',
             label: 'Semnătura pacientului',
@@ -151,6 +159,7 @@ function newDocument(
 ): ConsentDocument {
   return {
     id: 'd1',
+    code: 'P0042-03',
     patientId: 'p1',
     templateId: 't1',
     templateName: 'Toxină botulinică',
@@ -158,7 +167,7 @@ function newDocument(
     sha256: 'a'.repeat(64),
     status: 'draft',
     body: body(),
-    answers: { nume: 'Popescu Ioana' },
+    answers: { nume: 'Popescu Ioana', cod: 'P0042-03' },
     signatures: [],
     createdAt: '2026-12-27T09:00:00Z',
     signedAt: null,
@@ -338,6 +347,10 @@ describe('ConsentFillPage', () => {
     expect(button('Înapoi').disabled).toBe(true);
     expect(button('Următorul').disabled).toBe(true);
     expect(screen.getByRole('note').textContent).toBe('De completat: Decizia');
+    // The file code is generated: shown in a box nobody can type in.
+    const code = screen.getByLabelText<HTMLInputElement>('Cod fișier/dosar');
+    expect(code.value).toBe('P0042-03');
+    expect(code.readOnly).toBe(true);
     const plan = screen.getByLabelText(/^Plan/);
     fireEvent.change(plan, { target: { value: 'Glabelă, 20 U' } });
     fireEvent.blur(plan);

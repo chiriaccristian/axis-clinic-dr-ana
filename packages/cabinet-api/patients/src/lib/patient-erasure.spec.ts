@@ -155,6 +155,7 @@ describe('deleting a patient with the whole history', () => {
         tenantId,
         patientId,
         templateVersionId: versionId,
+        sequence: 1,
         status: 'completed',
         answers: 'sealed',
       })
@@ -171,6 +172,7 @@ describe('deleting a patient with the whole history', () => {
       tenantId,
       patientId,
       templateVersionId: versionId,
+      sequence: 2,
       answers: 'sealed',
     });
     return patientId;
@@ -259,7 +261,13 @@ describe('deleting a patient with the whole history', () => {
     });
     const [plain] = await db
       .insert(patients)
-      .values({ id: randomUUID(), tenantId, data: 'x', search: [] })
+      .values({
+        id: randomUUID(),
+        tenantId,
+        number: 999,
+        data: 'x',
+        search: [],
+      })
       .returning();
     await expect(service.remove(actor, plain.id)).resolves.toBe(true);
   });

@@ -305,11 +305,12 @@ export const ro = {
   'patients.cancel': 'Renunță',
   'patients.field.lastName': 'Nume',
   'patients.field.firstName': 'Prenume',
+  'patients.field.number': 'Număr pacient',
   'patients.field.phone': 'Telefon',
   'patients.field.email': 'E-mail',
   'patients.field.birthDate': 'Data nașterii',
   'patients.field.address': 'Domiciliu / reședință',
-  'patients.field.medicalNotes': 'Alergii, antecedente și note medicale',
+  'patients.field.medicalNotes': 'Observații',
   'patients.required': 'obligatoriu',
   'error.patient_fields':
     'Unele câmpuri nu sunt completate corect. Le-am evidențiat mai sus.',
