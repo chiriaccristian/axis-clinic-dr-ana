@@ -34,9 +34,12 @@ function escape(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** "Clinica Exemplu by Dr. Maria" → the name big, "by Dr. Maria" under it. */
-function brandHeader(brand: string): string {
-  const at = brand.search(/\sby\s/i);
+/**
+ * "Clinica Exemplu by Dr. Maria" → the name big, "by Dr. Maria" under it.
+ * Only a brand name is split: a company name ("X BY Y S.R.L.") stays whole.
+ */
+function brandHeader(brand: string, split: boolean): string {
+  const at = split ? brand.search(/\sby\s/i) : -1;
   const [name, by] =
     at > 0 ? [brand.slice(0, at), brand.slice(at + 1)] : [brand, ''];
   return (
@@ -105,7 +108,7 @@ export function copyMessage(
   const html =
     '<div style="font-family:Georgia,\'Times New Roman\',serif;color:#3a302c;font-size:15px;line-height:1.6;max-width:560px;margin:0 auto;padding:24px">' +
     (brand
-      ? `<div style="text-align:center;margin-bottom:28px">${brandHeader(brand)}</div>`
+      ? `<div style="text-align:center;margin-bottom:28px">${brandHeader(brand, !!practice.brandName)}</div>`
       : '') +
     paragraph(`${escape(greeting)}<br>${escape(thanks)}`) +
     paragraph(escape(intro)) +

@@ -80,5 +80,14 @@ describe('copyMessage', () => {
     expect(plain.html).toContain('Cabinet &lt;A &amp; B&gt;</div>');
     expect(plain.html).not.toContain('font-style:italic');
     expect(plain.html).toContain('Bună ziua, Ana &quot;Maria&quot;,');
+
+    // A company name that holds "BY" is not split like a brand.
+    const company = copyMessage(
+      document,
+      { ...EMPTY_PRACTICE_PROFILE, legalName: 'CABINET X BY DR Y S.R.L.' },
+      null,
+    );
+    expect(company.html).toContain('>CABINET X BY DR Y S.R.L.</div>');
+    expect(company.html).not.toContain('font-style:italic');
   });
 });
