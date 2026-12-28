@@ -31,8 +31,20 @@ function valuesOf(profile: PracticeProfile): Values {
   return values;
 }
 
-/** The company and doctor printed at the top of consent forms. */
-export function PracticeSection() {
+/**
+ * Some fields of the practice profile: the company and doctor printed on
+ * consent forms, or how the practice signs its e-mails. The whole profile is
+ * loaded and saved, so the fields shown elsewhere stay as they are.
+ */
+export function PracticeSection({
+  fields,
+  title,
+  intro,
+}: {
+  fields: readonly (keyof PracticeProfile)[];
+  title: MessageKey;
+  intro: MessageKey;
+}) {
   const [values, setValues] = useState<Values | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -67,11 +79,11 @@ export function PracticeSection() {
   }
 
   return (
-    <Section title={t('settings.practice.title')} addLabel="">
+    <Section title={t(title)} addLabel="">
       <form
         onSubmit={submit}
         noValidate
-        aria-label={t('settings.practice.title')}
+        aria-label={t(title)}
         className="space-y-4 rounded-2xl border border-line bg-ivory p-4"
       >
         {values === null ? (
@@ -82,11 +94,9 @@ export function PracticeSection() {
           )
         ) : (
           <>
-            <p className="text-[15px] text-muted">
-              {t('settings.practice.intro')}
-            </p>
+            <p className="text-[15px] text-muted">{t(intro)}</p>
             <div className="grid gap-4 sm:grid-cols-2">
-              {PRACTICE_PROFILE_FIELDS.map((field) => (
+              {fields.map((field) => (
                 <Field key={field} label={t(LABELS[field])}>
                   <input
                     className={inputClass}

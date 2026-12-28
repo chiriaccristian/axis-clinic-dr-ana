@@ -98,11 +98,21 @@ export function RecommendationSheet({ form }: { form: ConsentTemplate }) {
             {t('settings.consents.sheet')}
           </span>
           {': '}
-          {image
-            ? t('settings.consents.sheetOn', {
-                date: formatShortDate(image.updatedAt),
-              })
-            : t('settings.consents.sheetNone')}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[14px] font-semibold ${
+              image ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-current"
+            />
+            {image
+              ? t('settings.consents.sheetOn', {
+                  date: formatShortDate(image.updatedAt),
+                })
+              : t('settings.consents.sheetNone')}
+          </span>
         </p>
         <button
           type="button"

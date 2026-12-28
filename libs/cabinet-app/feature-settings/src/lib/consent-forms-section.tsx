@@ -1,7 +1,13 @@
 import { consentsApi } from '@org/cabinet-app-data-access';
 import { formatShortDate, t } from '@org/cabinet-app-util-i18n';
 import { useRef, useState, type ChangeEvent } from 'react';
-import { FormError, InactiveBadge, ListStatus, Section } from './form-parts';
+import {
+  FormError,
+  InactiveBadge,
+  listClass,
+  ListStatus,
+  Section,
+} from './form-parts';
 import { RecommendationSheet } from './recommendation-sheet';
 import { codeOf, useList } from './use-list';
 
@@ -88,12 +94,9 @@ export function ConsentFormsSection() {
       ) : state.items.length === 0 ? (
         <p className="text-muted">{t('settings.consents.empty')}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className={listClass}>
           {state.items.map((form) => (
-            <li
-              key={form.id}
-              className="rounded-2xl border border-line bg-ivory p-4"
-            >
+            <li key={form.id} className="px-4 py-3">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-ink">

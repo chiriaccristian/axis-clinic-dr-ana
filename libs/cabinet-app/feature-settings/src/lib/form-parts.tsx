@@ -69,7 +69,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="mt-8">
+    <section className="mt-8 first:mt-0">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-[24px] text-wine">{title}</h2>
         {onAdd && (
@@ -111,3 +111,8 @@ export function InactiveBadge({ active }: { active: boolean }) {
     </span>
   );
 }
+
+/** One card holding a list, its rows split by thin lines. */
+export const listClass =
+  'divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ivory';
+export const rowClass = 'flex items-center gap-3 px-4 py-3';
