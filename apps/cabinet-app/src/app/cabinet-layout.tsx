@@ -1,4 +1,4 @@
-import { useSession } from '@org/cabinet-app-data-access';
+import { useDoctorName, useSession } from '@org/cabinet-app-data-access';
 import { t, type MessageKey } from '@org/cabinet-app-util-i18n';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
@@ -26,19 +26,26 @@ const links: { to: string; label: MessageKey; icon: ReactNode }[] = [
 
 export function CabinetLayout() {
   const { logout } = useSession();
+  const doctorName = useDoctorName();
   return (
     <div className="min-h-dvh bg-blush pb-[calc(56px+env(safe-area-inset-bottom))] text-ink sm:pb-0">
       <header className="border-b border-line bg-ivory">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           {/* The drana.ro sign without its text; the link is named by its alt. */}
-          <Link to="/" className="flex items-center">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
             <img
               src="/logo.svg"
               alt={t('app.name')}
               width={41}
               height={56}
-              className="h-14 w-auto"
+              className="h-14 w-auto shrink-0"
             />
+            {/* As under the signature: Settings › Firmă › doctor's name. */}
+            {doctorName && (
+              <span className="truncate font-serif text-[20px] text-wine sm:text-[22px]">
+                {doctorName}
+              </span>
+            )}
           </Link>
           <nav
             aria-label={t('nav.label')}
@@ -59,7 +66,7 @@ export function CabinetLayout() {
           <button
             type="button"
             onClick={() => void logout()}
-            className="min-h-[44px] px-2 text-[15px] text-muted hover:text-wine sm:ml-6"
+            className="min-h-[44px] shrink-0 px-2 text-[15px] text-muted hover:text-wine sm:ml-6"
           >
             {t('session.logout')}
           </button>
