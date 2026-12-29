@@ -226,6 +226,11 @@ reviewer** there so each production deploy waits for you). Add these as
 | `PHOTOS_BUCKET`             | from step 3b                                                             |
 | `APP_URL`                   | `https://cabinet-test.drana.ro` (production: `https://cabinet.drana.ro`) |
 
+`APP_URL` is also the address passkeys (login with fingerprint or Face ID)
+are bound to, passed to the API as `WEBAUTHN_ORIGIN`. Without it only the
+Google login is offered. Devices added on the test address must be added
+again on the production one.
+
 Then start a deploy. GitHub shows the **Run workflow** button only for
 workflows that are on the default branch (`main`); until the practice app
 reaches `main`, the first test deploy starts with the next merge into

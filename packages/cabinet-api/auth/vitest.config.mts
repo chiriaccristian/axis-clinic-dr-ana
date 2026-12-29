@@ -22,7 +22,12 @@ export default defineConfig(() => ({
       provider: 'v8' as const,
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.spec.ts', 'src/index.ts', 'src/lib/fake-google.ts'],
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/index.ts',
+        'src/lib/fake-google.ts',
+        'src/lib/fake-authenticator.ts',
+      ],
       // Practice app rule (Cristian, 2026-12-22): 90% on every metric.
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
     },

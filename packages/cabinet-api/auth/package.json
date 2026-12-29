@@ -26,7 +26,8 @@
     "@org/cabinet-api-data": "*",
     "drizzle-orm": "^0.45.4",
     "express": "^4.21.2",
-    "google-auth-library": "^11.3.1"
+    "google-auth-library": "^11.3.1",
+    "@simplewebauthn/server": "^14.2.1"
   },
   "devDependencies": {
     "@org/cabinet-models": "*"

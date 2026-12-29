@@ -10,6 +10,8 @@ import {
   createGoogleVerifier,
   createRequireUser,
   parseAllowedUsers,
+  PasskeysService,
+  readPasskeyConfig,
 } from '@org/cabinet-api-auth';
 import { Catalog, createCatalogRouter } from '@org/cabinet-api-catalog';
 import {
@@ -66,16 +68,30 @@ async function start() {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) throw new Error('GOOGLE_CLIENT_ID is required');
     const auth = new AuthService(connection.db, createGoogleVerifier(clientId));
+    const practiceName = process.env.CABINET_PRACTICE_NAME ?? 'Cabinet';
     await auth.ensureSetup({
-      practiceName: process.env.CABINET_PRACTICE_NAME ?? 'Cabinet',
+      practiceName,
       users: parseAllowedUsers(process.env.CABINET_USERS),
     });
+    // Fingerprint / Face ID login works only on WEBAUTHN_ORIGIN, the exact
+    // address the app is served from; unset = Google login only.
+    const passkeyConfig = readPasskeyConfig(
+      process.env.WEBAUTHN_ORIGIN,
+      practiceName,
+    );
+    const passkeys = passkeyConfig
+      ? new PasskeysService(connection.db, auth, passkeyConfig)
+      : null;
     const httpOptions = {
       secureCookies: process.env.NODE_ENV === 'production',
     };
     mounts.push((api) =>
       api.use(
-        createAuthRouter(auth, { ...httpOptions, googleClientId: clientId }),
+        createAuthRouter(auth, {
+          ...httpOptions,
+          googleClientId: clientId,
+          passkeys,
+        }),
       ),
     );
     const requireUser = createRequireUser(auth, httpOptions);

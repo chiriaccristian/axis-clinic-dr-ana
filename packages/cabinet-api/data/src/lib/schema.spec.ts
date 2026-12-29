@@ -11,6 +11,7 @@ import {
   expenseCategories,
   locations,
   moneyEntries,
+  passkeys,
   patientPhotos,
   patients,
   procedures,
@@ -18,6 +19,7 @@ import {
   tenants,
   users,
   userSignatures,
+  webauthnChallenges,
 } from './schema';
 
 function foreignKeys(table: Parameters<typeof getTableConfig>[0]) {
@@ -127,6 +129,13 @@ describe('schema', () => {
       { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
       { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
     ]);
+    expect(foreignKeys(passkeys)).toEqual([
+      { columns: ['tenant_id'], to: 'tenants', onDelete: 'no action' },
+      { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
+    ]);
+    expect(foreignKeys(webauthnChallenges)).toEqual([
+      { columns: ['user_id'], to: 'users', onDelete: 'cascade' },
+    ]);
   });
 
   it('indexes the lookups the repositories make', () => {
@@ -145,6 +154,8 @@ describe('schema', () => {
       consentTemplateVersions,
       consentDocuments,
       consentSignatures,
+      passkeys,
+      webauthnChallenges,
     ].flatMap((table) =>
       getTableConfig(table).indexes.map((index) => index.config.name),
     );
@@ -167,6 +178,8 @@ describe('schema', () => {
       'consent_documents_patient_idx',
       'consent_documents_sequence_idx',
       'consent_signatures_document_block_idx',
+      'passkeys_user_idx',
+      'webauthn_challenges_expires_idx',
     ]);
     expect(getTableConfig(moneyEntries).checks.map((c) => c.name)).toEqual([
       'money_entries_amount_positive',

@@ -112,6 +112,8 @@ jobs:
           add_env CABINET_USERS "$CABINET_USERS"
           add_env CABINET_PRACTICE_NAME "$CABINET_PRACTICE_NAME"
           add_env PHOTOS_BUCKET "$PHOTOS_BUCKET"
+          # Fingerprint / Face ID login is bound to the app's public address.
+          add_env WEBAUTHN_ORIGIN "$APP_URL"
           if [ -n "$MAIL_FROM" ]; then
             add_env MAIL_FROM "$MAIL_FROM"
             add_env MAIL_FROM_NAME "$MAIL_FROM_NAME"

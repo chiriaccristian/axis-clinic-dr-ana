@@ -13,7 +13,8 @@ export type AuditEntityType =
   | 'photo'
   | 'signature'
   | 'consent_template'
-  | 'consent';
+  | 'consent'
+  | 'passkey';
 
 export interface AuditEntry {
   tenantId: string;

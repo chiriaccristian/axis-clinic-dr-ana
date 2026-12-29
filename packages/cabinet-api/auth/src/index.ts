@@ -17,3 +17,9 @@ export {
   sessionCookieName,
 } from './lib/http';
 export type { AuthHttpOptions, AuthRouterOptions } from './lib/http';
+export {
+  CHALLENGE_TTL_MS,
+  PasskeysService,
+  readPasskeyConfig,
+} from './lib/passkeys.service';
+export type { PasskeyConfig } from './lib/passkeys.service';

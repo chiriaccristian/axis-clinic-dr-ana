@@ -1,5 +1,5 @@
 import { HttpError } from '@org/cabinet-api-core';
-import type { AuthConfig } from '@org/cabinet-models';
+import { isUuid, parsePasskeyName, type AuthConfig } from '@org/cabinet-models';
 import {
   Router,
   type Request,
@@ -11,6 +11,7 @@ import {
   SESSION_MAX_AGE_MS,
   type SessionUser,
 } from './auth.service';
+import type { PasskeysService } from './passkeys.service';
 
 export interface AuthHttpOptions {
   /** False only for local development over plain HTTP. */
@@ -20,6 +21,8 @@ export interface AuthHttpOptions {
 export interface AuthRouterOptions extends AuthHttpOptions {
   /** OAuth client ID the login page needs for the Google button. */
   googleClientId: string;
+  /** Login with fingerprint or Face ID; null when WEBAUTHN_ORIGIN is unset. */
+  passkeys?: PasskeysService | null;
 }
 
 /** `__Host-` binds the cookie to this exact origin over HTTPS. */
@@ -101,6 +104,10 @@ export function createRequireUser(
  * Routes, mounted under /api:
  *   GET /auth/config, POST /auth/google { credential }, POST /auth/logout,
  *   GET /auth/me
+ * and, when passkeys are on:
+ *   POST /auth/passkeys/login/options, POST /auth/passkeys/login { response }
+ *   POST /auth/passkeys/register/options, POST /auth/passkeys { response, name }
+ *   GET /auth/passkeys, DELETE /auth/passkeys/:id (own devices only)
  */
 export function createAuthRouter(
   auth: AuthService,
@@ -109,10 +116,21 @@ export function createAuthRouter(
   const router = Router();
   const cookieName = sessionCookieName(options.secureCookies);
   const requireUser = createRequireUser(auth, options);
+  const setSession = (res: Response, token: string) =>
+    res.cookie(cookieName, token, {
+      httpOnly: true,
+      secure: options.secureCookies,
+      sameSite: 'strict',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_MS,
+    });
 
   // Public: the client ID is not a secret, it names this app to Google.
   router.get('/auth/config', (req, res) => {
-    const config: AuthConfig = { googleClientId: options.googleClientId };
+    const config: AuthConfig = {
+      googleClientId: options.googleClientId,
+      passkeys: Boolean(options.passkeys),
+    };
     res.json({ data: config });
   });
 
@@ -126,13 +144,7 @@ export function createAuthRouter(
         throw new HttpError(400, 'invalid_credential', 'Invalid input');
       }
       const { token, user } = await auth.loginWithGoogle(credential);
-      res.cookie(cookieName, token, {
-        httpOnly: true,
-        secure: options.secureCookies,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: SESSION_MAX_AGE_MS,
-      });
+      setSession(res, token);
       res.json({ data: user });
     }),
   );
@@ -151,5 +163,79 @@ export function createAuthRouter(
     res.json({ data: currentUser(res) });
   });
 
+  const passkeys = options.passkeys;
+  if (passkeys) mountPasskeys(router, passkeys, requireUser, setSession);
+
   return router;
+}
+
+function mountPasskeys(
+  router: Router,
+  passkeys: PasskeysService,
+  requireUser: RequestHandler,
+  setSession: (res: Response, token: string) => void,
+): void {
+  const limit = rateLimit(10, 60_000);
+  const responseOf = (req: Request): unknown =>
+    (req.body as { response?: unknown } | undefined)?.response;
+
+  router.post(
+    '/auth/passkeys/login/options',
+    limit,
+    handle(async (req, res) => {
+      res.json({ data: await passkeys.loginOptions() });
+    }),
+  );
+
+  router.post(
+    '/auth/passkeys/login',
+    limit,
+    handle(async (req, res) => {
+      const { token, user } = await passkeys.login(responseOf(req));
+      setSession(res, token);
+      res.json({ data: user });
+    }),
+  );
+
+  router.post(
+    '/auth/passkeys/register/options',
+    requireUser,
+    handle(async (req, res) => {
+      res.json({ data: await passkeys.registrationOptions(currentUser(res)) });
+    }),
+  );
+
+  router.post(
+    '/auth/passkeys',
+    requireUser,
+    handle(async (req, res) => {
+      const name = parsePasskeyName(req.body);
+      if (!name.ok) throw new HttpError(400, name.code, 'Invalid input');
+      const info = await passkeys.register(
+        currentUser(res),
+        responseOf(req),
+        name.value,
+      );
+      res.status(201).json({ data: info });
+    }),
+  );
+
+  router.get(
+    '/auth/passkeys',
+    requireUser,
+    handle(async (req, res) => {
+      res.json({ data: await passkeys.list(currentUser(res)) });
+    }),
+  );
+
+  router.delete(
+    '/auth/passkeys/:id',
+    requireUser,
+    handle(async (req, res) => {
+      const id = req.params['id'];
+      if (!isUuid(id)) throw new HttpError(404, 'not_found', 'Not found');
+      await passkeys.remove(currentUser(res), id);
+      res.status(204).end();
+    }),
+  );
 }
