@@ -1,4 +1,5 @@
 import {
+  bigint,
   bigserial,
   date,
   boolean,
@@ -489,4 +490,55 @@ export const consentSignatures = pgTable(
       t.blockId,
     ),
   ],
+);
+
+/**
+ * A passkey: a phone, tablet or computer that may log a user in with its
+ * fingerprint, face or screen lock. Only the public key is kept; the
+ * fingerprint or face never leaves the device.
+ */
+export const passkeys = pgTable(
+  'passkeys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The credential ID the device sends back, base64url. */
+    credentialId: text('credential_id').notNull().unique(),
+    /** COSE public key, base64url. */
+    publicKey: text('public_key').notNull(),
+    /** Signature counter (0 on most passkeys); a drop means a cloned key. */
+    counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+    transports: text('transports').array().notNull().default([]),
+    /** The name the user gave the device, e.g. "Telefon". */
+    name: text('name').notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => [index('passkeys_user_idx').on(t.userId)],
+);
+
+export const webauthnPurpose = pgEnum('webauthn_purpose', [
+  'register',
+  'login',
+]);
+
+/**
+ * Challenges handed out for a passkey ceremony. Each is used once and lives
+ * a few minutes; kept in the database because the API runs on several
+ * instances. A login challenge has no user: the device says who it is.
+ */
+export const webauthnChallenges = pgTable(
+  'webauthn_challenges',
+  {
+    challenge: text('challenge').primaryKey(),
+    purpose: webauthnPurpose('purpose').notNull(),
+    userId: uuid('user_id').references(() => users.id, {
+      onDelete: 'cascade',
+    }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('webauthn_challenges_expires_idx').on(t.expiresAt)],
 );

@@ -14,4 +14,9 @@ export interface SessionUser {
 export interface AuthConfig {
   /** OAuth client ID for the "Sign in with Google" button. */
   googleClientId: string;
+  /**
+   * True when this address can use passkeys (fingerprint or Face ID):
+   * the server knows the exact origin the app is served from.
+   */
+  passkeys: boolean;
 }

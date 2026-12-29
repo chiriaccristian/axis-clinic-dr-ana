@@ -55,11 +55,20 @@ export class AuthService {
       throw new HttpError(403, 'not_allowed', 'This account has no access');
     }
 
+    return this.startSession({ ...user, name: user.name ?? identity.name });
+  }
+
+  /**
+   * Opens a session for an account that has just proved who it is (with
+   * Google or a passkey) and notes the login time.
+   */
+  async startSession(
+    user: SessionUser,
+  ): Promise<{ token: string; user: SessionUser }> {
     const now = this.now();
-    const name = user.name ?? identity.name;
     await this.db
       .update(users)
-      .set({ lastLoginAt: now, name })
+      .set({ lastLoginAt: now, name: user.name })
       .where(eq(users.id, user.id));
     const token = newToken();
     await this.db.insert(sessions).values({
@@ -67,7 +76,7 @@ export class AuthService {
       userId: user.id,
       expiresAt: new Date(now.getTime() + SESSION_MAX_AGE_MS),
     });
-    return { token, user: { ...user, name } };
+    return { token, user };
   }
 
   /** The user of a live session, or null. */

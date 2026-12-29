@@ -80,7 +80,9 @@ describe('auth routes', () => {
 
   it('gives the login page the Google client ID without a session', async () => {
     const res = await request(app()).get('/api/auth/config');
-    expect(res.body).toEqual({ data: { googleClientId: 'client-id' } });
+    expect(res.body).toEqual({
+      data: { googleClientId: 'client-id', passkeys: false },
+    });
   });
 
   it('uses a __Host- secure cookie over HTTPS', async () => {
