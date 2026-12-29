@@ -123,6 +123,15 @@ describe('recommendationText', () => {
     expect(recommendationText(line({ block: 'incident' }), doc)).toBe('Nu');
   });
 
+  it('marks a tick box only when its option is picked', () => {
+    const tick = (block: string, option: string) =>
+      recommendationText(line({ block, option }), doc);
+    expect(tick('incident', 'nu')).toBe('X');
+    expect(tick('incident', 'da')).toBe('');
+    expect(tick('zone', 'glabela')).toBe('X');
+    expect(tick('zone', 'altele')).toBe('');
+  });
+
   it('leaves a line empty when there is nothing to show', () => {
     // Hidden while "Da" is not picked, even if text was left in it.
     expect(recommendationText(line({ block: 'detalii' }), doc)).toBe('');

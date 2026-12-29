@@ -50,6 +50,8 @@ export function recommendationText(
   const answer = answers[block.id];
   if (block.type === 'field') return typeof answer === 'string' ? answer : '';
   const picked = Array.isArray(answer) ? answer : answer ? [answer] : [];
+  if (field.option !== undefined)
+    return picked.includes(field.option) ? 'X' : '';
   return block.options
     .filter((o) => picked.includes(o.id))
     .map((o) => o.label)
