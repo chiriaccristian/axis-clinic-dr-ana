@@ -1,8 +1,15 @@
 import { signatureApi } from '@org/cabinet-app-data-access';
 import { formatDate, t } from '@org/cabinet-app-util-i18n';
-import { SignaturePad } from '@org/cabinet-app-ui-signature';
-import type { SignatureSettings } from '@org/cabinet-models';
-import { useEffect, useState } from 'react';
+import {
+  SignatureImageFailure,
+  SignaturePad,
+  signatureFromImage,
+} from '@org/cabinet-app-ui-signature';
+import {
+  SIGNATURE_MAX_CHARS,
+  type SignatureSettings,
+} from '@org/cabinet-models';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { FormError, Section } from './form-parts';
 import { codeOf } from './use-list';
 
@@ -12,8 +19,9 @@ const secondary =
   'min-h-[48px] flex-1 rounded-full border border-line px-5 text-ink sm:flex-none';
 
 /**
- * The logged-in user's own signature: drawn once here, then placed on the
- * consent forms they confirm. Nobody else can see or change it.
+ * The logged-in user's own signature: drawn once here, or made from a
+ * photo of one signed on paper, then placed on the consent forms they
+ * confirm. Nobody else can see or change it.
  */
 export function SignatureSection() {
   const [settings, setSettings] = useState<SignatureSettings | null>(null);
@@ -21,6 +29,10 @@ export function SignatureSection() {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** A signature made from an uploaded picture, waiting to be saved. */
+  const [uploaded, setUploaded] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +56,7 @@ export function SignatureSection() {
       .then((value) => {
         setSettings(value);
         setDraft(null);
+        setUploaded(null);
         setDrawing(!value.image);
       })
       .catch((err: unknown) => setError(codeOf(err)))
@@ -51,6 +64,38 @@ export function SignatureSection() {
   }
 
   const save = () => draft && run(() => signatureApi.save(draft));
+  const saveUploaded = () => uploaded && run(() => signatureApi.save(uploaded));
+
+  function choose(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError(null);
+    setReading(true);
+    signatureFromImage(file, SIGNATURE_MAX_CHARS)
+      .then(setUploaded)
+      .catch((err: unknown) =>
+        setError(
+          err instanceof SignatureImageFailure
+            ? err.code
+            : 'signature_image_unreadable',
+        ),
+      )
+      .finally(() => setReading(false));
+  }
+
+  const uploadButton = (
+    <button
+      type="button"
+      onClick={() => fileInput.current?.click()}
+      disabled={busy || reading}
+      className={secondary}
+    >
+      {reading
+        ? t('settings.signature.reading')
+        : t('settings.signature.upload')}
+    </button>
+  );
   const remove = () =>
     run(() =>
       signatureApi.remove().then(() => ({ image: null, updatedAt: null })),
@@ -70,7 +115,48 @@ export function SignatureSection() {
             <p className="text-[15px] text-muted">
               {t('settings.signature.intro')}
             </p>
-            {drawing ? (
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              aria-label={t('settings.signature.file')}
+              className="sr-only"
+              onChange={choose}
+            />
+            {uploaded ? (
+              <>
+                <img
+                  src={uploaded}
+                  alt={t('settings.signature.preview')}
+                  className="h-[120px] w-full rounded-xl border border-line bg-white object-contain p-2"
+                />
+                <p className="text-[15px] text-muted">
+                  {t('settings.signature.previewHint')}
+                </p>
+                <FormError code={error} />
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={saveUploaded}
+                    disabled={busy}
+                    className={primary}
+                  >
+                    {busy ? t('settings.saving') : t('settings.save')}
+                  </button>
+                  {uploadButton}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploaded(null);
+                      setError(null);
+                    }}
+                    className={secondary}
+                  >
+                    {t('settings.cancel')}
+                  </button>
+                </div>
+              </>
+            ) : drawing ? (
               <>
                 <SignaturePad
                   label={t('settings.signature.pad')}
@@ -78,7 +164,7 @@ export function SignatureSection() {
                   onChange={setDraft}
                 />
                 <FormError code={error} />
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={save}
@@ -87,6 +173,7 @@ export function SignatureSection() {
                   >
                     {busy ? t('settings.saving') : t('settings.save')}
                   </button>
+                  {uploadButton}
                   {settings.image && (
                     <button
                       type="button"
@@ -116,7 +203,7 @@ export function SignatureSection() {
                   </p>
                 )}
                 <FormError code={error} />
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={() => setDrawing(true)}
@@ -124,6 +211,7 @@ export function SignatureSection() {
                   >
                     {t('settings.signature.redraw')}
                   </button>
+                  {uploadButton}
                   <button
                     type="button"
                     onClick={remove}
