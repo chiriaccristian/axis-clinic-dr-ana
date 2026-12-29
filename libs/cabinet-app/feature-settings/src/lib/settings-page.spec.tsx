@@ -74,7 +74,12 @@ function serve(routes: Record<string, Handler>) {
       (key === 'GET /api/settings/digest'
         ? () =>
             json(200, {
-              data: { email: null, lastSentAt: null, lastDay: null },
+              data: {
+                email: null,
+                enabled: true,
+                lastSentAt: null,
+                lastDay: null,
+              },
             })
         : key === 'GET /api/settings/practice'
           ? () => json(200, { data: EMPTY_PRACTICE_PROFILE })
@@ -353,7 +358,12 @@ describe('SettingsPage', () => {
     // Saturday 26 Dec 2026, 21:00 in Bucharest.
     vi.setSystemTime(new Date('2026-12-26T19:00:00Z'));
     let stored: string | null = null;
-    const settings = () => ({ email: stored, lastSentAt: null, lastDay: null });
+    const settings = () => ({
+      email: stored,
+      enabled: true,
+      lastSentAt: null,
+      lastDay: null,
+    });
     serve({
       'GET /api/locations': () => json(200, { data: [] }),
       'GET /api/procedures': () => json(200, { data: [] }),
@@ -427,6 +437,7 @@ describe('SettingsPage', () => {
         json(200, {
           data: {
             email: 'doctor@example.com',
+            enabled: true,
             lastSentAt: '2026-12-26T07:30:00Z',
             lastDay: '2026-12-27',
           },
@@ -439,6 +450,55 @@ describe('SettingsPage', () => {
     ).toBeTruthy();
     expect(within(form).getByText(/Următoarea: mâine la 22:00/)).toBeTruthy();
     vi.useRealTimers();
+  });
+
+  it('pauses and resumes the evening e-mail with a switch', async () => {
+    let enabled = true;
+    let refuse = false;
+    const settings = () => ({
+      email: 'doctor@example.com',
+      enabled,
+      lastSentAt: '2026-12-26T20:00:00Z',
+      lastDay: '2026-12-27',
+    });
+    serve({
+      'GET /api/locations': () => json(200, { data: [] }),
+      'GET /api/procedures': () => json(200, { data: [] }),
+      'GET /api/settings/digest': () => json(200, { data: settings() }),
+      'PUT /api/settings/digest': (body) => {
+        if (refuse) return fail('internal_error', 500);
+        enabled = (body as { enabled: boolean }).enabled;
+        return json(200, { data: settings() });
+      },
+    });
+    renderPage('emails');
+    const form = screen.getByRole('form', { name: 'Emailul de seară' });
+    const toggle = await within(form).findByRole('switch', {
+      name: 'Trimite emailul în fiecare seară',
+    });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(within(form).getByText(/Următoarea:/)).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(await within(form).findByText('Oprit')).toBeTruthy();
+    expect(enabled).toBe(false);
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(within(form).getByText(/Adresa rămâne salvată/)).toBeTruthy();
+    expect(within(form).getByText('doctor@example.com')).toBeTruthy();
+    expect(within(form).queryByText(/Următoarea:/)).toBeNull();
+
+    refuse = true;
+    fireEvent.click(toggle);
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'A apărut o eroare. Încearcă din nou.',
+    );
+    refuse = false;
+    fireEvent.click(toggle);
+    expect(
+      await within(form).findByText('Activ · zilnic la 22:00'),
+    ).toBeTruthy();
+    expect(enabled).toBe(true);
+    expect(within(form).queryByRole('alert')).toBeNull();
   });
 
   it('shows why the e-mail setting could not load', async () => {

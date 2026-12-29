@@ -28,6 +28,12 @@ export const catalogApi = {
       method: 'PUT',
       body: { email },
     }),
+  /** Pauses or resumes the 22:00 e-mail, keeping the address. */
+  setDigestEnabled: (enabled: boolean) =>
+    apiRequest<DigestSettings>('/settings/digest', {
+      method: 'PUT',
+      body: { enabled },
+    }),
   /** Company and doctor printed on consent forms. */
   practice: () => apiRequest<PracticeProfile>('/settings/practice'),
   setPractice: async (profile: PracticeProfile) => {

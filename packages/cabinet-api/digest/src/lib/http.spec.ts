@@ -159,10 +159,34 @@ describe('evening digest', () => {
       .put('/api/settings/digest')
       .send({ email: 'Doctor@Example.com' })
       .expect(200);
-    expect(put.body.data).toMatchObject({ email: 'doctor@example.com' });
+    expect(put.body.data).toMatchObject({
+      email: 'doctor@example.com',
+      enabled: true,
+    });
     expect((await doctor.get('/api/settings/digest')).body.data).toMatchObject({
       email: 'doctor@example.com',
     });
+    // Pause and resume keep the address.
+    expect(
+      (await doctor.put('/api/settings/digest').send({ enabled: 'nu' })).body
+        .error.code,
+    ).toBe('invalid_enabled');
+    expect(
+      (await doctor.put('/api/settings/digest').send({})).body.error.code,
+    ).toBe('invalid_email');
+    const paused = await doctor
+      .put('/api/settings/digest')
+      .send({ enabled: false })
+      .expect(200);
+    expect(paused.body.data).toMatchObject({
+      email: 'doctor@example.com',
+      enabled: false,
+    });
+    const resumed = await doctor
+      .put('/api/settings/digest')
+      .send({ enabled: true })
+      .expect(200);
+    expect(resumed.body.data).toMatchObject({ enabled: true });
   });
 
   it('only lets the scheduler trigger it', async () => {
@@ -255,9 +279,25 @@ describe('evening digest', () => {
     expect(sent.every((email) => email.to === 'doctor@example.com')).toBe(true);
     expect(await service.settings(crypto.randomUUID())).toEqual({
       email: null,
+      enabled: true,
       lastSentAt: null,
       lastDay: null,
     });
+  });
+
+  it('sends nothing to a practice that paused it, keeping its address', async () => {
+    await service.setEnabled(tenantId, false);
+    const result = await service.sendTomorrow(new Date('2027-03-01T20:00:00Z'));
+    expect(result).toMatchObject({ sent: 0, skipped: 0, failed: 0 });
+    expect(sent).toEqual([]);
+    expect(await service.settings(tenantId)).toMatchObject({
+      email: 'doctor@example.com',
+      enabled: false,
+    });
+    await service.setEnabled(tenantId, true);
+    expect(
+      (await service.sendTomorrow(new Date('2027-03-01T20:00:00Z'))).sent,
+    ).toBe(1);
   });
 
   it('logs unknown failures without details', async () => {

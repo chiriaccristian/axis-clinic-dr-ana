@@ -2,8 +2,10 @@ import { addDays, dateKey, timeKey } from './zoned-time.js';
 
 /** The evening e-mail as Settings shows it. */
 export interface DigestSettings {
-  /** Where it goes; null when it is off. */
+  /** Where it goes; null when none is set (nothing is sent). */
   email: string | null;
+  /** False when the doctor paused it; the address stays saved. */
+  enabled: boolean;
   /** When the last one went out (UTC ISO), null before the first. */
   lastSentAt: string | null;
   /** The agenda day the last one covered. */
