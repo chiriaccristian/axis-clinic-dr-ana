@@ -58,6 +58,7 @@ export const ro = {
   'consents.next': 'Următorul',
   'consents.fillField': 'Completează acest câmp.',
   'consents.pickOption': 'Alege un răspuns.',
+  'consents.confirmFirst': 'Bifează confirmarea înainte de a semna.',
   'consents.signHere': 'Semnează aici înainte de a merge mai departe.',
   'consents.pageMissing':
     'Pagina nu este completă. Am evidențiat mai sus ce lipsește.',
