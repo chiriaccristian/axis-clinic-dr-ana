@@ -285,7 +285,13 @@ export const ro = {
   'settings.passkeys.no': 'Nu',
   'settings.signature.title': 'Semnătura mea',
   'settings.signature.intro':
-    'Semnează o singură dată, în chenar. Semnătura apare pe consimțămintele pe care le confirmi tu, la fiecare document. Doar tu o vezi și o poți schimba.',
+    'Semnează o singură dată, în chenar, sau încarcă o poză cu semnătura ta pe hârtie albă. Semnătura apare pe consimțămintele pe care le confirmi tu, la fiecare document. Doar tu o vezi și o poți schimba.',
+  'settings.signature.upload': 'Încarcă poză',
+  'settings.signature.file': 'Imagine cu semnătura',
+  'settings.signature.reading': 'Se pregătește imaginea…',
+  'settings.signature.preview': 'Semnătura din imagine',
+  'settings.signature.previewHint':
+    'Fundalul a fost scos și imaginea a fost decupată în jurul semnăturii. Verifică și salvează.',
   'settings.signature.pad': 'Chenar pentru semnătură',
   'settings.signature.clear': 'Șterge și reia',
   'settings.signature.saved': 'Semnătura salvată',
@@ -342,6 +348,10 @@ export const ro = {
   'error.invalid_template_body':
     'Conținutul formularului nu este valid. Verifică fișierul.',
   'error.invalid_signature': 'Semnătura nu a putut fi salvată. Reia desenul.',
+  'error.signature_image_unreadable':
+    'Imaginea nu a putut fi citită. Încearcă o poză JPG sau PNG.',
+  'error.signature_image_empty':
+    'Nu am găsit semnătura în imagine. Fotografiază-o de aproape, pe hârtie albă, cu lumină bună.',
   'error.invalid_practice_legalName': 'Denumirea firmei este prea lungă.',
   'error.invalid_practice_taxId': 'CUI-ul este prea lung.',
   'error.invalid_practice_tradeRegister':

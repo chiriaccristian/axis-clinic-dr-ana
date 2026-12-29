@@ -5,9 +5,18 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { SignatureImageFailure } from '@org/cabinet-app-ui-signature';
 import { EMPTY_PRACTICE_PROFILE } from '@org/cabinet-models';
 import { MemoryRouter } from 'react-router-dom';
 import { SettingsPage } from './settings-page';
+
+const { fromImage } = vi.hoisted(() => ({
+  fromImage: vi.fn<(file: Blob, maxChars: number) => Promise<string>>(),
+}));
+vi.mock('@org/cabinet-app-ui-signature', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  signatureFromImage: fromImage,
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -588,6 +597,90 @@ describe('SettingsPage', () => {
       ).toBeTruthy();
       expect(sentBody('PUT', '/api/settings/signature')).toEqual({
         image: png,
+      });
+    });
+
+    it('makes it from an uploaded picture, after a preview', async () => {
+      const uploaded = 'data:image/png;base64,iVBORw0KGgoUP';
+      let stored: string | null = png;
+      serve({
+        'GET /api/locations': () => json(200, { data: [] }),
+        'GET /api/procedures': () => json(200, { data: [] }),
+        'GET /api/settings/signature': () =>
+          json(200, {
+            data: { image: stored, updatedAt: '2026-12-27T10:00:00Z' },
+          }),
+        'PUT /api/settings/signature': (body) => {
+          stored = (body as { image: string }).image;
+          return json(200, {
+            data: { image: stored, updatedAt: '2026-12-29T10:00:00Z' },
+          });
+        },
+      });
+      renderPage('forms');
+      await screen.findByRole('img', { name: 'Semnătura salvată' });
+      const input = screen.getByLabelText('Imagine cu semnătura');
+      const photo = new File(['x'], 'semnatura.jpg', { type: 'image/jpeg' });
+      const choose = () =>
+        fireEvent.change(input, { target: { files: [photo] } });
+
+      fromImage.mockRejectedValueOnce(
+        new SignatureImageFailure('signature_image_empty'),
+      );
+      choose();
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Nu am găsit semnătura în imagine. Fotografiază-o de aproape, pe hârtie albă, cu lumină bună.',
+      );
+      fromImage.mockRejectedValueOnce(new Error('boom'));
+      choose();
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Imaginea nu a putut fi citită. Încearcă o poză JPG sau PNG.',
+      );
+      // No file picked: nothing happens.
+      fireEvent.change(input, { target: { files: [] } });
+
+      let finish: (value: string) => void = () => undefined;
+      fromImage.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      choose();
+      expect(
+        screen.getByRole('button', { name: 'Se pregătește imaginea…' }),
+      ).toBeTruthy();
+      finish(uploaded);
+      const preview = (await screen.findByRole('img', {
+        name: 'Semnătura din imagine',
+      })) as HTMLImageElement;
+      expect(preview.src).toBe(uploaded);
+      expect(fromImage).toHaveBeenLastCalledWith(photo, 80_000);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Renunță' }));
+      expect(
+        screen.getByRole('img', { name: 'Semnătura salvată' }),
+      ).toBeTruthy();
+
+      fromImage.mockResolvedValueOnce(uploaded);
+      fireEvent.click(screen.getByRole('button', { name: 'Semnează din nou' }));
+      // The upload button sits beside the pad too.
+      const pick = vi.spyOn(input as HTMLInputElement, 'click');
+      fireEvent.click(screen.getByRole('button', { name: 'Încarcă poză' }));
+      expect(pick).toHaveBeenCalled();
+      choose();
+      await screen.findByRole('img', { name: 'Semnătura din imagine' });
+      const save = screen
+        .getAllByRole('button', { name: 'Salvează' })
+        .find((b) =>
+          b.closest('section')?.textContent?.includes('Semnătura mea'),
+        ) as HTMLElement;
+      fireEvent.click(save);
+      const saved = (await screen.findByRole('img', {
+        name: 'Semnătura salvată',
+      })) as HTMLImageElement;
+      expect(saved.src).toBe(uploaded);
+      expect(sentBody('PUT', '/api/settings/signature')).toEqual({
+        image: uploaded,
       });
     });
 
