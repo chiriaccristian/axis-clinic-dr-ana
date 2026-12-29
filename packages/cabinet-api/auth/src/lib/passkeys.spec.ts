@@ -140,12 +140,10 @@ describe('passkey routes', () => {
       },
     });
     const device = new FakeAuthenticator(ORIGIN, RP_ID);
-    const added = await agent
-      .post('/api/auth/passkeys')
-      .send({
-        response: device.register(options.body.data),
-        name: ' Tabletă ',
-      });
+    const added = await agent.post('/api/auth/passkeys').send({
+      response: device.register(options.body.data),
+      name: ' Tabletă ',
+    });
     expect(added.status).toBe(201);
     expect(added.body.data).toMatchObject({
       name: 'Tabletă',
