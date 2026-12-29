@@ -17,6 +17,12 @@
   /* Something still to set up (not an error). */
   --color-warn: #7a4f0f;
   --color-warn-soft: #fbf0dc;
+
+  /* Tablets held upright (iPad 10th gen / Air: 820px, iPad Pro 11": 834px)
+     get the phone layout; landscape tablets and computers the wide one.
+     Overrides the 801px of @org/ui for this app only (drana.ro keeps it). */
+  --breakpoint-sm: 900px;
+  --breakpoint-md: 900px;
 }
 
 html {

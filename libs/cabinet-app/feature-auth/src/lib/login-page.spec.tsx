@@ -230,7 +230,7 @@ describe('LoginPage with passkeys', () => {
       }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/Butonul Google nu s-a putut încărca/),
+      await screen.findByText(/Butonul Google nu s-a putut încărca/),
     ).toBeTruthy();
   });
 
