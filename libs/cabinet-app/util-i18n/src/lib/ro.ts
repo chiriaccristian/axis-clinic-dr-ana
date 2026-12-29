@@ -85,6 +85,11 @@ export const ro = {
   'consents.confirm':
     'Am verificat formularele și aplic semnătura mea salvată pe toate.',
   'consents.doctorSign': 'Aplică semnătura mea',
+  'consents.signing': 'Se semnează…',
+  'consents.signingHint': 'Așteaptă câteva secunde.',
+  'consents.sending': 'Se trimite e-mailul…',
+  'consents.sendingHint':
+    'Semnez fișa și trimit documentele pe e-mail. Nu închide aplicația.',
   'consents.discard': 'Renunță la formular',
   'consents.discardConfirm': 'Sigur renunți? Răspunsurile se șterg.',
   'consents.discardYes': 'Da, renunță',
