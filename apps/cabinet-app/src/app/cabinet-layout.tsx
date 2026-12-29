@@ -40,7 +40,7 @@ export function CabinetLayout() {
               height={56}
               className="h-14 w-auto shrink-0"
             />
-            {/* As under the signature: Settings › Firmă › doctor's name. */}
+            {/* As under the signature: Settings › Profil › doctor's name. */}
             {doctorName && (
               <span className="truncate font-serif text-[20px] text-wine sm:text-[22px]">
                 {doctorName}
