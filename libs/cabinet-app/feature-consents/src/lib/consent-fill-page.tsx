@@ -427,6 +427,8 @@ function ConsentForm({
           patientDone={patientDone}
           missing={missingAll}
           busy={busy}
+          // The last signature also e-mails the copy, which takes a while.
+          sending={stage === 'after' && Boolean(document.copyEmail)}
           onSign={signDoctor}
         />
       )}
@@ -536,12 +538,14 @@ function DoctorSignature({
   patientDone,
   missing,
   busy,
+  sending,
   onSign,
 }: {
   isOwner: boolean;
   patientDone: boolean;
   missing: string[];
   busy: boolean;
+  sending: boolean;
   onSign: () => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
@@ -581,13 +585,36 @@ function DoctorSignature({
             type="button"
             className={primary}
             disabled={!confirmed || busy || missing.length > 0}
+            aria-busy={busy || undefined}
             onClick={onSign}
           >
-            {t('consents.doctorSign')}
+            {busy ? (
+              <>
+                <Spinner />
+                {t(sending ? 'consents.sending' : 'consents.signing')}
+              </>
+            ) : (
+              t('consents.doctorSign')
+            )}
           </button>
+          {busy && (
+            <p role="status" className="text-muted">
+              {t(sending ? 'consents.sendingHint' : 'consents.signingHint')}
+            </p>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+/** A turning ring beside a label, while the server works. */
+function Spinner() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mr-3 inline-block size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse"
+    />
   );
 }
 

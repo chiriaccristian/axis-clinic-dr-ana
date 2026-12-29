@@ -756,6 +756,81 @@ describe('ConsentFillPage', () => {
     expect(await screen.findAllByText('Procedură în curs')).toBeTruthy();
   });
 
+  it('shows a spinner while the doctor signs, and while the copy is e-mailed', async () => {
+    server(
+      newDocument({
+        status: 'signed',
+        signedAt: '2026-12-27T10:15:00Z',
+        answers: { decizie: 'acord', plan: 'x', alergii: 'nu', lot: 'L-1' },
+        signatures: [
+          signedPatient,
+          {
+            blockId: 'semn-m',
+            role: 'doctor',
+            signedAt: '2026-12-27T10:15:00Z',
+          },
+          {
+            blockId: 'post-p',
+            role: 'patient',
+            signedAt: '2026-12-27T11:00:00Z',
+          },
+        ],
+        copyEmail: 'pacient@example.test',
+      }),
+    );
+    // The signature (and the e-mail) answer only when the test says so.
+    const answer = fetchMock.getMockImplementation();
+    let release = () => undefined as void;
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input).endsWith('/doctor-signature'))
+        await new Promise<void>((done) => (release = done));
+      return answer ? answer(input, init) : json(500, undefined);
+    });
+    renderIt();
+    await resume();
+    fireEvent.click(await screen.findByLabelText(/Am verificat formularele/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    const waiting = await screen.findByRole('button', {
+      name: 'Se trimite e-mailul…',
+    });
+    expect(waiting.getAttribute('aria-busy')).toBe('true');
+    expect((waiting as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('status').textContent).toMatch(/Nu închide/);
+    await act(async () => release());
+    expect(
+      await screen.findByText('Formularul este complet și semnat.'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Nu închide/)).toBeNull();
+  });
+
+  it('says only "Se semnează" when no e-mail goes out', async () => {
+    server(
+      newDocument({
+        answers: { decizie: 'acord', plan: 'x', alergii: 'nu' },
+        signatures: [signedPatient],
+      }),
+    );
+    const answer = fetchMock.getMockImplementation();
+    let release = () => undefined as void;
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input).endsWith('/doctor-signature'))
+        await new Promise<void>((done) => (release = done));
+      return answer ? answer(input, init) : json(500, undefined);
+    });
+    renderIt();
+    fireEvent.click(await screen.findByText('Următorul'));
+    fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect(
+      await screen.findByRole('button', { name: 'Se semnează…' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe(
+      'Așteaptă câteva secunde.',
+    );
+    await act(async () => release());
+    expect(await screen.findByText('Procedură în curs')).toBeTruthy();
+  });
+
   it('keeps the doctor signature to the owner', async () => {
     server(
       newDocument({
