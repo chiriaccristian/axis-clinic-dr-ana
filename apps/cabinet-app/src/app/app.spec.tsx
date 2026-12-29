@@ -64,7 +64,7 @@ describe('App', () => {
     const names = within(nav)
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(names).toEqual(['Agenda', 'Pacienți', 'Bani', 'Setări']);
+    expect(names).toEqual(['Agenda', 'Pacienți', 'Buget', 'Setări']);
     expect(
       within(nav).getByRole('link', { name: 'Agenda' }).className,
     ).toContain('text-wine');
@@ -78,7 +78,7 @@ describe('App', () => {
     expect(router.state.location.pathname).toBe('/patients');
     expect(screen.getByRole('heading', { name: 'Pacienți' })).toBeTruthy();
 
-    fireEvent.click(within(nav).getByRole('link', { name: 'Bani' }));
+    fireEvent.click(within(nav).getByRole('link', { name: 'Buget' }));
     expect(
       screen.getByRole('heading', { name: 'Încasări și cheltuieli' }),
     ).toBeTruthy();
