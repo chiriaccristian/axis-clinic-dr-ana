@@ -20,8 +20,8 @@ export interface SchedulerAuth {
 /**
  * Routes, mounted under /api:
  *   POST /internal/digest: Cloud Scheduler at 22:00 (OIDC token only);
- *   GET/PUT /settings/digest: for logged-in users; PUT takes { email },
- *   both answer { email, lastSentAt, lastDay }.
+ *   GET/PUT /settings/digest: for logged-in users; PUT takes { email }
+ *   and/or { enabled }, both answer { email, enabled, lastSentAt, lastDay }.
  * Without `scheduler` the internal route answers 503.
  */
 export function createDigestRouter(
@@ -58,11 +58,20 @@ export function createDigestRouter(
   router.put(
     '/settings/digest',
     handle(async (req, res) => {
-      const email = optionalText(asRecord(req.body)['email'], 200);
+      const body = asRecord(req.body);
+      const hasEmail = 'email' in body;
+      const enabled = body['enabled'];
+      if (enabled !== undefined && typeof enabled !== 'boolean')
+        throw new HttpError(400, 'invalid_enabled', 'Invalid enabled flag');
+      if (!hasEmail && enabled === undefined)
+        throw new HttpError(400, 'invalid_email', 'Invalid e-mail');
+      const email = hasEmail ? optionalText(body['email'], 200) : null;
       if (email === undefined || (email !== null && !EMAIL.test(email)))
         throw new HttpError(400, 'invalid_email', 'Invalid e-mail');
       const { tenantId } = currentUser(res);
-      await service.setEmail(tenantId, email?.toLowerCase() ?? null);
+      if (hasEmail)
+        await service.setEmail(tenantId, email?.toLowerCase() ?? null);
+      if (enabled !== undefined) await service.setEnabled(tenantId, enabled);
       res.json({ data: await service.settings(tenantId) });
     }),
   );

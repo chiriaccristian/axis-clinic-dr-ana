@@ -70,6 +70,11 @@ describe('catalogApi', () => {
       '/api/settings/digest',
       expect.objectContaining({ method: 'PUT', body: '{"email":null}' }),
     ]);
+    await catalogApi.setDigestEnabled(false);
+    expect(call(2)).toEqual([
+      '/api/settings/digest',
+      expect.objectContaining({ method: 'PUT', body: '{"enabled":false}' }),
+    ]);
   });
 
   it('reads and saves the practice profile', async () => {

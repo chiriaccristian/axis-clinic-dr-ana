@@ -29,8 +29,9 @@ function lastSent(at: string): string {
 }
 
 /**
- * The 22:00 e-mail: whether it is on, where it goes, when it last went
- * and when the next one goes. The address is edited on demand.
+ * The 22:00 e-mail: whether it is on (a switch pauses it and keeps the
+ * address), where it goes, when it last went and when the next one goes.
+ * The address is edited on demand.
  */
 export function DigestSection() {
   const [settings, setSettings] = useState<DigestSettings | null>(null);
@@ -69,7 +70,19 @@ export function DigestSection() {
       .finally(() => setSaving(false));
   }
 
-  const on = Boolean(settings?.email);
+  function toggle() {
+    if (!settings) return;
+    setSaving(true);
+    setError(null);
+    catalogApi
+      .setDigestEnabled(!settings.enabled)
+      .then(setSettings)
+      .catch((err: unknown) => setError(codeOf(err)))
+      .finally(() => setSaving(false));
+  }
+
+  const hasEmail = Boolean(settings?.email);
+  const on = hasEmail && Boolean(settings?.enabled);
   const editing = draft !== null;
   const now = new Date();
   const tonight =
@@ -106,6 +119,38 @@ export function DigestSection() {
               {t('settings.digest.intro')}
             </p>
 
+            {hasEmail && (
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+                <span id="digest-switch" className="text-[16px] font-semibold">
+                  {t('settings.digest.switch')}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-labelledby="digest-switch"
+                  disabled={saving}
+                  onClick={toggle}
+                  className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+                    on ? 'bg-wine' : 'bg-rose'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-1 h-6 w-6 rounded-full bg-ivory shadow transition-all ${
+                      on ? 'left-7' : 'left-1'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+            {hasEmail && !on && (
+              <p className="mt-2 text-[15px] text-muted">
+                {t('settings.digest.paused')}
+              </p>
+            )}
+            {!editing && <FormError code={error} />}
+
             <div className="mt-4 border-t border-line pt-4">
               {editing ? (
                 <div className="space-y-3">
@@ -119,7 +164,9 @@ export function DigestSection() {
                     />
                   </Field>
                   <p className="text-[15px] text-muted">
-                    {on ? t('settings.digest.clear') : t('settings.digest.off')}
+                    {hasEmail
+                      ? t('settings.digest.clear')
+                      : t('settings.digest.off')}
                   </p>
                   <FormError code={error} />
                   <div className="flex gap-3">
@@ -130,7 +177,7 @@ export function DigestSection() {
                     >
                       {saving ? t('settings.saving') : t('settings.save')}
                     </button>
-                    {on && (
+                    {hasEmail && (
                       <button
                         type="button"
                         onClick={() => {
@@ -165,7 +212,7 @@ export function DigestSection() {
               )}
             </div>
 
-            {on && (
+            {hasEmail && (
               <div className="mt-4 border-t border-line pt-4">
                 <p className="text-[13px] font-bold uppercase tracking-wide text-muted">
                   {t('settings.digest.last')}
@@ -175,11 +222,13 @@ export function DigestSection() {
                     ? lastSent(settings.lastSentAt)
                     : t('settings.digest.never')}
                 </p>
-                <p className="mt-1 text-[15px] text-muted">
-                  {tonight
-                    ? t('settings.digest.nextTonight')
-                    : t('settings.digest.nextTomorrow')}
-                </p>
+                {on && (
+                  <p className="mt-1 text-[15px] text-muted">
+                    {tonight
+                      ? t('settings.digest.nextTonight')
+                      : t('settings.digest.nextTomorrow')}
+                  </p>
+                )}
               </div>
             )}
           </>

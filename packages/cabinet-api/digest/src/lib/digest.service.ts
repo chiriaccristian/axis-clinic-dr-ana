@@ -33,7 +33,7 @@ export interface DigestResult {
 
 /**
  * The evening e-mail: tomorrow's agenda (Bucharest) for every practice
- * with an address set. Each practice gets at most one e-mail per day,
+ * with an address set and the e-mail not paused. Each practice gets at most one e-mail per day,
  * even when the scheduler calls again.
  */
 export class DigestService {
@@ -84,7 +84,9 @@ export class DigestService {
     const practices = await this.db
       .select({ id: tenants.id, email: tenants.digestEmail })
       .from(tenants)
-      .where(isNotNull(tenants.digestEmail));
+      .where(
+        and(isNotNull(tenants.digestEmail), eq(tenants.digestEnabled, true)),
+      );
 
     for (const practice of practices) {
       const [done] = await this.db
@@ -120,7 +122,7 @@ export class DigestService {
   /** The address and the last e-mail sent, for Settings. */
   async settings(tenantId: string): Promise<DigestSettings> {
     const [row] = await this.db
-      .select({ email: tenants.digestEmail })
+      .select({ email: tenants.digestEmail, enabled: tenants.digestEnabled })
       .from(tenants)
       .where(eq(tenants.id, tenantId));
     const [last] = await this.db
@@ -131,6 +133,7 @@ export class DigestService {
       .limit(1);
     return {
       email: row?.email ?? null,
+      enabled: row?.enabled ?? true,
       lastSentAt: last ? last.sentAt.toISOString() : null,
       lastDay: last?.day ?? null,
     };
@@ -140,6 +143,14 @@ export class DigestService {
     await this.db
       .update(tenants)
       .set({ digestEmail: email })
+      .where(eq(tenants.id, tenantId));
+  }
+
+  /** Pauses or resumes the e-mail; the address is kept either way. */
+  async setEnabled(tenantId: string, enabled: boolean): Promise<void> {
+    await this.db
+      .update(tenants)
+      .set({ digestEnabled: enabled })
       .where(eq(tenants.id, tenantId));
   }
 }

@@ -238,6 +238,9 @@ export const ro = {
   'settings.digest.email': 'Adresa de e-mail',
   'settings.digest.active': 'Activ · zilnic la 22:00',
   'settings.digest.inactive': 'Oprit',
+  'settings.digest.switch': 'Trimite emailul în fiecare seară',
+  'settings.digest.paused':
+    'Emailul este oprit. Adresa rămâne salvată; îl poți porni oricând de aici.',
   'settings.digest.to': 'Se trimite la',
   'settings.digest.change': 'Schimbă',
   'settings.digest.last': 'Ultima trimitere',
@@ -249,7 +252,7 @@ export const ro = {
     'Următoarea: mâine la 22:00, cu programările de poimâine.',
   'settings.digest.off':
     'Emailul este oprit. Completează o adresă ca să-l pornești.',
-  'settings.digest.clear': 'Lasă câmpul gol ca să oprești emailul.',
+  'settings.digest.clear': 'Lasă câmpul gol ca să ștergi adresa.',
   'settings.practice.title': 'Firma și medicul',
   'settings.practice.intro':
     'Apar în antetul consimțămintelor (firma și medicul care semnează) și în e-mailul trimis pacientului după procedură.',
@@ -340,6 +343,7 @@ export const ro = {
   'settings.procedures.minutes': '{count} min',
   'settings.procedures.recallAfter': 'control după {count} zile',
   'error.invalid_name': 'Completează numele.',
+  'error.invalid_enabled': 'Setarea nu a putut fi salvată.',
   'error.invalid_address': 'Adresa este prea lungă.',
   'error.invalid_template_file': 'Fișierul nu este un formular (JSON).',
   'error.invalid_recommendations':

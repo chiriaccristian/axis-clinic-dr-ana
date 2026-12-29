@@ -29,6 +29,8 @@ export const tenants = pgTable('tenants', {
   name: text('name').notNull(),
   /** Where the 22:00 e-mail with tomorrow's agenda goes; null = not sent. */
   digestEmail: text('digest_email'),
+  /** The doctor can pause the evening e-mail and keep the address. */
+  digestEnabled: boolean('digest_enabled').notNull().default(true),
   /** Practice profile printed on consent forms (company and doctor). */
   legalName: text('legal_name'),
   taxId: text('tax_id'),
