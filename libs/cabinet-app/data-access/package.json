@@ -17,7 +17,9 @@
       "type:data-access"
     ]
   },
-  "dependencies": {},
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0"
+  },
   "devDependencies": {
     "@org/cabinet-models": "*"
   }

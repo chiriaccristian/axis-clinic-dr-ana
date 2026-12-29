@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ConsentFormsSection } from './consent-forms-section';
 import { DigestSection } from './digest-section';
 import { LocationsSection } from './locations-section';
+import { PasskeysSection } from './passkeys-section';
 import { PracticeSection } from './practice-section';
 import { SignatureSection } from './signature-section';
 import { ProceduresSection } from './procedures-section';
@@ -44,6 +45,7 @@ const TABS: readonly Tab[] = [
         <p className="text-muted">{t('settings.intro')}</p>
         <LocationsSection />
         <ProceduresSection />
+        <PasskeysSection />
       </>
     ),
   },

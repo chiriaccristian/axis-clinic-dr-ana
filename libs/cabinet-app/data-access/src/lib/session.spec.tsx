@@ -9,6 +9,12 @@ import type { ReactNode } from 'react';
 import { jsonResponse } from '../test-utils';
 import { SessionProvider, useSession } from './session';
 
+vi.mock('@simplewebauthn/browser', () => ({
+  browserSupportsWebAuthn: () => true,
+  startAuthentication: async () => ({ id: 'cred' }),
+  startRegistration: async () => ({ id: 'cred' }),
+}));
+
 const fetchMock = vi.fn<typeof fetch>();
 const user = {
   id: 'u1',
@@ -70,6 +76,20 @@ describe('SessionProvider', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
     await act(() => result.current.logout().catch(() => undefined));
     expect(result.current.state.status).toBe('anonymous');
+  });
+
+  it('logs in with a passkey', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(401, { error: { code: 'unauthenticated', message: 'x' } }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: { challenge: 'c' } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: user }));
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await waitFor(() => expect(result.current.state.status).toBe('anonymous'));
+
+    await act(() => result.current.loginWithPasskey());
+    expect(result.current.state).toEqual({ status: 'authenticated', user });
   });
 
   it('ignores a late answer after unmounting', async () => {

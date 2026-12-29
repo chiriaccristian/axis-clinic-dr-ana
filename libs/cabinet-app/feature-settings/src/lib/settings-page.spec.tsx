@@ -75,7 +75,14 @@ function serve(routes: Record<string, Handler>) {
               ? () => json(200, { data: [] })
               : /^GET \/api\/consent-templates\/\w+\/recommendations$/.test(key)
                 ? () => json(200, { data: { layout: true, image: null } })
-                : undefined);
+                : key === 'GET /api/auth/config'
+                  ? () =>
+                      json(200, {
+                        data: { googleClientId: 'id', passkeys: false },
+                      })
+                  : key === 'GET /api/auth/passkeys'
+                    ? () => json(200, { data: [] })
+                    : undefined);
     if (!handler) throw new Error(`unexpected ${key}`);
     return handler(
       typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
@@ -135,7 +142,8 @@ describe('SettingsPage', () => {
       'GET /api/procedures': () => fail('internal_error', 500),
     });
     renderPage();
-    expect(screen.getAllByText('Se încarcă…')).toHaveLength(2);
+    // Locations, procedures and my passkey devices.
+    expect(screen.getAllByText('Se încarcă…')).toHaveLength(3);
     expect(
       await screen.findByText('Nu ai adăugat încă nicio locație.'),
     ).toBeTruthy();

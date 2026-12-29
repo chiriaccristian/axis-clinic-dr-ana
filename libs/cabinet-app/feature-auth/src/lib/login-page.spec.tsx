@@ -1,9 +1,22 @@
 import { SessionProvider } from '@org/cabinet-app-data-access';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { startAuthentication } from '@simplewebauthn/browser';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import type { GoogleIdentityApi } from './google-identity';
 import { LoginPage } from './login-page';
 import { RequireAuth } from './require-auth';
+
+vi.mock('@simplewebauthn/browser', () => ({
+  browserSupportsWebAuthn: () => true,
+  startAuthentication: vi.fn(async () => ({ id: 'cred' })),
+  startRegistration: vi.fn(),
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 const user = {
@@ -102,7 +115,9 @@ describe('LoginPage', () => {
     expect(google.accounts.id.initialize).toHaveBeenCalledWith(
       expect.objectContaining({ client_id: 'client-id' }),
     );
-    expect(screen.queryByText('Se încarcă butonul Google…')).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByText('Se încarcă butonul Google…')).toBeNull(),
+    );
 
     act(() => signIn('credential'));
     await waitFor(() =>
@@ -180,6 +195,95 @@ describe('LoginPage', () => {
     await act(() => router.navigate('/'));
     await act(async () => reject(new Error('late')));
     expect(screen.getByText('Acasă')).toBeTruthy();
+  });
+});
+
+describe('LoginPage with passkeys', () => {
+  const config = () =>
+    json(200, { data: { googleClientId: 'id', passkeys: true } });
+
+  it('logs in with the fingerprint or Face ID', async () => {
+    api({
+      '/auth/config': config,
+      '/auth/passkeys/login/options': () =>
+        json(200, { data: { challenge: 'c' } }),
+      '/auth/passkeys/login': () => json(200, { data: user }),
+    });
+    const router = renderLogin(() => new Promise(() => undefined), '/patients');
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Amprentă sau Face ID',
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/patients'),
+    );
+  });
+
+  it('offers it even when the Google button cannot load', async () => {
+    api({ '/auth/config': config });
+    renderLogin(() => Promise.reject(new Error('blocked')));
+    expect(
+      await screen.findByRole('button', {
+        name: 'Amprentă sau Face ID',
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Butonul Google nu s-a putut încărca/),
+    ).toBeTruthy();
+  });
+
+  it('explains how to turn it on when the check is cancelled', async () => {
+    vi.mocked(startAuthentication).mockRejectedValueOnce(
+      Object.assign(new Error('x'), { name: 'NotAllowedError' }),
+    );
+    api({
+      '/auth/config': config,
+      '/auth/passkeys/login/options': () =>
+        json(200, { data: { challenge: 'c' } }),
+    });
+    renderLogin(() => new Promise(() => undefined));
+    const button = await screen.findByRole('button', {
+      name: 'Amprentă sau Face ID',
+    });
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(/activeaz-o din Setări › Cabinet/),
+    ).toBeTruthy();
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('says when the server refuses the device', async () => {
+    api({
+      '/auth/config': config,
+      '/auth/passkeys/login/options': () =>
+        json(200, { data: { challenge: 'c' } }),
+      '/auth/passkeys/login': () =>
+        json(401, { error: { code: 'passkey_failed', message: 'x' } }),
+    });
+    renderLogin(() => new Promise(() => undefined));
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Amprentă sau Face ID',
+      }),
+    );
+    expect(
+      await screen.findByText(/Dispozitivul nu a putut fi verificat/),
+    ).toBeTruthy();
+  });
+
+  it('hides it when the config cannot load', async () => {
+    api({
+      '/auth/config': () => json(500, { error: { code: 'x', message: 'x' } }),
+    });
+    renderLogin(async () => fakeGoogle().google);
+    expect(
+      await screen.findByText(/Butonul Google nu s-a putut încărca/),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Amprentă sau Face ID' }),
+    ).toBeNull();
   });
 });
 
