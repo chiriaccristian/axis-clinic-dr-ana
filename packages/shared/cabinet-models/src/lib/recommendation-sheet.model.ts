@@ -22,6 +22,12 @@ export interface RecommendationField {
   block: string | null;
   /** …or data of the document; exactly one of the two. */
   value: RecommendationValue | null;
+  /**
+   * With a choice or multi block: a tick box on the picture, marked "X"
+   * when this option is picked (e.g. LIFT / GLOW). Left out otherwise, so
+   * layouts without tick boxes keep their hash.
+   */
+  option?: string;
   x: number;
   y: number;
   width: number;
@@ -101,21 +107,26 @@ function field(
   const block = input['block'] ?? null;
   const value = input['value'] ?? null;
   if ((block === null) === (value === null)) throw new Invalid();
-  if (block !== null) {
-    const target = typeof block === 'string' ? byId.get(block) : undefined;
-    if (
-      target?.type !== 'field' &&
-      target?.type !== 'choice' &&
-      target?.type !== 'multi'
-    )
-      throw new Invalid();
-  }
+  const target = typeof block === 'string' ? byId.get(block) : undefined;
+  if (
+    block !== null &&
+    target?.type !== 'field' &&
+    target?.type !== 'choice' &&
+    target?.type !== 'multi'
+  )
+    throw new Invalid();
   if (value !== null && !VALUES.includes(value as RecommendationValue))
+    throw new Invalid();
+  const option = input['option'];
+  const options =
+    target?.type === 'choice' || target?.type === 'multi' ? target.options : [];
+  if (option !== undefined && !options.some((o) => o.id === option))
     throw new Invalid();
   const width = size(input['width']);
   return {
     block: block as string | null,
     value: value as RecommendationValue | null,
+    ...(option === undefined ? {} : { option: option as string }),
     x: within(input['x'], width, layout.width),
     y: within(input['y'], 0, layout.height),
     width,

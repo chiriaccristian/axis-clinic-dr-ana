@@ -79,6 +79,13 @@ describe('recommendations layout', () => {
     });
   });
 
+  it('reads tick boxes for the options of a choice or multi', () => {
+    const fields = [{ block: 'zone', option: 'frunte', x: 1, y: 1, width: 10 }];
+    expect(parseWith({ fields })).toMatchObject({
+      fields: [{ block: 'zone', value: null, option: 'frunte' }],
+    });
+  });
+
   it('leaves a form without one as it was', () => {
     const parsed = parseConsentTemplateBody({ sections });
     expect(parsed.ok && 'recommendations' in parsed.value).toBe(false);
@@ -106,6 +113,20 @@ describe('recommendations layout', () => {
     [
       'a block that takes no answer',
       { fields: [{ block: 'nota', x: 1, y: 1, width: 10 }] },
+    ],
+    [
+      'a tick box for an unknown option',
+      { fields: [{ block: 'zone', option: 'gat', x: 1, y: 1, width: 10 }] },
+    ],
+    [
+      'a tick box on a text field',
+      { fields: [{ block: 'pacient', option: 'x', x: 1, y: 1, width: 10 }] },
+    ],
+    [
+      'a tick box without a block',
+      {
+        fields: [{ value: 'patient.name', option: 'x', x: 1, y: 1, width: 10 }],
+      },
     ],
     ['an unknown block', { fields: [{ block: 'lot', x: 1, y: 1, width: 10 }] }],
     [
