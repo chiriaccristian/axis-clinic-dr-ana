@@ -117,6 +117,21 @@ describe('App', () => {
     ).toBeTruthy();
   });
 
+  it('reloads the whole app from the agenda when the logo is tapped', async () => {
+    const router = await renderAt('/patients');
+    const logo = within(screen.getByRole('banner')).getByRole('link', {
+      name: /^Cabinet/,
+    });
+    expect(logo.getAttribute('href')).toBe('/');
+    // A real page load, not a move inside the app: the router stays put.
+    // jsdom cannot load pages, so the browser's own step is held back last.
+    const hold = (e: Event) => e.preventDefault();
+    window.addEventListener('click', hold);
+    fireEvent.click(logo);
+    window.removeEventListener('click', hold);
+    expect(router.state.location.pathname).toBe('/patients');
+  });
+
   it('logs out and sends the user to the login page', async () => {
     const router = await renderAt('/patients');
 
