@@ -929,10 +929,10 @@ describe('SettingsPage', () => {
       ).toBeTruthy();
       expect(screen.queryByText('Formulare de consimțământ')).toBeNull();
 
-      fireEvent.click(tab('Formulare'));
-      expect(tab('Formulare').getAttribute('aria-selected')).toBe('true');
+      fireEvent.click(tab('Acte'));
+      expect(tab('Acte').getAttribute('aria-selected')).toBe('true');
       expect(tab('Cabinet').tabIndex).toBe(-1);
-      expect(screen.getByRole('tabpanel', { name: /^Formulare/ })).toBeTruthy();
+      expect(screen.getByRole('tabpanel', { name: /^Acte/ })).toBeTruthy();
       expect(
         await screen.findByText('Nu ai importat încă niciun formular.'),
       ).toBeTruthy();
@@ -940,20 +940,20 @@ describe('SettingsPage', () => {
 
       const list = screen.getByRole('tablist', { name: 'Secțiuni din setări' });
       fireEvent.keyDown(list, { key: 'ArrowRight' });
-      expect(document.activeElement).toBe(tab('E-mailuri'));
+      expect(document.activeElement).toBe(tab('E-mail'));
       expect(
         screen.getByRole('form', { name: 'Emailul de seară' }),
       ).toBeTruthy();
       fireEvent.keyDown(list, { key: 'ArrowDown' });
-      expect(tab('Firmă').getAttribute('aria-selected')).toBe('true');
+      expect(tab('Profil').getAttribute('aria-selected')).toBe('true');
       fireEvent.keyDown(list, { key: 'ArrowRight' });
       expect(tab('Cabinet').getAttribute('aria-selected')).toBe('true');
       fireEvent.keyDown(list, { key: 'ArrowLeft' });
-      expect(tab('Firmă').getAttribute('aria-selected')).toBe('true');
+      expect(tab('Profil').getAttribute('aria-selected')).toBe('true');
       fireEvent.keyDown(list, { key: 'ArrowUp' });
-      expect(tab('E-mailuri').getAttribute('aria-selected')).toBe('true');
+      expect(tab('E-mail').getAttribute('aria-selected')).toBe('true');
       fireEvent.keyDown(list, { key: 'Enter' });
-      expect(tab('E-mailuri').getAttribute('aria-selected')).toBe('true');
+      expect(tab('E-mail').getAttribute('aria-selected')).toBe('true');
     });
 
     it('falls back to the first tab for an unknown one', async () => {

@@ -11,7 +11,7 @@ export function notifyPracticeSaved(profile: PracticeProfile): void {
 }
 
 /**
- * The doctor's name as it appears under the signature (Settings › Firmă),
+ * The doctor's name as it appears under the signature (Settings › Profil),
  * or '' while loading, when unset or when it can't be read. It follows
  * later saves without a reload.
  */
