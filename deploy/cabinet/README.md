@@ -4,10 +4,14 @@ One Cloud Run service runs the practice API (`apps/cabinet-api`) and serves
 the app (`apps/cabinet-app`) from the same address. It is built from
 `deploy/cabinet/Dockerfile` by `.github/workflows/deploy-cabinet-api.yml`:
 
-| Branch    | GitHub environment   | Google Cloud project (proposed) | Address                 |
-| --------- | -------------------- | ------------------------------- | ----------------------- |
-| `develop` | `cabinet-test`       | `drana-cabinet-test`            | `cabinet-test.drana.ro` |
-| `main`    | `cabinet-production` | `drana-cabinet-prod`            | `cabinet.drana.ro`      |
+| Trigger                     | GitHub environment   | Google Cloud project (proposed) | Address                 |
+| --------------------------- | -------------------- | ------------------------------- | ----------------------- |
+| push to `develop`           | `cabinet-test`       | `drana-cabinet-test`            | `cabinet-test.drana.ro` |
+| tag `cabinet-v*`, or `main` | `cabinet-production` | `drana-cabinet-prod`            | `cabinet.drana.ro`      |
+
+Production is released with a tag, so the practice app can go live without
+merging `develop` into `main` (a push to `main` also publishes drana.ro and
+DentaXLab). See "Releasing to production" at the end.
 
 The projects are **separate from DentaXLab**: own database, own keys. Patient
 data is health data (GDPR art. 9), so the test project gets fictional data
@@ -205,7 +209,8 @@ for **Google Cloud Storage** (who opened which file).
 
 GitHub → repository → Settings → Environments → **New environment**
 `cabinet-test` (production: `cabinet-production`; add yourself as **Required
-reviewer** there so each production deploy waits for you). Add these as
+reviewer** there so each production deploy waits for you; if you limit
+**Deployment branches and tags**, allow the tag pattern `cabinet-v*`). Add these as
 **environment variables** (none is a password):
 
 | Variable                    | Value                                                                    |
@@ -270,3 +275,18 @@ the CRM already sends from drana.ro, this is done.
    22:00 e-mail and save. It is kept in the database, not in the repo.
 4. To test the e-mail without waiting: console → Cloud Scheduler →
    `cabinet-digest` → **Force run**. It sends tomorrow's agenda once per day.
+
+## Releasing to production
+
+1. Check the version on `cabinet-test.drana.ro` first.
+2. GitHub → repository → **Releases** → **Draft a new release** →
+   **Choose a tag** → type a new tag such as `cabinet-v1.0.0` → **Target**:
+   `develop` → **Publish release**.
+3. Actions → _Deploy cabinet-api_ → the run waits for your approval of
+   `cabinet-production` → **Review deployments** → **Approve**.
+
+Each later release gets the next tag (`cabinet-v1.0.1`, `cabinet-v1.1.0`).
+To go back, deploy an older tag again: Cloud Run → service `cabinet` →
+**Revisions** → send all traffic to the previous revision. The database
+migrations so far only add tables and columns, so an older revision still
+runs on the newer schema.

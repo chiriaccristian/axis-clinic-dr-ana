@@ -1,7 +1,10 @@
 name: Deploy cabinet-api (API + practice app) to Cloud Run
 
-# develop -> GitHub environment "cabinet-test"
-# main    -> GitHub environment "cabinet-production" (manual approval)
+# develop         -> GitHub environment "cabinet-test"
+# tag cabinet-v*  -> GitHub environment "cabinet-production" (manual approval)
+# main            -> GitHub environment "cabinet-production" (manual approval)
+# The tag lets the practice app reach production on its own, without merging
+# develop into main (which would also publish drana.ro and DentaXLab).
 # Each environment holds the variables of the practice's own Google Cloud
 # project (separate from DentaXLab). Setup steps: deploy/cabinet/README.md
 
@@ -10,6 +13,10 @@ on:
     branches:
       - main
       - develop
+    # Production release of the practice app only. Path filters do not
+    # apply to tag pushes.
+    tags:
+      - 'cabinet-v*'
     paths:
       - 'apps/cabinet-api/**'
       - 'apps/cabinet-app/**'
@@ -27,13 +34,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: deploy-cabinet-${{ github.ref_name }}
+  group: deploy-cabinet-${{ (github.ref_name == 'main' || github.ref_type == 'tag') && 'production' || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'main' && 'cabinet-production' || 'cabinet-test' }}
+    environment: ${{ (github.ref_name == 'main' || github.ref_type == 'tag') && 'cabinet-production' || 'cabinet-test' }}
     env:
       PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
