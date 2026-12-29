@@ -31,8 +31,17 @@ export function CabinetLayout() {
     <div className="min-h-dvh bg-blush pb-[calc(56px+env(safe-area-inset-bottom))] text-ink sm:pb-0">
       <header className="border-b border-line bg-ivory">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          {/* The drana.ro sign without its text; the link is named by its alt. */}
-          <Link to="/" className="flex min-w-0 items-center gap-3">
+          {/*
+            The drana.ro sign without its text; the link is named by its alt.
+            A tap reloads the app from the agenda, with fresh data and the
+            newest version (Cristian, 2026-12-29).
+          */}
+          <Link
+            to="/"
+            reloadDocument
+
+            className="flex min-w-0 items-center gap-3"
+          >
             <img
               src="/logo.svg"
               alt={t('app.name')}
