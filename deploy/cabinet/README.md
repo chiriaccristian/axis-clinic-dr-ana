@@ -286,7 +286,7 @@ the CRM already sends from drana.ro, this is done.
    `cabinet-production` → **Review deployments** → **Approve**.
 
 Each later release gets the next tag (`cabinet-v1.0.1`, `cabinet-v1.1.0`).
-To go back, deploy an older tag again: Cloud Run → service `cabinet` →
+To go back to the previous version: Cloud Run → service `cabinet` →
 **Revisions** → send all traffic to the previous revision. The database
 migrations so far only add tables and columns, so an older revision still
 runs on the newer schema.
