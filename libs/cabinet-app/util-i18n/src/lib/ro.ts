@@ -189,11 +189,18 @@ export const ro = {
   'login.loading': 'Se încarcă butonul Google…',
   'login.unavailable':
     'Butonul Google nu s-a putut încărca. Verifică internetul și reîncarcă pagina.',
+  'login.passkey': 'Amprentă sau Face ID',
+  'login.introPasskey':
+    'Folosește amprenta, Face ID sau contul Google cu care ai acces.',
+  'login.passkeyBusy': 'Se verifică…',
+  'login.or': 'sau',
+  'login.passkeyCancelled':
+    'Verificarea nu s-a făcut. Dacă nu ai activat încă amprenta pe acest dispozitiv, intră cu Google și activeaz-o din Setări › Cabinet.',
   'session.loading': 'Se verifică sesiunea…',
   'session.logout': 'Ieșire',
   'settings.tabs': 'Secțiuni din setări',
   'settings.tab.practice': 'Cabinet',
-  'settings.tab.practiceHint': 'Locații, proceduri',
+  'settings.tab.practiceHint': 'Locații, proceduri, amprentă',
   'settings.tab.forms': 'Formulare',
   'settings.tab.formsHint': 'Consimțăminte, semnătură',
   'settings.tab.emails': 'E-mailuri',
@@ -255,6 +262,27 @@ export const ro = {
   'settings.practice.contactEmail': 'E-mail de contact',
   'settings.practice.signOffName': 'Semnătura din e-mailuri',
   'settings.practice.saved': 'Salvat.',
+  'settings.passkeys.title': 'Amprentă sau Face ID',
+  'settings.passkeys.intro':
+    'Adaugă telefonul sau tableta pe care lucrezi și intri apoi cu amprenta, fața sau codul ecranului, fără Google. Fiecare își adaugă propriile dispozitive, de pe dispozitivul respectiv.',
+  'settings.passkeys.unavailable':
+    'Nu se poate folosi aici: browserul nu are această funcție sau adresa aplicației nu este configurată.',
+  'settings.passkeys.add': 'Adaugă acest dispozitiv',
+  'settings.passkeys.addHint':
+    'După Salvează, telefonul îți cere amprenta sau fața o singură dată.',
+  'settings.passkeys.name': 'Numele dispozitivului',
+  'settings.passkeys.phone': 'Telefon',
+  'settings.passkeys.tablet': 'Tabletă',
+  'settings.passkeys.computer': 'Computer',
+  'settings.passkeys.empty': 'Niciun dispozitiv adăugat.',
+  'settings.passkeys.addedOn': 'Adăugat {date}',
+  'settings.passkeys.usedOn': 'folosit ultima dată {date}',
+  'settings.passkeys.neverUsed': 'nefolosit încă',
+  'settings.passkeys.remove': 'Șterge',
+  'settings.passkeys.removeItem': 'Șterge dispozitivul {name}',
+  'settings.passkeys.confirm': 'Sigur ștergi?',
+  'settings.passkeys.yes': 'Da',
+  'settings.passkeys.no': 'Nu',
   'settings.signature.title': 'Semnătura mea',
   'settings.signature.intro':
     'Semnează o singură dată, în chenar. Semnătura apare pe consimțămintele pe care le confirmi tu, la fiecare document. Doar tu o vezi și o poți schimba.',
@@ -468,5 +496,9 @@ export const ro = {
   'error.consent_not_signed': 'Formularul nu este semnat încă.',
   'error.post_not_signed': 'Fișa post procedură nu este semnată încă.',
   'error.forbidden': 'Nu ai voie să faci asta.',
+  'error.passkey_failed':
+    'Dispozitivul nu a putut fi verificat. Încearcă din nou sau intră cu Google.',
+  'error.passkey_exists': 'Acest dispozitiv este deja adăugat.',
+  'error.passkey_cancelled': 'Verificarea a fost anulată.',
   'error.generic': 'Ceva nu a mers. Încearcă din nou.',
 } as const;

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { authApi } from './auth-api';
+import { passkeysApi } from './passkeys-api';
 
 export type SessionState =
   | { status: 'loading' }
@@ -19,6 +20,8 @@ export interface SessionContextValue {
   state: SessionState;
   /** Exchanges a Google credential for a session. */
   loginWithGoogle: (credential: string) => Promise<SessionUser>;
+  /** Logs in with this device's fingerprint or Face ID. */
+  loginWithPasskey: () => Promise<SessionUser>;
   logout: () => Promise<void>;
 }
 
@@ -52,6 +55,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
+  const loginWithPasskey = useCallback(async () => {
+    const user = await passkeysApi.login();
+    setState({ status: 'authenticated', user });
+    return user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -61,8 +70,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ state, loginWithGoogle, logout }),
-    [state, loginWithGoogle, logout],
+    () => ({ state, loginWithGoogle, loginWithPasskey, logout }),
+    [state, loginWithGoogle, loginWithPasskey, logout],
   );
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

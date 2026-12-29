@@ -20,5 +20,8 @@
   "dependencies": {
     "@org/cabinet-app-data-access": "*",
     "@org/cabinet-app-util-i18n": "*"
+  },
+  "devDependencies": {
+    "@org/cabinet-models": "*"
   }
 }

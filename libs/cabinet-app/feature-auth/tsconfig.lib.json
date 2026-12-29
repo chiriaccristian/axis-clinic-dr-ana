@@ -46,6 +46,9 @@
     },
     {
       "path": "../data-access/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../packages/shared/cabinet-models/tsconfig.lib.json"
     }
   ]
 }
