@@ -372,9 +372,20 @@ describe('ConsentFillPage', () => {
     expect(screen.getByText('Istoric medical')).toBeTruthy();
     expect(screen.getByText(/pagina 2 din 2/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Următorul' })).toBeNull();
-    expect(screen.getAllByText('De completat: Alergii')).toHaveLength(2);
+    // One count only: the page's note, not again by her signature.
+    expect(screen.getAllByText('De completat: Alergii')).toHaveLength(1);
     fireEvent.click(screen.getByLabelText(/Am verificat formularele/));
-    expect(button('Aplică semnătura mea').disabled).toBe(true);
+    // Dimmed but tappable: it marks the missing answer and focuses it.
+    const apply = button('Aplică semnătura mea');
+    expect(apply.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(apply);
+    expect(
+      screen
+        .getByRole('group', { name: /Alergii/ })
+        .getAttribute('aria-invalid'),
+    ).toBe('true');
+    expect(window.document.activeElement).toBe(screen.getByLabelText('DA'));
+    expect(calls.some((c) => c.key.includes('doctor-signature'))).toBe(false);
     fireEvent.click(button('Înapoi'));
     expect(screen.getByText(/pagina 1 din 2/)).toBeTruthy();
     fireEvent.click(button('Următorul'));
@@ -539,6 +550,51 @@ describe('ConsentFillPage', () => {
     ).toBe('Completează acest câmp.');
     fireEvent.change(box, { target: { value: 'Nu' } });
     expect(box.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('Aplică semnătura mea opens the page of a missing answer, then asks for the tick', async () => {
+    const calls = server(
+      newDocument({
+        answers: { nume: 'Popescu Ioana', cod: 'P0042-03', decizie: 'acord' },
+        signatures: [signedPatient],
+      }),
+    );
+    renderIt();
+    await screen.findByText('Toxină botulinică');
+    fireEvent.click(button('Următorul'));
+    fireEvent.click(screen.getByLabelText('NU'));
+    // Only her plan, on page 1, is missing: named here, as it is not above.
+    expect(screen.getByText('De completat: Plan')).toBeTruthy();
+    fireEvent.click(button('Aplică semnătura mea'));
+    expect(screen.getByText(/pagina 1 din 2/)).toBeTruthy();
+    const plan = screen.getByLabelText(/^Plan/);
+    await waitFor(() => expect(window.document.activeElement).toBe(plan));
+    expect(plan.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toMatch(/Am evidențiat/);
+    fireEvent.change(plan, { target: { value: 'Buza superioară, 1 ml' } });
+    fireEvent.blur(plan);
+    expect(plan.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // Back on the last page, a tap without the tick marks the tick.
+    fireEvent.click(button('Următorul'));
+    fireEvent.click(button('Aplică semnătura mea'));
+    const tick = screen.getByLabelText(/Am verificat formularele/);
+    expect(tick.getAttribute('aria-invalid')).toBe('true');
+    expect(window.document.activeElement).toBe(tick);
+    expect(
+      screen.getByText('Bifează confirmarea înainte de a semna.'),
+    ).toBeTruthy();
+    expect(calls.some((c) => c.key.includes('doctor-signature'))).toBe(false);
+    fireEvent.click(tick);
+    expect(tick.getAttribute('aria-invalid')).toBeNull();
+    expect(
+      button('Aplică semnătura mea').getAttribute('aria-disabled'),
+    ).toBeNull();
+    fireEvent.click(button('Aplică semnătura mea'));
+    await waitFor(() =>
+      expect(calls.some((c) => c.key.includes('doctor-signature'))).toBe(true),
+    );
   });
 
   it('counts the missing answers when there are many', async () => {

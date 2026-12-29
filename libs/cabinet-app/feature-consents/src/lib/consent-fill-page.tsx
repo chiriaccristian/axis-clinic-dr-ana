@@ -175,8 +175,26 @@ function ConsentForm({
   // Set when Următorul (or Semnează) is tapped on a page that is not
   // complete: what is missing is highlighted until it is filled in, the
   // same as Salvează on the patient form (Cristian, 2026-12-28).
-  const [reveal, setReveal] = useState(false);
-  const pageRef = useRef<HTMLElement>(null);
+  // 'patient' marks the patient's missing answers on the page; 'doctor'
+  // (from Aplică semnătura mea) marks every missing answer, hers too.
+  const [reveal, setReveal] = useState<'patient' | 'doctor' | null>(null);
+  // The place to bring into view once the page shows it (it may be on
+  // another page, which renders first).
+  const [target, setTarget] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!target) return;
+    const place = rootRef.current?.querySelector<HTMLElement>(
+      `[data-block="${target}"]`,
+    );
+    // An answer gets the cursor; a signature has nothing to type in.
+    const input = place?.querySelector<HTMLElement>('input, textarea');
+    input?.focus({ preventScroll: true });
+    // Centred, so the question and its hint stay in view on the tablet.
+    place?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    setTarget(null);
+  }, [target, page]);
 
   const stage = openStage(document);
   const back = `/patients/${document.patientId}`;
@@ -214,20 +232,43 @@ function ConsentForm({
     .filter((b) => !signedAt(b.id))
     .map((b) => b.id);
   const pageDone = missingOnPage.length === 0 && unsignedOnPage.length === 0;
-  const missingHere = new Set(reveal ? missingOnPage : []);
+  // Every required answer of the step still missing, the doctor's too.
+  const missingStep = missingAnswers(document.body, answers, stage);
+  const missingStepOnPage = missingAnswers(
+    { sections: [current] },
+    answers,
+    stage,
+  );
+  const missingHere = new Set(
+    reveal === 'doctor'
+      ? missingStepOnPage
+      : reveal === 'patient'
+        ? missingOnPage
+        : [],
+  );
+  // On the last page the doctor fills in her part too, so the page's note
+  // counts her answers and matches the count by her signature.
+  const noteMissing = last ? missingStepOnPage : missingOnPage;
 
   /** Highlights what the page still needs and puts the cursor on the first. */
   function showMissing() {
-    setReveal(true);
-    const [first] = [...missingOnPage, ...unsignedOnPage];
-    const place = pageRef.current?.querySelector<HTMLElement>(
-      `[data-block="${first}"]`,
-    );
-    // An answer gets the cursor; a signature has nothing to type in.
-    const input = place?.querySelector<HTMLElement>('input, textarea');
-    input?.focus({ preventScroll: true });
-    // Centred, so the question and its hint stay in view on the tablet.
-    place?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    setReveal('patient');
+    setTarget([...missingOnPage, ...unsignedOnPage][0] ?? null);
+  }
+
+  /**
+   * Aplică semnătura mea with answers missing: marks them all and opens
+   * the page of the first one, with the cursor on it.
+   */
+  function showMissingForDoctor() {
+    const [first] = missingStep;
+    const at = pages.findIndex((s) => s.blocks.some((b) => b.id === first));
+    if (at >= 0 && at !== page) {
+      setPage(at);
+      setError(null);
+    }
+    setReveal('doctor');
+    setTarget(first);
   }
 
   function change(blockId: string, value: string | string[]) {
@@ -291,19 +332,23 @@ function ConsentForm({
   function go(to: number) {
     setPage(to);
     setError(null);
-    setReveal(false);
+    setReveal(null);
     window.scrollTo?.({ top: 0 });
   }
 
-  const missingAll = missingAnswers(document.body, answers, stage).map(
-    (blockId) => labels.get(blockId) ?? blockId,
-  );
+  // Said by her signature only when some are on other pages: the page's
+  // own note already lists the ones above.
+  const missingElsewhere = missingStep.some(
+    (id) => !missingStepOnPage.includes(id),
+  )
+    ? missingStep.map((blockId) => labels.get(blockId) ?? blockId)
+    : [];
   const patientDone = signatureBlocks(document.body)
     .filter((b) => b.stage === stage && b.by === 'patient')
     .every((b) => signedAt(b.id));
 
   return (
-    <div>
+    <div ref={rootRef}>
       <Link
         to={back}
         className="inline-flex min-h-[44px] items-center text-wine underline"
@@ -329,7 +374,6 @@ function ConsentForm({
       )}
 
       <section
-        ref={pageRef}
         aria-labelledby={`s-${current.id}`}
         className="mt-6 space-y-4 rounded-2xl border border-line bg-ivory p-4"
       >
@@ -379,7 +423,7 @@ function ConsentForm({
                   id={block.id}
                   label={block.label}
                   busy={busy}
-                  invalid={reveal}
+                  invalid={reveal !== null}
                   onSign={(image) =>
                     missingOnPage.length > 0
                       ? showMissing()
@@ -406,12 +450,12 @@ function ConsentForm({
             </div>
           );
         })}
-        {missingOnPage.length > 0 && (
+        {noteMissing.length > 0 && (
           <p role="note" className="text-wine">
-            {missingOnPage.length > 3
-              ? t('consents.missingCount', { count: missingOnPage.length })
+            {noteMissing.length > 3
+              ? t('consents.missingCount', { count: noteMissing.length })
               : t('consents.missing', {
-                  fields: missingOnPage
+                  fields: noteMissing
                     .map((id) => labels.get(id) ?? id)
                     .join(', '),
                 })}
@@ -425,11 +469,13 @@ function ConsentForm({
           key={stage}
           isOwner={isOwner}
           patientDone={patientDone}
-          missing={missingAll}
+          missing={missingElsewhere}
+          complete={missingStep.length === 0}
           busy={busy}
           // The last signature also e-mails the copy, which takes a while.
           sending={stage === 'after' && Boolean(document.copyEmail)}
           onSign={signDoctor}
+          onIncomplete={showMissingForDoctor}
         />
       )}
 
@@ -438,11 +484,12 @@ function ConsentForm({
           {errorMessage(error)}
         </p>
       )}
-      {reveal && !pageDone && (
-        <p role="alert" className="mt-4 font-medium text-alert">
-          {t('consents.pageMissing')}
-        </p>
-      )}
+      {reveal !== null &&
+        (reveal === 'doctor' ? missingStepOnPage.length > 0 : !pageDone) && (
+          <p role="alert" className="mt-4 font-medium text-alert">
+            {t('consents.pageMissing')}
+          </p>
+        )}
 
       <nav
         aria-label={t('consents.pages')}
@@ -537,18 +584,45 @@ function DoctorSignature({
   isOwner,
   patientDone,
   missing,
+  complete,
   busy,
   sending,
   onSign,
+  onIncomplete,
 }: {
   isOwner: boolean;
   patientDone: boolean;
+  /** Missing answers to name here: only when some are on other pages. */
   missing: string[];
+  /** Every required answer of the step is given. */
+  complete: boolean;
   busy: boolean;
   sending: boolean;
   onSign: () => void;
+  /** Tapped with answers missing: the form shows them. */
+  onIncomplete: () => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
+  // Tapped without the confirmation ticked: the box is marked.
+  const [askConfirm, setAskConfirm] = useState(false);
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const ready = complete && confirmed;
+  const markConfirm = askConfirm && !confirmed;
+
+  function tap() {
+    if (!complete) return onIncomplete();
+    if (!confirmed) {
+      setAskConfirm(true);
+      confirmRef.current?.focus({ preventScroll: true });
+      confirmRef.current?.scrollIntoView?.({
+        block: 'center',
+        behavior: 'smooth',
+      });
+      return;
+    }
+    onSign();
+  }
+
   return (
     <section
       aria-labelledby="doctor-title"
@@ -572,21 +646,43 @@ function DoctorSignature({
       )}
       {patientDone && isOwner && (
         <>
-          <label className="flex items-start gap-3 text-ink">
-            <input
-              type="checkbox"
-              className="mt-1 size-6 accent-wine"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />
-            {t('consents.confirm')}
-          </label>
+          <div
+            className={
+              markConfirm
+                ? 'rounded-xl border-2 border-alert bg-alert-soft p-3'
+                : ''
+            }
+          >
+            <label
+              className={`flex items-start gap-3 ${markConfirm ? 'text-alert' : 'text-ink'}`}
+            >
+              <input
+                ref={confirmRef}
+                type="checkbox"
+                className="mt-1 size-6 accent-wine"
+                checked={confirmed}
+                aria-invalid={markConfirm ? true : undefined}
+                aria-describedby={markConfirm ? 'missing-confirm' : undefined}
+                onChange={(e) => setConfirmed(e.target.checked)}
+              />
+              {t('consents.confirm')}
+            </label>
+            {markConfirm && (
+              <MissingHint
+                id="missing-confirm"
+                text={t('consents.confirmFirst')}
+              />
+            )}
+          </div>
+          {/* Never disabled for what is missing: a tap shows it. It only
+              looks dimmed until everything is ready. */}
           <button
             type="button"
-            className={primary}
-            disabled={!confirmed || busy || missing.length > 0}
+            className={ready || busy ? primary : `${primary} opacity-60`}
+            disabled={busy}
+            aria-disabled={ready || busy ? undefined : true}
             aria-busy={busy || undefined}
-            onClick={onSign}
+            onClick={tap}
           >
             {busy ? (
               <>
