@@ -29,7 +29,8 @@ export function ProcedurePage() {
   }
 
   const consultationMessage = `Bună ziua! Aș dori să programez o consultație pentru ${procedure.title}.`;
-  const requestConsultation = () => openWhatsApp(consultationMessage);
+  const requestConsultation = () =>
+    openWhatsApp(consultationMessage, 'aesthetics');
 
   const hasPricing = Boolean(procedure.pricing?.length);
   const faq = procedure.faq ?? [];
@@ -166,8 +167,8 @@ export function ProcedurePage() {
           </SectionHeading>
           <p className="max-w-[440px] text-[15px] leading-[1.8] text-[#70656a]">
             Programează o consultație gratuită pentru{' '}
-            {procedure.title.toLowerCase()} și discutăm despre ce ți se
-            potrivește.
+            {procedure.nameInSentence ?? procedure.title.toLowerCase()} și
+            discutăm despre ce ți se potrivește.
           </p>
           <Button className="mt-[25px]" onClick={requestConsultation}>
             Trimite o solicitare

@@ -8,18 +8,38 @@ import {
   navLinks,
   whatsappHref,
 } from '../../content/site-content';
-import { trackBookingConversion } from '../google-tags';
+import { ContactAudience, trackContact } from '../google-tags';
 import { useAnchorOnLoad, useBackToTopHref } from './use-anchor-on-load';
 
 const DEFAULT_WHATSAPP_MESSAGE =
   'Bună ziua! Aș dori să programez o consultație.';
 
-/** Opens WhatsApp with a prepared message and records the booking conversion. */
-export function openWhatsApp(message: string = DEFAULT_WHATSAPP_MESSAGE) {
+/**
+ * Opens WhatsApp with a prepared message. The click is measured for its
+ * audience: a collaboration (`partner`) is never reported as a booking.
+ */
+export function openWhatsApp(
+  message: string = DEFAULT_WHATSAPP_MESSAGE,
+  audience: ContactAudience = 'general',
+) {
   const href = whatsappHref(message);
-  trackBookingConversion('whatsapp', () => {
+  trackContact(audience, 'whatsapp', () => {
     window.location.href = href;
   });
+}
+
+/** Audience of the header button on each part of the site. */
+function headerAudience(current?: NavKey): ContactAudience {
+  switch (current) {
+    case 'aesthetics':
+      return 'aesthetics';
+    case 'surgery':
+      return 'surgery';
+    case 'collaborations':
+      return 'partner';
+    default:
+      return 'general';
+  }
 }
 
 const socialLinkClass =
@@ -86,7 +106,8 @@ export function PageShell({
   children,
 }: PageShellProps) {
   useAnchorOnLoad();
-  const surgery = current === 'surgery';
+  // Collaborations are surgical: they share the surgery identity.
+  const surgery = current === 'surgery' || current === 'collaborations';
   const identity = surgery ? surgicalBrand : brand;
 
   return (
@@ -113,7 +134,9 @@ export function PageShell({
           current: link.id === current,
         }))}
         ctaLabel={ctaLabel}
-        onCtaClick={() => openWhatsApp(whatsappMessage)}
+        onCtaClick={() =>
+          openWhatsApp(whatsappMessage, headerAudience(current))
+        }
         homeHref="/"
       />
       <main id="top">{children}</main>

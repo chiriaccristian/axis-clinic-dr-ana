@@ -48,7 +48,7 @@ export function SiteHeader({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="h-[75px] border-b border-line bg-ivory md:h-[92px]">
+    <header className="relative h-[75px] border-b border-line bg-ivory md:h-[92px]">
       <a
         href={homeHref}
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:bg-ivory focus:p-2 focus:text-wine"
@@ -82,7 +82,7 @@ export function SiteHeader({
           </span>
         </a>
 
-        <div className="flex shrink-0 items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-2 min-[1100px]:hidden">
           <Button
             variant="icon"
             aria-label={menuLabel}
@@ -98,8 +98,9 @@ export function SiteHeader({
           id="site-nav"
           aria-label={menuLabel}
           className={cn(
-            'absolute inset-x-0 top-[109px] z-[5] flex-col items-start gap-8 border-b border-line bg-ivory px-5 py-[23px] text-[12px] text-[#75686d]',
-            'md:static md:z-auto md:flex md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0 lg:gap-4 xl:gap-8',
+            'absolute inset-x-0 top-full z-[5] flex-col items-start gap-8 border-b border-line bg-ivory px-5 py-[23px] text-[14px] text-[#75686d] min-[1100px]:text-[12px]',
+            // The compact menu stays until 1100px, so the brand name is never cut.
+            'min-[1100px]:static min-[1100px]:z-auto min-[1100px]:flex min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:gap-4 min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-0 xl:gap-8',
             menuOpen ? 'flex' : 'hidden',
           )}
         >

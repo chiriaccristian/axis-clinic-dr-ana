@@ -13,6 +13,7 @@ import {
 } from '../content/site-content';
 import { trackEvent } from './google-tags';
 import { PageFooter, PageShell, openWhatsApp } from './layout/page-shell';
+import { PromoSection } from './sections/promo-section';
 import { DoctorPhoto } from './sections/doctor-photo';
 import {
   ClosingBand,
@@ -38,7 +39,7 @@ const LEGACY_PROCEDURES_ID = 'servicii';
 /** Booking: WhatsApp with the aesthetics message, counted per section only. */
 function book(section: string) {
   trackEvent('aesthetics_booking_click', { section, method: 'whatsapp' });
-  openWhatsApp(aesthetics.whatsappMessage);
+  openWhatsApp(aesthetics.whatsappMessage, 'aesthetics');
 }
 
 /** Facial aesthetics page (/estetica-faciala). */
@@ -163,6 +164,11 @@ export function ClinicDesign() {
                   {price ? (
                     <p className="m-0 mt-auto border-t border-line pt-4 font-serif text-[22px] text-ink first-letter:uppercase">
                       {price}
+                      {procedure.priceUnit ? (
+                        <span className="ml-2 font-sans text-[14px] text-muted">
+                          / {procedure.priceUnit}
+                        </span>
+                      ) : null}
                     </p>
                   ) : null}
                   <a
@@ -191,6 +197,9 @@ export function ClinicDesign() {
           </p>
         </Container>
       </section>
+
+      {/* Current campaign, if any (aesthetics only, no pop-up). */}
+      <PromoSection />
 
       <ConcernGrid
         tone="aesthetics"

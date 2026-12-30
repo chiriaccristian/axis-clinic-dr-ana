@@ -10,6 +10,13 @@ import { tracking } from '../content/site-content';
 
 export type BookingMethod = 'whatsapp' | 'phone' | 'email' | 'form';
 
+/**
+ * Who a contact click is for. Patients (`aesthetics`, `surgery`, `general`)
+ * count as a booking start in Google Ads; `partner` (dentists and clinics
+ * asking about a collaboration) never does.
+ */
+export type ContactAudience = 'aesthetics' | 'surgery' | 'general' | 'partner';
+
 type GtagWindow = typeof window & {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
@@ -90,6 +97,7 @@ export function trackBookingConversion(
 
 /** Names of the GA4 events sent from the surgery hub, aesthetics and contact pages. */
 export type SiteEvent =
+  | 'contact_intent'
   | 'omf_consultation_click'
   | 'omf_collaboration_click'
   | 'omf_whatsapp_click'
@@ -121,4 +129,23 @@ export function trackEvent(
     return;
   }
   gtag('event', name, { ...params, send_to: tracking.googleAnalyticsId });
+}
+
+/**
+ * One contact click (WhatsApp, phone, e-mail): a GA4 `contact_intent` event
+ * with the audience and the channel, plus the Ads booking conversion for
+ * patients only. A click is an intent, not a confirmed appointment. `onDone`
+ * always runs, whatever the consent, so the visitor is never blocked.
+ */
+export function trackContact(
+  audience: ContactAudience,
+  method: BookingMethod,
+  onDone?: () => void,
+) {
+  trackEvent('contact_intent', { audience, method });
+  if (audience === 'partner') {
+    onDone?.();
+    return;
+  }
+  trackBookingConversion(method, onDone);
 }

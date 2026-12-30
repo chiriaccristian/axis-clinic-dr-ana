@@ -1,10 +1,6 @@
 import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
-import {
-  paths,
-  surgery,
-  surgeryCollaborationId,
-} from '../../content/site-content';
+import { paths, surgery } from '../../content/site-content';
 import { openWhatsApp } from '../layout/page-shell';
 
 export const surgeryButtonClass =
@@ -84,14 +80,11 @@ export function SurgeryHero({
             <button
               type="button"
               className={surgeryButtonClass}
-              onClick={() => openWhatsApp(whatsappMessage)}
+              onClick={() => openWhatsApp(whatsappMessage, 'surgery')}
             >
               Programează o consultație
             </button>
-            <a
-              href={`${paths.surgery}#${surgeryCollaborationId}`}
-              className={outlineButtonClass}
-            >
+            <a href={paths.collaborations} className={outlineButtonClass}>
               {surgery.dentistsLabel}
             </a>
           </div>

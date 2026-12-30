@@ -3,6 +3,7 @@ import {
   aesthetics,
   aestheticsProcedurePath,
   brand,
+  collaborationsPage,
   contactPage,
   doctor,
   home,
@@ -182,6 +183,18 @@ export function prerenderPages(): PrerenderPage[] {
       title: aboutPage.metaTitle,
       description: aboutPage.metaDescription,
       schemas: [{ '@context': 'https://schema.org', ...physician }],
+    },
+    {
+      path: paths.collaborations,
+      title: collaborationsPage.metaTitle,
+      description: collaborationsPage.metaDescription,
+      schemas: [
+        { '@context': 'https://schema.org', ...physician },
+        breadcrumbs([
+          homeCrumb,
+          { name: 'Colaborări medicale', path: paths.collaborations },
+        ]),
+      ],
     },
     {
       path: paths.contact,

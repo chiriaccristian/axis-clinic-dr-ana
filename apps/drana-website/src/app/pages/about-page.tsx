@@ -4,6 +4,7 @@ import {
   DirectionTone,
   aboutCollaborationId,
   aboutPage,
+  collaborationsPage,
   doctor,
   portraits,
 } from '../../content/site-content';
@@ -278,6 +279,16 @@ export function AboutPage() {
             >
               {collaboration.link.label} <span aria-hidden="true">&nbsp;→</span>
             </Action>
+            <a
+              href={collaborationsPage.moreLink.href}
+              className={cn(
+                'mt-3 flex min-h-[44px] items-center text-[15px] font-semibold text-slate underline-offset-4 hover:underline focus-visible:outline-slate',
+                focusRing,
+              )}
+            >
+              {collaborationsPage.moreLink.label}&nbsp;
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </Container>
       </section>

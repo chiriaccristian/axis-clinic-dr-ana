@@ -20,6 +20,10 @@ export type Procedure = {
   /** Other names patients search for (e.g. „Botox”), used in structured data. */
   alternateNames?: string[];
   pricing: ProcedurePrice[];
+  /** What the lowest price on the card refers to (e.g. „1 zonă”, „0,5 ml”). */
+  priceUnit?: string;
+  /** Name inside a sentence; defaults to the title in lower case. */
+  nameInSentence?: string;
   faq?: ProcedureFaq[];
 };
 
@@ -113,9 +117,9 @@ export const tracking = {
 };
 
 /**
- * Seasonal promotion shown in an auto-opening modal, once per browser session.
- * After `endsAt` the modal is no longer shown; replace or remove this entry for
- * the next campaign (changing `id` also resets who has already seen it).
+ * Seasonal aesthetics promotion, shown as a section of the aesthetics page
+ * only (no pop-up, never on other pages). After `endsAt` it is no longer
+ * shown; replace this entry for the next campaign.
  */
 export const promo = {
   id: 'oferte-decembrie-2026',
@@ -141,6 +145,7 @@ export const paths = {
   contact: '/contact',
   aesthetics: '/estetica-faciala',
   surgery: '/chirurgie-maxilo-faciala',
+  collaborations: '/colaborari-medicale',
 } as const;
 
 export function aestheticsProcedurePath(slug: string) {
@@ -151,12 +156,18 @@ export function surgeryServicePath(slug: string) {
   return `${paths.surgery}/${slug}`;
 }
 
-export type NavKey = 'about' | 'aesthetics' | 'surgery' | 'contact';
+export type NavKey =
+  'about' | 'aesthetics' | 'surgery' | 'collaborations' | 'contact';
 
 export const navLinks: { id: NavKey; label: string; href: string }[] = [
   { id: 'about', label: 'Despre Dr. Ana', href: paths.about },
   { id: 'aesthetics', label: 'Estetică facială', href: paths.aesthetics },
   { id: 'surgery', label: 'Chirurgie maxilo-facială', href: paths.surgery },
+  {
+    id: 'collaborations',
+    label: 'Colaborări medicale',
+    href: paths.collaborations,
+  },
   { id: 'contact', label: 'Contact', href: paths.contact },
 ];
 
@@ -268,7 +279,12 @@ export interface HomeLink {
   /** A page or anchor; without it the link opens WhatsApp with `whatsapp`. */
   href?: string;
   whatsapp?: string;
+  /** Set to `partner` for collaboration messages, which are not bookings. */
+  audience?: 'partner';
 }
+
+/** Anchor of the procedures grid on the aesthetics page. */
+export const aestheticsProceduresId = 'proceduri-estetice';
 
 const bookingWhatsapp = 'Bună ziua! Aș dori să programez o consultație.';
 const collaborationWhatsapp =
@@ -287,6 +303,28 @@ export const home = {
   titleEm: 'Încredere. Continuitate.',
   intro:
     'Chirurgie orală și maxilo-facială, implantologie și estetică facială. Experiență medicală, tratamente personalizate și colaborare interdisciplinară.',
+  /** Shortcuts shown on phones before the portrait, one per audience. */
+  routes: [
+    {
+      tone: 'aesthetics',
+      label: 'Estetică și tarife',
+      href: `${paths.aesthetics}#${aestheticsProceduresId}`,
+    },
+    {
+      tone: 'surgery',
+      label: 'Chirurgie și implantologie',
+      href: paths.surgery,
+    },
+    {
+      tone: 'partner',
+      label: 'Pentru medici și clinici',
+      href: paths.collaborations,
+    },
+  ] as {
+    tone: 'aesthetics' | 'surgery' | 'partner';
+    label: string;
+    href: string;
+  }[],
   photoCaption: {
     name: doctor.fullName,
     title: 'Medic specialist în chirurgie orală și maxilo-facială',
@@ -306,7 +344,11 @@ export const home = {
       id: homeCollaborationId,
       title: 'Pentru medici și clinici',
       text: 'Colaborări în chirurgie orală și maxilo-facială, implantologie și gestionarea cazurilor complexe. Suport chirurgical pentru practica dumneavoastră.',
-      link: { label: 'Discută o colaborare', whatsapp: collaborationWhatsapp },
+      link: {
+        label: 'Discută o colaborare',
+        whatsapp: collaborationWhatsapp,
+        audience: 'partner' as const,
+      },
     },
   ] as { id?: string; title: string; text: string; link: HomeLink }[],
   closing: {
@@ -316,13 +358,11 @@ export const home = {
     secondary: {
       label: 'Discută o colaborare',
       whatsapp: collaborationWhatsapp,
+      audience: 'partner' as const,
     },
     place: 'Galați, România',
   },
 };
-
-/** Anchor of the procedures grid on the aesthetics page. */
-export const aestheticsProceduresId = 'proceduri-estetice';
 
 /**
  * Aesthetics page (/estetica-faciala). Prices, slugs and procedure pages come
@@ -599,10 +639,10 @@ export const surgery = {
       summary:
         'Extracții simple și complexe, molari de minte incluși, chisturi și rezecții apicale.',
       intro:
-        'Intervenții pentru dinții care nu mai pot fi păstrați, pentru molarii de minte rămași în os și pentru leziunile de la rădăcina dinților. Se fac de obicei cu anestezie locală.',
+        'Intervenții pentru dinții care nu mai pot fi păstrați, pentru măselele de minte (molarii de minte) rămase în os și pentru leziunile de la rădăcina dinților. Se fac de obicei cu anestezie locală.',
       items: [
         'Extracții dentare simple și complexe',
-        'Odontectomii simple și complexe (inclusiv molarii de minte incluși)',
+        'Odontectomii simple și complexe: scoaterea chirurgicală a dinților rămași în os, inclusiv a măselelor de minte',
         'Chistectomii',
         'Rezecții apicale',
       ],
@@ -835,6 +875,7 @@ export const aboutPage = {
     link: {
       label: 'Discută o colaborare medicală',
       whatsapp: medicalCollaborationWhatsapp,
+      audience: 'partner' as const,
     },
   },
   closing: {
@@ -844,6 +885,7 @@ export const aboutPage = {
     secondary: {
       label: 'Discută o colaborare',
       whatsapp: medicalCollaborationWhatsapp,
+      audience: 'partner' as const,
     },
     place: 'Galați, România',
   },
@@ -1072,6 +1114,44 @@ export const surgeryHub = {
   },
 };
 
+/** The page for dentists and clinics (/colaborari-medicale), addressed with "dumneavoastră". */
+export const collaborationsPage = {
+  metaTitle:
+    'Colaborări în chirurgie orală și maxilo-facială, Galați | Dr. Ana Gavrilița',
+  metaDescription:
+    'Colaborări chirurgicale pentru medici stomatologi și clinici din Galați: planificarea etapei chirurgicale și continuarea tratamentului la medicul curant.',
+  headerCta: 'Propuneți o colaborare',
+  /** Link to this page from the other pages' collaboration sections. */
+  moreLink: {
+    label: 'Pagina pentru medici și clinici',
+    href: paths.collaborations,
+  },
+  hero: {
+    eyebrow: `${doctor.fullName} · Pentru medici stomatologi și clinici`,
+    title: 'Colaborări chirurgicale',
+    titleEm: 'pentru medici stomatologi și clinici din Galați',
+    intro:
+      'Colaborez cu medici stomatologi și clinici pentru planificarea și realizarea etapei chirurgicale din tratamentul pacienților lor. Stabilim împreună obiectivele, etapele intervenției și modul în care pacientul își continuă tratamentul în cabinetul dumneavoastră.',
+    primary: 'Propuneți o colaborare',
+    email: 'Scrieți-mi pe e-mail',
+    phoneLabel: 'Telefon',
+  },
+  whatsapp:
+    'Bună ziua! Reprezint un cabinet sau o clinică și aș dori să discutăm o posibilă colaborare în chirurgie orală și maxilo-facială.',
+  privacyNote:
+    'Vă rog să nu trimiteți date sau imagini identificabile ale pacienților prin e-mail sau WhatsApp.',
+  services: {
+    title: 'Intervenții chirurgicale',
+    intro: 'Detaliile fiecărei intervenții sunt pe pagina ei.',
+    cta: 'Detalii',
+  },
+  about: {
+    title: 'Despre medic',
+    text: doctor.training,
+    link: { label: 'Experiența profesională', href: paths.about },
+  },
+};
+
 export const contactPage = {
   metaTitle: 'Contact și Programări | Facial Harmony Clinic by Dr. Ana Galați',
   metaDescription:
@@ -1083,6 +1163,9 @@ export const contactPage = {
     tagline: 'Primul pas este o conversație.',
     intro:
       'Pentru consultații de estetică facială, chirurgie orală și maxilo-facială sau colaborări profesionale, alege direcția care te interesează și contactează-ne.',
+    call: 'Sună acum',
+    write: 'Scrie pe WhatsApp',
+    whatsapp: bookingWhatsapp,
   },
   aesthetics: {
     eyebrow: 'Pentru pacienți',
@@ -1149,6 +1232,7 @@ export const contactPage = {
 export const procedures: Procedure[] = [
   {
     slug: 'toxina-botulinica',
+    priceUnit: '1 zonă',
     title: 'Toxină botulinică',
     description:
       'Botox pentru ridurile de expresie de pe frunte, dintre sprâncene și din jurul ochilor, cu păstrarea expresivității naturale a feței.',
@@ -1207,6 +1291,7 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'augmentarea-buzelor',
+    priceUnit: '0,5 ml',
     title: 'Augmentarea buzelor',
     description:
       'Contur, hidratare și volum armonios, adaptate proporțiilor feței pentru un rezultat natural.',
@@ -1252,6 +1337,8 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'sculptra',
+    priceUnit: '1 fiolă',
+    nameInSentence: 'Sculptra',
     title: 'Sculptra — stimularea colagenului',
     description:
       'Stimularea producției proprii de colagen, pentru corectarea progresivă a pierderii de volum și îmbunătățirea aspectului pielii.',
@@ -1289,6 +1376,7 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'remodelare-faciala',
+    priceUnit: '1 ședință',
     title: 'Remodelare și conturare facială',
     description:
       'Remodelare și conturare facială pentru bărbia dublă, cu beneficii pentru fermitatea, hidratarea și aspectul pielii.',
@@ -1331,6 +1419,7 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'mezoterapie',
+    priceUnit: 'față',
     title: 'Mezoterapie facială',
     description:
       'Hidratarea și revitalizarea pielii printr-un tratament injectabil personalizat, pentru un aspect mai luminos și uniform.',
@@ -1372,6 +1461,7 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'biorevitalizare',
+    priceUnit: '1 ședință',
     title: 'Biorevitalizare facială',
     description:
       'Îmbunătățirea hidratării, luminozității și calității pielii, printr-un protocol injectabil adaptat.',
@@ -1408,6 +1498,7 @@ export const procedures: Procedure[] = [
   },
   {
     slug: 'hiperhidroza',
+    priceUnit: 'ambele axile',
     title: 'Tratamentul hiperhidrozei',
     description:
       'Reducerea transpirației excesive localizate, printr-un plan medical adaptat zonei tratate.',
@@ -1416,7 +1507,7 @@ export const procedures: Procedure[] = [
     metaDescription:
       'Tratamentul hiperhidrozei axilare cu toxină botulinică (botox) în Galați, pentru reducerea transpirației excesive printr-un protocol personalizat.',
     intro:
-      'Hiperhidroza poate afecta confortul de zi cu zi și încrederea în sine. Tratamentul cu toxină botulinică poate reduce temporar activitatea glandelor sudoripare din zona tratată.',
+      'Hiperhidroza (transpirația excesivă) poate afecta confortul de zi cu zi și încrederea în sine. Tratamentul cu toxină botulinică poate reduce temporar activitatea glandelor sudoripare din zona tratată.',
     details: [
       'Începem cu o evaluare medicală pentru a stabili dacă tratamentul este potrivit.',
       'Tratamentul prezentat este destinat hiperhidrozei axilare bilaterale.',
