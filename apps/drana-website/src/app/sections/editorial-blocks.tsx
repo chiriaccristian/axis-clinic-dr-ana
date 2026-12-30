@@ -201,17 +201,35 @@ export function DoctorBlock({
   image?: ResponsiveImage;
 }) {
   const t = editorialTones[tone];
+  const landscape = image.orientation === 'landscape';
 
   return (
     <section aria-labelledby={id} className="bg-ivory pb-12 md:pb-16">
-      <Container className="grid items-center gap-8 md:grid-cols-[0.36fr_0.64fr] md:gap-14">
+      <Container
+        className={cn(
+          'grid items-center gap-8 md:gap-14',
+          landscape
+            ? 'md:grid-cols-[0.48fr_0.52fr]'
+            : 'md:grid-cols-[0.36fr_0.64fr]',
+        )}
+      >
         <div
           className={cn(
-            'mx-auto aspect-[2/3] w-full max-w-[360px] md:max-w-none',
+            'mx-auto w-full md:max-w-none',
+            landscape
+              ? 'aspect-[6/5] max-w-[560px]'
+              : 'aspect-[2/3] max-w-[360px]',
             t.photoBg,
           )}
         >
-          <DoctorPhoto image={image} sizes="(max-width: 800px) 100vw, 36vw" />
+          <DoctorPhoto
+            image={image}
+            sizes={
+              landscape
+                ? '(max-width: 800px) 100vw, 48vw'
+                : '(max-width: 800px) 100vw, 36vw'
+            }
+          />
         </div>
         <div>
           <Kicker tone={t.kicker}>{eyebrow}</Kicker>

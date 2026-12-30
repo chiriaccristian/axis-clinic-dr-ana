@@ -67,7 +67,7 @@ export function ClinicDesign() {
       ctaLabel={aesthetics.headerCta}
       whatsappMessage={aesthetics.whatsappMessage}
     >
-      {/* Hero: text left, the home portrait right. */}
+      {/* Hero: text left, Dr. Ana with the syringe right (after the text on phones). */}
       <section className="bg-beige py-10 md:py-14">
         <Container className="grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
           <div>
@@ -113,9 +113,9 @@ export function ClinicDesign() {
               {hero.doctorTitle}
             </p>
           </div>
-          <div className="mx-auto aspect-[2/3] w-full max-w-[380px] bg-blush md:max-w-[420px]">
+          <div className="mx-auto aspect-[4/5] w-full max-w-[440px] bg-blush md:max-w-[420px]">
             <DoctorPhoto
-              image={portraits.doctor}
+              image={portraits.aestheticsHero}
               sizes="(max-width: 800px) 100vw, 40vw"
               priority
             />
@@ -221,6 +221,7 @@ export function ClinicDesign() {
         subtitle={doctor.subtitle}
         paragraphs={doctor.paragraphs}
         link={doctor.link}
+        image={portraits.aestheticsTreatment}
       />
 
       <NumberedSteps
