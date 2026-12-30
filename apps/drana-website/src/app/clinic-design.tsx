@@ -313,7 +313,7 @@ export function ClinicDesign() {
         primary={{ label: closing.primary, onClick: () => book('closing') }}
         place={closing.place}
       />
-      <PageFooter />
+      <PageFooter current="aesthetics" />
     </PageShell>
   );
 }

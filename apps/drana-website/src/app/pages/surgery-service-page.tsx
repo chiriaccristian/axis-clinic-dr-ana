@@ -117,7 +117,7 @@ export function SurgeryServicePage() {
           </div>
         </Container>
       </section>
-      <PageFooter />
+      <PageFooter current="surgery" />
     </PageShell>
   );
 }
