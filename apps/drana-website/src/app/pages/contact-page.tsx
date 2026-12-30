@@ -7,7 +7,12 @@ import {
   phoneHref,
 } from '../../content/site-content';
 import { ContactAudience, trackContact, trackEvent } from '../google-tags';
-import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
+import {
+  PageFooter,
+  PageShell,
+  openWhatsApp,
+  pageInstagramAccounts,
+} from '../layout/page-shell';
 import {
   Kicker,
   editorialTones,
@@ -366,17 +371,20 @@ export function ContactPage() {
           </dl>
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-5 text-[14px] text-muted">
             <span>{general.socialLabel}:</span>
-            <a
-              href={brand.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                contactLink,
-                'inline-flex min-h-[44px] items-center text-wine',
-              )}
-            >
-              Instagram
-            </a>
+            {pageInstagramAccounts('contact').map((account) => (
+              <a
+                key={account.href}
+                href={account.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  contactLink,
+                  'inline-flex min-h-[44px] items-center text-wine',
+                )}
+              >
+                Instagram · {account.label}
+              </a>
+            ))}
             <a
               href={brand.facebook}
               target="_blank"

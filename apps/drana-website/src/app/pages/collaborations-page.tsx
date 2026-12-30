@@ -255,7 +255,7 @@ export function CollaborationsPage() {
           </div>
         </Container>
       </section>
-      <PageFooter />
+      <PageFooter current="collaborations" />
     </PageShell>
   );
 }

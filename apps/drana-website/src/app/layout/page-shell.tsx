@@ -4,6 +4,8 @@ import {
   brand,
   surgicalBrand,
   footer,
+  InstagramAccount,
+  instagramAccounts,
   NavKey,
   navLinks,
   whatsappHref,
@@ -42,32 +44,70 @@ function headerAudience(current?: NavKey): ContactAudience {
   }
 }
 
+/**
+ * Instagram accounts linked from a page: each line of practice points to its
+ * own account, and the shared pages (home, about, contact) show both.
+ */
+export function pageInstagramAccounts(current?: NavKey): InstagramAccount[] {
+  switch (current) {
+    case 'surgery':
+    case 'collaborations':
+      return [instagramAccounts.surgery];
+    case 'aesthetics':
+      return [instagramAccounts.aesthetics];
+    default:
+      return [instagramAccounts.aesthetics, instagramAccounts.surgery];
+  }
+}
+
 const socialLinkClass =
   'inline-flex items-center text-rose transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose';
 
-function SocialLinks() {
+function SocialLinks({ current }: { current?: NavKey }) {
+  const accounts = pageInstagramAccounts(current);
+  const labelled = accounts.length > 1;
   return (
-    <>
-      <a
-        href={brand.instagram}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Vezi ${brand.fullName} pe Instagram`}
-        className={socialLinkClass}
-      >
-        <svg
-          aria-hidden="true"
-          className="h-7 w-7 text-topbar md:h-6 md:w-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
+    <span className="inline-flex items-center whitespace-nowrap">
+      {accounts.map((account, index) => (
+        <a
+          key={account.href}
+          href={account.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Vezi pe Instagram: ${account.label}`}
+          className={`${index > 0 ? 'ml-3 ' : ''}${
+            labelled ? 'flex-col gap-0.5 md:flex-row md:gap-1.5 ' : ''
+          }${socialLinkClass}`}
         >
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-        </svg>
-      </a>
+          <svg
+            aria-hidden="true"
+            className={
+              labelled
+                ? 'h-5 w-5 text-topbar md:h-[18px] md:w-[18px]'
+                : 'h-7 w-7 text-topbar md:h-6 md:w-6'
+            }
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle
+              cx="17.5"
+              cy="6.5"
+              r="1"
+              fill="currentColor"
+              stroke="none"
+            />
+          </svg>
+          {labelled ? (
+            <span className="text-[8px] leading-none tracking-[0.08em] text-topbar md:text-[10px] md:tracking-[0.12em]">
+              {account.label}
+            </span>
+          ) : null}
+        </a>
+      ))}
       <a
         href={brand.facebook}
         target="_blank"
@@ -84,7 +124,7 @@ function SocialLinks() {
           <path d="M13.5 21v-8h2.75l.42-3h-3.17V8.08c0-.87.24-1.46 1.5-1.46h1.8V3.94c-.31-.04-1.38-.14-2.63-.14-2.6 0-4.38 1.59-4.38 4.51V10H7v3h2.79v8h3.71Z" />
         </svg>
       </a>
-    </>
+    </span>
   );
 }
 
@@ -121,7 +161,7 @@ export function PageShell({
             </span>
           </>
         }
-        right={<SocialLinks />}
+        right={<SocialLinks current={current} />}
       />
       <SiteHeader
         logoSrc={identity.logoSrc}
@@ -145,8 +185,9 @@ export function PageShell({
 }
 
 /** Site footer on its own band, for pages that do not end with the contact section. */
-export function PageFooter() {
+export function PageFooter({ current }: { current?: NavKey }) {
   const backToTopHref = useBackToTopHref();
+  const accounts = pageInstagramAccounts(current);
   return (
     <div className="bg-ivory">
       <Container>
@@ -154,7 +195,8 @@ export function PageFooter() {
           copyright={footer.copyright}
           backToTopLabel={footer.backToTopLabel}
           backToTopHref={backToTopHref}
-          instagramHref={brand.instagram}
+          instagramHref={accounts[0].href}
+          instagramLinks={accounts.length > 1 ? accounts : undefined}
           facebookHref={brand.facebook}
           legalName={footer.legalName}
           vatId={footer.vatId}
