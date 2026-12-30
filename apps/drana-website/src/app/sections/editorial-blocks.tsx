@@ -201,17 +201,38 @@ export function DoctorBlock({
   image?: ResponsiveImage;
 }) {
   const t = editorialTones[tone];
+  const orientation = image.orientation ?? 'portrait';
+  const layout = {
+    portrait: {
+      grid: 'md:grid-cols-[0.36fr_0.64fr]',
+      frame: 'aspect-[2/3] max-w-[360px]',
+      sizes: '(max-width: 800px) 100vw, 36vw',
+    },
+    square: {
+      grid: 'md:grid-cols-[0.42fr_0.58fr]',
+      frame: 'aspect-square max-w-[480px]',
+      sizes: '(max-width: 800px) 100vw, 42vw',
+    },
+    landscape: {
+      grid: 'md:grid-cols-[0.48fr_0.52fr]',
+      frame: 'aspect-[6/5] max-w-[560px]',
+      sizes: '(max-width: 800px) 100vw, 48vw',
+    },
+  }[orientation];
 
   return (
     <section aria-labelledby={id} className="bg-ivory pb-12 md:pb-16">
-      <Container className="grid items-center gap-8 md:grid-cols-[0.36fr_0.64fr] md:gap-14">
+      <Container
+        className={cn('grid items-center gap-8 md:gap-14', layout.grid)}
+      >
         <div
           className={cn(
-            'mx-auto aspect-[2/3] w-full max-w-[360px] md:max-w-none',
+            'mx-auto w-full md:max-w-none',
+            layout.frame,
             t.photoBg,
           )}
         >
-          <DoctorPhoto image={image} sizes="(max-width: 800px) 100vw, 36vw" />
+          <DoctorPhoto image={image} sizes={layout.sizes} />
         </div>
         <div>
           <Kicker tone={t.kicker}>{eyebrow}</Kicker>

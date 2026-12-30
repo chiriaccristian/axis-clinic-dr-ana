@@ -209,6 +209,8 @@ export interface ResponsiveImage {
   positionClass: string;
   /** Alternative text when it differs from the default portrait description. */
   alt?: string;
+  /** Frame shape where a block adapts to it (default portrait 2:3). */
+  orientation?: 'portrait' | 'landscape' | 'square';
 }
 
 export const portraits = {
@@ -227,6 +229,25 @@ export const portraits = {
     width: 768,
     height: 1159,
     positionClass: 'object-[center_12%]',
+  },
+  /** Dr. Ana preparing a syringe (aesthetics hero, first photo on the page). */
+  aestheticsHero: {
+    base: '/dr-ana-estetica-seringa',
+    widths: [480, 768, 1052],
+    width: 768,
+    height: 968,
+    positionClass: 'object-[60%_center]',
+    alt: 'Dr. Ana Gavrilița pregătind o seringă pentru un tratament de estetică facială',
+  },
+  /** Dr. Ana during an injectable treatment (aesthetics doctor block). */
+  aestheticsTreatment: {
+    base: '/dr-ana-estetica-tratament',
+    widths: [480, 768, 886],
+    width: 768,
+    height: 768,
+    positionClass: 'object-center',
+    alt: 'Dr. Ana Gavrilița în timpul unui tratament injectabil de estetică facială',
+    orientation: 'square',
   },
   /** Dr. Ana during an oral surgery procedure (surgery hub doctor block). */
   surgery: {
