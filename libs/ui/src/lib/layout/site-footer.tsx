@@ -3,6 +3,8 @@ export interface SiteFooterProps {
   backToTopLabel: string;
   backToTopHref?: string;
   instagramHref?: string;
+  /** Several labelled Instagram accounts; shown instead of `instagramHref`. */
+  instagramLinks?: { href: string; label: string }[];
   facebookHref?: string;
   privacyHref?: string;
   termsHref?: string;
@@ -30,7 +32,12 @@ function InstagramIcon() {
 
 function FacebookIcon() {
   return (
-    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
       <path d="M13.5 21v-8h2.75l.42-3h-3.17V8.08c0-.87.24-1.46 1.5-1.46h1.8V3.94c-.31-.04-1.38-.14-2.63-.14-2.6 0-4.38 1.59-4.38 4.51V10H7v3h2.79v8h3.71Z" />
     </svg>
   );
@@ -41,6 +48,7 @@ export function SiteFooter({
   backToTopLabel,
   backToTopHref = '#top',
   instagramHref,
+  instagramLinks,
   facebookHref,
   privacyHref = '/politica-de-confidentialitate',
   termsHref = '/termeni-si-conditii',
@@ -77,18 +85,32 @@ export function SiteFooter({
             Setări cookie-uri
           </button>
         </span>
-        {instagramHref && (
-          <a
-            href={instagramHref}
-            aria-label="Urmărește-ne pe Instagram"
-            className="flex items-center gap-2 text-wine transition-opacity hover:opacity-70 md:inline-flex"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <InstagramIcon />
-            <span>Instagram</span>
-          </a>
-        )}
+        {instagramLinks && instagramLinks.length > 0
+          ? instagramLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-label={`Urmărește-ne pe Instagram: ${link.label}`}
+                className="flex items-center gap-2 text-wine transition-opacity hover:opacity-70 md:inline-flex"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <InstagramIcon />
+                <span>Instagram · {link.label}</span>
+              </a>
+            ))
+          : instagramHref && (
+              <a
+                href={instagramHref}
+                aria-label="Urmărește-ne pe Instagram"
+                className="flex items-center gap-2 text-wine transition-opacity hover:opacity-70 md:inline-flex"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <InstagramIcon />
+                <span>Instagram</span>
+              </a>
+            )}
         {facebookHref && (
           <a
             href={facebookHref}
