@@ -24,6 +24,11 @@ export interface PrerenderPage {
   title: string;
   description: string;
   schemas: object[];
+  /**
+   * Last real change of the page content (YYYY-MM-DD), for the sitemap.
+   * Left out when unknown: the sitemap then carries no lastmod for it.
+   */
+  lastModified?: string;
 }
 
 const clinicAddress = {
@@ -34,16 +39,13 @@ const clinicAddress = {
   addressCountry: 'RO',
 };
 
-const clinic = {
-  '@type': 'MedicalClinic',
-  name: brand.fullName,
-  url: `${siteUrl}/`,
-  telephone: brand.phone,
-  address: clinicAddress,
-};
+/** Same id as the Physician in index.html, so every page points to one doctor. */
+const physicianId = `${siteUrl}${paths.about}#medic`;
+const physicianRef = { '@id': physicianId };
 
 const physician = {
   '@type': 'Physician',
+  '@id': physicianId,
   name: doctor.fullName,
   jobTitle: doctor.title,
   url: `${siteUrl}${paths.about}`,
@@ -54,6 +56,67 @@ const physician = {
     addressCountry: 'RO',
   },
 };
+
+/**
+ * The aesthetics practice, the only line with a known address (the clinic
+ * where the aesthetic consultations take place). Surgery is done in partner
+ * clinics and declares no address.
+ */
+const aestheticsClinicId = `${siteUrl}${paths.aesthetics}#clinica`;
+
+/** Short form, as the provider of each aesthetic procedure. */
+const aestheticsClinicSummary = {
+  '@type': 'MedicalClinic',
+  '@id': aestheticsClinicId,
+  name: brand.fullName,
+  url: `${siteUrl}${paths.aesthetics}`,
+  telephone: brand.phone,
+  address: clinicAddress,
+};
+
+const aestheticsClinic = {
+  '@context': 'https://schema.org',
+  ...aestheticsClinicSummary,
+  email: brand.email,
+  hasMap: brand.mapsHref,
+  employee: physicianRef,
+  availableService: procedures.map((procedure) => ({
+    '@type': 'MedicalProcedure',
+    name: procedure.title,
+    url: `${siteUrl}${aestheticsProcedurePath(procedure.slug)}`,
+  })),
+};
+
+/** The procedure as a medical topic, and who offers it, as two objects. */
+function procedureSchemas(
+  name: string,
+  description: string,
+  howPerformed: string,
+  url: string,
+  provider: object,
+  alternateName?: string[],
+): object[] {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MedicalProcedure',
+      name,
+      ...(alternateName?.length ? { alternateName } : {}),
+      description,
+      url,
+      howPerformed,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name,
+      serviceType: name,
+      url,
+      provider,
+      areaServed: { '@type': 'City', name: brand.city },
+    },
+  ];
+}
 
 function faqSchema(faq: ProcedureFaq[] | undefined): object[] {
   if (!faq?.length) {
@@ -106,6 +169,7 @@ export function prerenderPages(): PrerenderPage[] {
       title: aesthetics.metaTitle,
       description: aesthetics.metaDescription,
       schemas: [
+        aestheticsClinic,
         ...faqSchema(aesthetics.faq.items),
         breadcrumbs([homeCrumb, aestheticsCrumb]),
       ],
@@ -117,18 +181,14 @@ export function prerenderPages(): PrerenderPage[] {
         title: procedure.metaTitle,
         description: procedure.metaDescription,
         schemas: [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'MedicalProcedure',
-            name: `${procedure.title} în ${brand.city}`,
-            ...(procedure.alternateNames?.length
-              ? { alternateName: procedure.alternateNames }
-              : {}),
-            description: procedure.metaDescription,
-            url: `${siteUrl}${path}`,
-            howPerformed: procedure.intro,
-            provider: clinic,
-          },
+          ...procedureSchemas(
+            `${procedure.title} în ${brand.city}`,
+            procedure.metaDescription,
+            procedure.intro,
+            `${siteUrl}${path}`,
+            aestheticsClinicSummary,
+            procedure.alternateNames,
+          ),
           ...faqSchema(procedure.faq),
           breadcrumbs([
             homeCrumb,
@@ -146,7 +206,6 @@ export function prerenderPages(): PrerenderPage[] {
         {
           '@context': 'https://schema.org',
           ...physician,
-          medicalSpecialty: 'Chirurgie orală și maxilo-facială',
           availableService: surgery.services.map((service) => ({
             '@type': 'MedicalProcedure',
             name: service.title,
@@ -164,15 +223,13 @@ export function prerenderPages(): PrerenderPage[] {
         title: service.metaTitle,
         description: service.metaDescription,
         schemas: [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'MedicalProcedure',
-            name: `${service.title} în ${brand.city}`,
-            description: service.metaDescription,
-            url: `${siteUrl}${path}`,
-            howPerformed: service.intro,
-            provider: physician,
-          },
+          ...procedureSchemas(
+            `${service.title} în ${brand.city}`,
+            service.metaDescription,
+            service.intro,
+            `${siteUrl}${path}`,
+            physician,
+          ),
           ...faqSchema(service.faq),
           breadcrumbs([homeCrumb, surgeryCrumb, { name: service.title, path }]),
         ],
@@ -200,18 +257,20 @@ export function prerenderPages(): PrerenderPage[] {
       path: paths.contact,
       title: contactPage.metaTitle,
       description: contactPage.metaDescription,
-      schemas: [],
+      schemas: [aestheticsClinic],
     },
     {
       path: '/politica-de-confidentialitate',
       title: `Politica de confidențialitate | ${brand.fullName}`,
-      description: aesthetics.metaDescription,
+      description:
+        'Cum sunt folosite datele trimise prin drana.ro, ce cookie-uri folosește site-ul, cum îți schimbi preferințele și cum contactezi operatorul datelor.',
       schemas: [],
     },
     {
       path: '/termeni-si-conditii',
       title: `Termeni și condiții | ${brand.fullName}`,
-      description: aesthetics.metaDescription,
+      description:
+        'Condițiile de utilizare a site-ului drana.ro, cum funcționează solicitările de programare și datele operatorului site-ului.',
       schemas: [],
     },
   ];

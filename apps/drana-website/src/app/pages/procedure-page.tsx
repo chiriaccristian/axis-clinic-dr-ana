@@ -12,6 +12,7 @@ import {
 import {
   aestheticsProceduresId,
   brand,
+  doctor,
   footer,
   paths,
   procedures,
@@ -63,6 +64,19 @@ export function ProcedurePage() {
               Înapoi la toate procedurile
             </TextLink>
           </div>
+          <p className="m-0 mt-8 max-w-[640px] border-t border-line pt-4 text-[14px] leading-[1.6] text-muted">
+            {doctor.byline}{' '}
+            <strong className="font-semibold text-ink">
+              {doctor.fullName}
+            </strong>
+            , {doctor.title.toLowerCase()}.{' '}
+            <a
+              href={paths.about}
+              className="whitespace-nowrap text-wine underline underline-offset-4 hover:no-underline"
+            >
+              {doctor.profileLink}
+            </a>
+          </p>
         </Container>
       </Section>
 

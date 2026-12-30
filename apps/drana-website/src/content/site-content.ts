@@ -175,6 +175,9 @@ export const doctor = {
   name: 'Dr. Ana',
   fullName: 'Dr. Ana Gavrilița',
   title: 'Medic specialist chirurgie orală și maxilo-facială',
+  /** Line under the intro of every procedure and service page. */
+  byline: 'Consultația și tratamentul sunt efectuate de',
+  profileLink: 'Experiența profesională',
   training:
     'Experiență clinică și chirurgicală formată în spitalele universitare din Chişinău, Galați și Iași, precum și în practica privată de chirurgie orală și implantologie.',
 };
@@ -1381,7 +1384,7 @@ export const procedures: Procedure[] = [
     description:
       'Remodelare și conturare facială pentru bărbia dublă, cu beneficii pentru fermitatea, hidratarea și aspectul pielii.',
     metaTitle:
-      'Remodelare facială cu CELLBOOSTER Shape în Galați | Facial Harmony Clinic by Dr. Ana',
+      'Remodelare facială în Galați | Facial Harmony Clinic by Dr. Ana',
     metaDescription:
       'Remodelare și conturare facială pentru bărbia dublă cu CELLBOOSTER Shape, în Galați, printr-un protocol personalizat.',
     product: 'Suisselle CELLBOOSTER® Shape',

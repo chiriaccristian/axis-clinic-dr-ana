@@ -10,6 +10,7 @@ interface PrerenderPage {
   title: string;
   description: string;
   schemas: object[];
+  lastModified?: string;
 }
 
 interface ServerEntry {
@@ -101,16 +102,15 @@ function injectAppHtml(html: string, appHtml: string) {
   );
 }
 
-function buildSitemap(
-  pages: PrerenderPage[],
-  siteUrl: string,
-  lastmod: string,
-) {
+/** lastmod only where the page states its last real change (not the build date). */
+function buildSitemap(pages: PrerenderPage[], siteUrl: string) {
   const urls = pages
-    .map(
-      (page) =>
-        `  <url>\n    <loc>${canonicalUrl(siteUrl, page.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
-    )
+    .map((page) => {
+      const lastmod = page.lastModified
+        ? `\n    <lastmod>${page.lastModified}</lastmod>`
+        : '';
+      return `  <url>\n    <loc>${canonicalUrl(siteUrl, page.path)}</loc>${lastmod}\n  </url>`;
+    })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -170,10 +170,9 @@ export function prerenderPlugin(): Plugin {
           await writeFile(file, html);
         }
 
-        const lastmod = new Date().toISOString().slice(0, 10);
         await writeFile(
           join(distDir, 'sitemap.xml'),
-          buildSitemap(pages, entry.siteUrl, lastmod),
+          buildSitemap(pages, entry.siteUrl),
         );
 
         this.info(`pre-randate ${pages.length} pagini`);

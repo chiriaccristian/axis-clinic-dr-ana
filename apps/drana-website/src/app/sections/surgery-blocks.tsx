@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
-import { paths, surgery } from '../../content/site-content';
+import { doctor, paths, surgery } from '../../content/site-content';
 import { openWhatsApp } from '../layout/page-shell';
 
 export const surgeryButtonClass =
@@ -88,6 +88,19 @@ export function SurgeryHero({
               {surgery.dentistsLabel}
             </a>
           </div>
+          <p className="m-0 mt-6 max-w-[60ch] border-t border-[#c3cdd7] pt-4 text-[14px] leading-[1.6] text-slate-text">
+            {doctor.byline}{' '}
+            <strong className="font-semibold text-[#2c3743]">
+              {doctor.fullName}
+            </strong>
+            , {doctor.title.toLowerCase()}.{' '}
+            <a
+              href={paths.about}
+              className="whitespace-nowrap text-[#2c3743] underline underline-offset-4 hover:no-underline"
+            >
+              {doctor.profileLink}
+            </a>
+          </p>
         </div>
         <ul className="m-0 grid list-none gap-2.5 p-0 text-[14px] text-slate">
           {surgery.facts.map((fact) => (
