@@ -11,7 +11,7 @@ export function DisplayHeading({ children, className }: HeadingProps) {
   return (
     <h1
       className={cn(
-        'my-[28px] font-serif text-[66px] leading-[0.9] font-normal tracking-[-0.065em] text-wine md:text-[clamp(58px,7.6vw,104px)]',
+        'my-[28px] font-serif text-[clamp(44px,15vw,66px)] leading-[0.9] break-words font-normal tracking-[-0.065em] text-wine md:text-[clamp(58px,7.6vw,104px)]',
         '[&_em]:text-accent',
         className,
       )}

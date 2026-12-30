@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
-import { brand, contactPage } from '../../content/site-content';
+import { brand, contactPage, phoneHref } from '../../content/site-content';
 import { trackBookingConversion, trackEvent } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
@@ -11,7 +11,6 @@ import {
 } from '../sections/editorial-blocks';
 import { buttonBase, buttonStyles, focusRing } from '../sections/page-action';
 
-const phoneHref = `tel:${brand.phone.replace(/\s/g, '')}`;
 const emailHref = `mailto:${brand.email}`;
 const aestheticsTone = editorialTones.aesthetics;
 
@@ -260,7 +259,7 @@ export function ContactPage() {
                 </a>
                 <br />
                 <a
-                  href={phoneHref}
+                  href={phoneHref()}
                   className={cn(contactLink, 'whitespace-nowrap text-wine')}
                   onClick={trackPhone}
                 >
@@ -297,7 +296,7 @@ export function ContactPage() {
               </dt>
               <dd className="m-0 mt-1.5 text-[16px]">
                 <a
-                  href={phoneHref}
+                  href={phoneHref()}
                   className={cn(contactLink, 'whitespace-nowrap text-ink')}
                   onClick={trackPhone}
                 >

@@ -66,7 +66,7 @@ function Door({ direction }: { direction: Direction }) {
       {/* On desktop mt-auto keeps both doors' buttons on the same line. */}
       <span
         className={cn(
-          'mt-2 inline-flex min-h-[46px] items-center self-start px-[22px] py-[13px] text-[12px] transition-colors md:mt-auto',
+          'mt-2 inline-flex min-h-[46px] items-center self-start px-[22px] py-[13px] text-[14px] transition-colors md:mt-auto',
           tone.cta,
         )}
       >

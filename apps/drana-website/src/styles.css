@@ -5,6 +5,11 @@
 /* Tailwind scans the shared UI library for class names as well. */
 @source '../../../libs/ui/src';
 
+/* Main buttons of the public site read at 14px (the shared default is 12px). */
+:root {
+  --ui-button-text: 14px;
+}
+
 /* Colours of the two lines of work on the home page and the surgery pages.
    Aesthetics keeps the clinic palette; surgery uses a light blue-grey family. */
 @theme {

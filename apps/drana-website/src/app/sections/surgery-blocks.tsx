@@ -1,13 +1,17 @@
 import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
-import { paths, surgery } from '../../content/site-content';
+import {
+  paths,
+  surgery,
+  surgeryCollaborationId,
+} from '../../content/site-content';
 import { openWhatsApp } from '../layout/page-shell';
 
 export const surgeryButtonClass =
-  'inline-flex cursor-pointer items-center border-0 bg-slate px-[22px] py-[15px] text-[12px] text-white no-underline transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
+  'inline-flex cursor-pointer items-center border-0 bg-slate px-[22px] py-[15px] text-[14px] text-white no-underline transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
 
 const outlineButtonClass =
-  'inline-flex items-center border border-slate px-[22px] py-[14px] text-[12px] text-slate no-underline hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
+  'inline-flex items-center border border-slate px-[22px] py-[14px] text-[14px] text-slate no-underline hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
 
 export interface Crumb {
   label: string;
@@ -85,7 +89,7 @@ export function SurgeryHero({
               Programează o consultație
             </button>
             <a
-              href={`${paths.surgery}#colaborare`}
+              href={`${paths.surgery}#${surgeryCollaborationId}`}
               className={outlineButtonClass}
             >
               {surgery.dentistsLabel}

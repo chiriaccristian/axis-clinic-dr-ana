@@ -65,7 +65,7 @@ export function SiteHeader({
           <span className="min-w-0">
             <strong
               className={cn(
-                'block truncate text-[11px] tracking-[0.12em] uppercase md:text-[15px] md:tracking-[0.18em]',
+                'block truncate text-[11px] tracking-[0.12em] uppercase md:text-[12px] md:tracking-[0.08em] lg:text-[13px] lg:tracking-[0.12em] xl:text-[15px] xl:tracking-[0.18em]',
                 nameClassName,
               )}
             >
@@ -73,7 +73,7 @@ export function SiteHeader({
             </strong>{' '}
             <small
               className={cn(
-                'mt-1 block truncate text-[7px] tracking-[0.18em] uppercase md:text-[8px] md:tracking-[0.26em]',
+                'mt-1 block truncate text-[7px] tracking-[0.18em] uppercase md:text-[8px] md:tracking-[0.14em] lg:tracking-[0.2em] xl:tracking-[0.26em]',
                 subtitleClassName,
               )}
             >
@@ -99,7 +99,7 @@ export function SiteHeader({
           aria-label={menuLabel}
           className={cn(
             'absolute inset-x-0 top-[109px] z-[5] flex-col items-start gap-8 border-b border-line bg-ivory px-5 py-[23px] text-[12px] text-[#75686d]',
-            'md:static md:z-auto md:flex md:flex-row md:items-center md:gap-5 md:border-0 md:bg-transparent md:p-0 lg:gap-8',
+            'md:static md:z-auto md:flex md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0 lg:gap-4 xl:gap-8',
             menuOpen ? 'flex' : 'hidden',
           )}
         >
@@ -119,7 +119,7 @@ export function SiteHeader({
           ))}
           <Button
             variant="nav"
-            className="whitespace-nowrap"
+            className="whitespace-nowrap md:px-3.5 lg:px-5"
             onClick={onCtaClick}
           >
             {ctaLabel}
