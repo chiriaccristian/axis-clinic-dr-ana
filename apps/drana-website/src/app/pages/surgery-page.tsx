@@ -1,6 +1,7 @@
 import { Container, cn } from '@org/ui';
 import {
   brand,
+  collaborationsPage,
   doctor,
   paths,
   portraits,
@@ -9,7 +10,7 @@ import {
   surgeryHub,
   surgeryServicePath,
 } from '../../content/site-content';
-import { SiteEvent, trackBookingConversion, trackEvent } from '../google-tags';
+import { SiteEvent, trackContact, trackEvent } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
   ClosingBand,
@@ -41,14 +42,14 @@ const surgeryButtons = {
 function bookConsultation(section: string) {
   trackEvent('omf_consultation_click', { section, method: 'whatsapp' });
   trackEvent('omf_whatsapp_click', { section, audience: 'patient' });
-  openWhatsApp(surgery.whatsappMessage);
+  openWhatsApp(surgery.whatsappMessage, 'surgery');
 }
 
 /** Dentists and clinics: WhatsApp with the collaboration message. */
 function discussCollaboration(section: string) {
   trackEvent('omf_collaboration_click', { section, method: 'whatsapp' });
   trackEvent('omf_whatsapp_click', { section, audience: 'partner' });
-  openWhatsApp(surgeryHub.collaboration.whatsapp);
+  openWhatsApp(surgeryHub.collaboration.whatsapp, 'partner');
 }
 
 function track(name: SiteEvent, params: Record<string, string>) {
@@ -227,7 +228,7 @@ export function SurgeryPage() {
                 className={cn(buttonBase, surgeryButtons.outline)}
                 onClick={() => {
                   trackEvent('omf_email_click', { section: 'collaboration' });
-                  trackBookingConversion('email');
+                  trackContact('partner', 'email');
                 }}
               >
                 {collaboration.secondary}
@@ -239,6 +240,13 @@ export function SurgeryPage() {
             <p className="m-0 mt-4 max-w-[52ch] text-[13px] leading-[1.6] text-slate-muted">
               {collaboration.note}
             </p>
+            <a
+              href={collaborationsPage.moreLink.href}
+              className={cn(textLink, 'font-semibold')}
+            >
+              {collaborationsPage.moreLink.label}&nbsp;
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
           <div>
             <h3 className="m-0 font-serif text-[22px] font-normal">

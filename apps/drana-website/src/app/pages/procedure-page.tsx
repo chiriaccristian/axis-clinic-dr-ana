@@ -12,6 +12,7 @@ import {
 import {
   aestheticsProceduresId,
   brand,
+  doctor,
   footer,
   paths,
   procedures,
@@ -29,7 +30,8 @@ export function ProcedurePage() {
   }
 
   const consultationMessage = `Bună ziua! Aș dori să programez o consultație pentru ${procedure.title}.`;
-  const requestConsultation = () => openWhatsApp(consultationMessage);
+  const requestConsultation = () =>
+    openWhatsApp(consultationMessage, 'aesthetics');
 
   const hasPricing = Boolean(procedure.pricing?.length);
   const faq = procedure.faq ?? [];
@@ -62,6 +64,19 @@ export function ProcedurePage() {
               Înapoi la toate procedurile
             </TextLink>
           </div>
+          <p className="m-0 mt-8 max-w-[640px] border-t border-line pt-4 text-[14px] leading-[1.6] text-muted">
+            {doctor.byline}{' '}
+            <strong className="font-semibold text-ink">
+              {doctor.fullName}
+            </strong>
+            , {doctor.title.toLowerCase()}.{' '}
+            <a
+              href={paths.about}
+              className="whitespace-nowrap text-wine underline underline-offset-4 hover:no-underline"
+            >
+              {doctor.profileLink}
+            </a>
+          </p>
         </Container>
       </Section>
 
@@ -166,8 +181,8 @@ export function ProcedurePage() {
           </SectionHeading>
           <p className="max-w-[440px] text-[15px] leading-[1.8] text-[#70656a]">
             Programează o consultație gratuită pentru{' '}
-            {procedure.title.toLowerCase()} și discutăm despre ce ți se
-            potrivește.
+            {procedure.nameInSentence ?? procedure.title.toLowerCase()} și
+            discutăm despre ce ți se potrivește.
           </p>
           <Button className="mt-[25px]" onClick={requestConsultation}>
             Trimite o solicitare

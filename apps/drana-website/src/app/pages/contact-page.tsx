@@ -1,7 +1,12 @@
 import { ReactNode } from 'react';
 import { Container, cn } from '@org/ui';
-import { brand, contactPage, phoneHref } from '../../content/site-content';
-import { trackBookingConversion, trackEvent } from '../google-tags';
+import {
+  brand,
+  collaborationsPage,
+  contactPage,
+  phoneHref,
+} from '../../content/site-content';
+import { ContactAudience, trackContact, trackEvent } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
   Kicker,
@@ -132,22 +137,29 @@ function ContactCard({
 }
 
 /** Opens WhatsApp; the event carries no hint of the medical direction. */
-function whatsapp(message: string, professional = false) {
+function whatsapp(message: string, audience: ContactAudience) {
   trackEvent(
-    professional ? 'contact_professional_click' : 'contact_whatsapp_click',
+    audience === 'partner'
+      ? 'contact_professional_click'
+      : 'contact_whatsapp_click',
     { method: 'whatsapp' },
   );
-  openWhatsApp(message);
+  openWhatsApp(message, audience);
 }
 
-function trackPhone() {
-  trackEvent('contact_phone_click', { method: 'phone' });
-  trackBookingConversion('phone');
+/** Phone link click; a partner's call is not counted as a booking. */
+function trackPhone(audience: ContactAudience) {
+  return () => {
+    trackEvent('contact_phone_click', { method: 'phone' });
+    trackContact(audience, 'phone');
+  };
 }
 
-function trackEmail() {
-  trackEvent('contact_email_click', { method: 'email' });
-  trackBookingConversion('email');
+function trackEmail(audience: ContactAudience) {
+  return () => {
+    trackEvent('contact_email_click', { method: 'email' });
+    trackContact(audience, 'email');
+  };
 }
 
 const contactLink = cn(
@@ -165,7 +177,7 @@ export function ContactPage() {
       ctaLabel={contactPage.headerCta}
       whatsappMessage={aesthetics.whatsapp}
     >
-      {/* Hero: no buttons, the three cards follow right away. */}
+      {/* Hero: title, then the phone and WhatsApp; the three cards follow. */}
       <section className="bg-ivory pt-10 pb-8 md:pt-14 md:pb-10">
         <Container>
           <Kicker tone={aestheticsTone.kicker}>{hero.eyebrow}</Kicker>
@@ -178,6 +190,24 @@ export function ContactPage() {
           <p className="m-0 mt-4 max-w-[64ch] text-[16px] leading-[1.7] text-[#58494f]">
             {hero.intro}
           </p>
+          {/* Direct contact right under the title, before the three cards. */}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <a
+              href={phoneHref()}
+              className={cn(buttonBase, buttonStyles.wine)}
+              onClick={trackPhone('general')}
+            >
+              {hero.call}&nbsp;·&nbsp;
+              <span className="whitespace-nowrap">{brand.phone}</span>
+            </a>
+            <button
+              type="button"
+              className={cn(buttonBase, buttonStyles.wineOutline)}
+              onClick={() => whatsapp(hero.whatsapp, 'general')}
+            >
+              {hero.write}
+            </button>
+          </div>
         </Container>
       </section>
 
@@ -222,7 +252,7 @@ export function ContactPage() {
             }
             cta={aesthetics.cta}
             ctaLabel={`${aesthetics.cta} de estetică facială pe WhatsApp`}
-            onCta={() => whatsapp(aesthetics.whatsapp)}
+            onCta={() => whatsapp(aesthetics.whatsapp, 'aesthetics')}
           />
           <ContactCard
             tone="slate"
@@ -240,7 +270,7 @@ export function ContactPage() {
             }
             cta={surgery.cta}
             ctaLabel={`${surgery.cta} de chirurgie orală și maxilo-facială pe WhatsApp`}
-            onCta={() => whatsapp(surgery.whatsapp)}
+            onCta={() => whatsapp(surgery.whatsapp, 'surgery')}
           />
           <ContactCard
             tone="neutral"
@@ -253,7 +283,7 @@ export function ContactPage() {
                 <a
                   href={emailHref}
                   className={cn(contactLink, 'break-all text-wine')}
-                  onClick={trackEmail}
+                  onClick={trackEmail('partner')}
                 >
                   {brand.email}
                 </a>
@@ -261,18 +291,25 @@ export function ContactPage() {
                 <a
                   href={phoneHref()}
                   className={cn(contactLink, 'whitespace-nowrap text-wine')}
-                  onClick={trackPhone}
+                  onClick={trackPhone('partner')}
                 >
                   {brand.phone}
                 </a>
                 <p className="m-0 mt-3 text-[13px] leading-[1.5] text-muted">
                   {professional.note}
                 </p>
+                <a
+                  href={collaborationsPage.moreLink.href}
+                  className={cn(contactLink, 'mt-2 inline-block text-wine')}
+                >
+                  {collaborationsPage.moreLink.label}&nbsp;
+                  <span aria-hidden="true">→</span>
+                </a>
               </>
             }
             cta={professional.cta}
             ctaLabel={`${professional.cta} medicală pe WhatsApp`}
-            onCta={() => whatsapp(professional.whatsapp, true)}
+            onCta={() => whatsapp(professional.whatsapp, 'partner')}
           />
         </Container>
       </section>
@@ -298,7 +335,7 @@ export function ContactPage() {
                 <a
                   href={phoneHref()}
                   className={cn(contactLink, 'whitespace-nowrap text-ink')}
-                  onClick={trackPhone}
+                  onClick={trackPhone('general')}
                 >
                   {brand.phone}
                 </a>
@@ -312,7 +349,7 @@ export function ContactPage() {
                 <a
                   href={emailHref}
                   className={cn(contactLink, 'break-all text-ink')}
-                  onClick={trackEmail}
+                  onClick={trackEmail('general')}
                 >
                   {brand.email}
                 </a>

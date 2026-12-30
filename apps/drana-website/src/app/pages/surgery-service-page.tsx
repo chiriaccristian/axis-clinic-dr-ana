@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { Container } from '@org/ui';
 import { brand, paths, phoneHref, surgery } from '../../content/site-content';
-import { trackBookingConversion } from '../google-tags';
+import { trackContact } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
   SurgeryHeading,
@@ -101,7 +101,7 @@ export function SurgeryServicePage() {
                 <a
                   href={phoneHref()}
                   className="whitespace-nowrap text-slate underline underline-offset-4 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate"
-                  onClick={() => trackBookingConversion('phone')}
+                  onClick={() => trackContact('surgery', 'phone')}
                 >
                   {brand.phone}
                 </a>
@@ -110,7 +110,7 @@ export function SurgeryServicePage() {
             <button
               type="button"
               className={surgeryButtonClass}
-              onClick={() => openWhatsApp(message)}
+              onClick={() => openWhatsApp(message, 'surgery')}
             >
               Scrie pe WhatsApp
             </button>

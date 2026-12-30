@@ -38,6 +38,13 @@ const doorTones: Record<
   },
 };
 
+const routeStyles = {
+  aesthetics: buttonStyles.wine,
+  surgery:
+    'border border-slate bg-slate text-white hover:bg-[#2c3743] focus-visible:outline-slate',
+  partner: buttonStyles.wineOutline,
+} as const;
+
 function Door({ direction }: { direction: Direction }) {
   const tone = doorTones[direction.tone];
 
@@ -91,6 +98,23 @@ export function HomePage() {
           <p className="mx-auto mt-5 max-w-[640px] text-[16px] leading-[1.7] text-muted">
             {home.intro}
           </p>
+          {/* Phones: the three paths come before the portrait. On larger
+              screens the doors beside the portrait already show them. */}
+          <nav
+            aria-label="Alege direcția"
+            className="mx-auto mt-6 grid max-w-[420px] gap-2.5 md:hidden"
+          >
+            {home.routes.map((route) => (
+              <a
+                key={route.href}
+                href={route.href}
+                className={cn(buttonBase, 'gap-2', routeStyles[route.tone])}
+              >
+                {route.label}
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </nav>
         </Container>
       </Section>
 

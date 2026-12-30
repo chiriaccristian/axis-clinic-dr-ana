@@ -44,7 +44,7 @@ export function Action({ link, className, children }: ActionProps) {
     <button
       type="button"
       className={className}
-      onClick={() => openWhatsApp(link.whatsapp)}
+      onClick={() => openWhatsApp(link.whatsapp, link.audience)}
     >
       {content}
     </button>

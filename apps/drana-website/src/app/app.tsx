@@ -1,4 +1,3 @@
-import { useCallback, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -8,6 +7,7 @@ import {
 } from 'react-router-dom';
 import { aestheticsProcedurePath, paths } from '../content/site-content';
 import { ClinicDesign } from './clinic-design';
+import { CollaborationsPage } from './pages/collaborations-page';
 import { AboutPage } from './pages/about-page';
 import { ContactPage } from './pages/contact-page';
 import { HomePage } from './pages/home-page';
@@ -17,7 +17,6 @@ import { NotFoundPage } from './pages/not-found-page';
 import { SurgeryPage } from './pages/surgery-page';
 import { SurgeryServicePage } from './pages/surgery-service-page';
 import { CookieConsent } from './cookie-consent';
-import { PromoModal } from './promo-modal';
 
 /** Old procedure links (/proceduri/:slug). The server answers them with a 301. */
 function LegacyProcedureRedirect() {
@@ -34,6 +33,7 @@ export function AppRoutes() {
       <Route path={paths.surgery} element={<SurgeryPage />} />
       <Route path={`${paths.surgery}/:slug`} element={<SurgeryServicePage />} />
       <Route path={paths.about} element={<AboutPage />} />
+      <Route path={paths.collaborations} element={<CollaborationsPage />} />
       <Route path={paths.contact} element={<ContactPage />} />
       <Route path="/proceduri/:slug" element={<LegacyProcedureRedirect />} />
       <Route
@@ -47,15 +47,10 @@ export function AppRoutes() {
 }
 
 export function App() {
-  // The promo waits for the cookie banner so the two never overlap.
-  const [consentSettled, setConsentSettled] = useState(false);
-  const handleConsentSettled = useCallback(() => setConsentSettled(true), []);
-
   return (
     <BrowserRouter>
       <AppRoutes />
-      <PromoModal ready={consentSettled} />
-      <CookieConsent onSettled={handleConsentSettled} />
+      <CookieConsent />
     </BrowserRouter>
   );
 }
