@@ -1140,7 +1140,7 @@ export const collaborationsPage = {
   metaTitle:
     'Colaborări în chirurgie orală și maxilo-facială, Galați | Dr. Ana Gavrilița',
   metaDescription:
-    'Colaborări chirurgicale pentru medici stomatologi și clinici din Galați: planificarea etapei chirurgicale și continuarea tratamentului la medicul curant.',
+    'Colaborări chirurgicale pentru medici stomatologi și clinici: planificarea etapei chirurgicale și continuarea tratamentului la medicul curant.',
   headerCta: 'Propuneți o colaborare',
   /** Link to this page from the other pages' collaboration sections. */
   moreLink: {
@@ -1150,7 +1150,7 @@ export const collaborationsPage = {
   hero: {
     eyebrow: `${doctor.fullName} · Pentru medici stomatologi și clinici`,
     title: 'Colaborări chirurgicale',
-    titleEm: 'pentru medici stomatologi și clinici din Galați',
+    titleEm: 'pentru medici stomatologi și clinici',
     intro:
       'Colaborez cu medici stomatologi și clinici pentru planificarea și realizarea etapei chirurgicale din tratamentul pacienților lor. Stabilim împreună obiectivele, etapele intervenției și modul în care pacientul își continuă tratamentul în cabinetul dumneavoastră.',
     primary: 'Propuneți o colaborare',
