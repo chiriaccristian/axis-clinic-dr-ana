@@ -9,6 +9,7 @@ import {
   surgeryCollaborationId,
   surgeryHub,
   surgeryServicePath,
+  surgicalBrand,
 } from '../../content/site-content';
 import { SiteEvent, trackContact, trackEvent } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
@@ -323,9 +324,10 @@ export function SurgeryPage() {
           label: closing.secondary,
           onClick: () => discussCollaboration('closing'),
         }}
+        link={{ label: closing.instagram, href: surgicalBrand.instagram }}
         place={closing.place}
       />
-      <PageFooter />
+      <PageFooter current="surgery" />
     </PageShell>
   );
 }

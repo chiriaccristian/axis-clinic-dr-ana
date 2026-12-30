@@ -405,6 +405,7 @@ export function ClosingBand({
   text,
   primary,
   secondary,
+  link,
   place,
 }: {
   tone: EditorialTone;
@@ -414,6 +415,8 @@ export function ClosingBand({
   text: string;
   primary: BandAction;
   secondary?: BandAction;
+  /** Optional external link shown under the buttons (e.g. Instagram). */
+  link?: { label: string; href: string };
   place: string;
 }) {
   const t = editorialTones[tone];
@@ -460,6 +463,19 @@ export function ClosingBand({
               </button>
             ) : null}
           </div>
+          {link ? (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'mt-5 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 transition-opacity hover:opacity-70',
+                t.bandText,
+              )}
+            >
+              {link.label}
+            </a>
+          ) : null}
           <p
             className={cn('m-0 mt-7 font-serif text-[20px] italic', t.bandText)}
           >

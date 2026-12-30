@@ -7,6 +7,7 @@ import {
   contactPage,
   doctor,
   home,
+  instagramAccounts,
   paths,
   procedures,
   ProcedureFaq,
@@ -55,6 +56,11 @@ const physician = {
     addressLocality: brand.city,
     addressCountry: 'RO',
   },
+  sameAs: [
+    instagramAccounts.aesthetics.href.split('?')[0],
+    instagramAccounts.surgery.href,
+    brand.facebook.split('?')[0],
+  ],
 };
 
 /**

@@ -90,7 +90,24 @@ export const surgicalBrand = {
   name: 'Surgical Harmony Clinic',
   subtitle: 'by Dr. Ana',
   logoSrc: '/logo-surgical.svg',
+  instagram: 'https://www.instagram.com/surgical_harmony_by_dr_ana/',
 };
+
+/** An Instagram account of one line of practice, with the label shown beside it. */
+export interface InstagramAccount {
+  label: string;
+  href: string;
+}
+
+/**
+ * Each line of practice has its own Instagram account. Surgery pages link only
+ * to the surgery account, aesthetics pages only to the aesthetics one, and the
+ * shared pages (home, about, contact) show both, labelled.
+ */
+export const instagramAccounts = {
+  aesthetics: { label: 'Estetică', href: brand.instagram },
+  surgery: { label: 'Chirurgie', href: surgicalBrand.instagram },
+} satisfies Record<string, InstagramAccount>;
 
 /** `tel:` link of the brand phone, so it can be called with one tap. */
 export function phoneHref(phone: string = brand.phone) {
@@ -1113,6 +1130,7 @@ export const surgeryHub = {
     text: 'Ai nevoie de o consultație chirurgicală sau cauți un partener medical pentru clinica ta?',
     primary: 'Programează o consultație',
     secondary: 'Discută o colaborare',
+    instagram: 'Urmărește activitatea chirurgicală pe Instagram',
     place: `${doctor.fullName} · Galați, România`,
   },
 };
