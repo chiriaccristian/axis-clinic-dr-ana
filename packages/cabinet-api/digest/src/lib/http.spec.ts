@@ -268,10 +268,24 @@ describe('evening digest', () => {
 
   it('answers the scheduler with the counts and skips practices without address', async () => {
     await service.setEmail(otherTenant, null);
+    // The endpoint uses the real clock; pin it so the day it records never
+    // collides with the fixed days of the other tests (it did on 2026-12-30).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2031-01-01T20:00:00Z'));
     const res = await request(appFor(true))
       .post('/api/internal/digest')
       .set('Authorization', 'Bearer scheduler')
-      .expect(200);
+      .expect(200)
+      .then(
+        (response) => {
+          vi.useRealTimers();
+          return response;
+        },
+        (error: unknown) => {
+          vi.useRealTimers();
+          throw error;
+        },
+      );
     expect(res.body.data).toMatchObject({
       sent: expect.any(Number),
       failed: 0,

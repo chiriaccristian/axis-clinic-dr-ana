@@ -173,30 +173,30 @@ export function CookieConsent({ onSettled }: CookieConsentProps = {}) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4 md:p-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-2.5 md:p-6">
       <div
         role="dialog"
         aria-modal="false"
         aria-labelledby="cookie-consent-title"
         aria-describedby="cookie-consent-description"
-        className="pointer-events-auto w-full max-w-[760px] border border-line bg-ivory p-6 shadow-[0_18px_45px_rgba(24,53,62,0.16)] md:p-8"
+        className="pointer-events-auto max-h-[calc(100dvh-20px)] w-full max-w-[760px] overflow-y-auto border border-line bg-ivory px-4 py-4 shadow-[0_18px_45px_rgba(24,53,62,0.16)] md:max-h-none md:p-8"
       >
-        <p className="text-[10px] tracking-[0.22em] text-accent uppercase">
+        <p className="hidden text-[10px] tracking-[0.22em] text-accent uppercase md:block">
           Confidențialitate
         </p>
         <h2
           id="cookie-consent-title"
-          className="mt-3 font-serif text-[22px] leading-[1.3] text-ink md:text-[26px]"
+          className="m-0 font-serif text-[19px] leading-[1.25] text-ink max-[359px]:sr-only md:mt-3 md:text-[26px]"
         >
           Alegi tu ce cookie-uri folosim
         </h2>
         <p
           id="cookie-consent-description"
-          className="mt-3 text-[13px] leading-[1.8] text-muted"
+          className="mt-1.5 mb-0 text-[12.5px] leading-[1.55] text-muted md:mt-3 md:text-[13px] md:leading-[1.8]"
         >
-          Folosim cookie-uri strict necesare pentru funcționarea site-ului.
-          Pentru statistici și marketing avem nevoie de acordul tău. Poți
-          schimba alegerea oricând din footer. Detalii în{' '}
+          Folosim cookie-uri necesare pentru funcționarea site-ului. Pentru
+          statistici și marketing avem nevoie de acordul tău; poți schimba
+          alegerea oricând din footer. Detalii în{' '}
           <Link
             className="text-wine underline underline-offset-2 hover:opacity-70"
             to="/politica-de-confidentialitate"
@@ -207,7 +207,7 @@ export function CookieConsent({ onSettled }: CookieConsentProps = {}) {
         </p>
 
         {showPreferences && (
-          <div className="mt-6 flex flex-col gap-4 border border-line bg-white/60 p-5">
+          <div className="mt-4 flex flex-col gap-4 border border-line bg-white/60 p-4 md:mt-6 md:p-5">
             <ConsentToggle
               label="Strict necesare"
               description="Necesare pentru afișarea paginilor și securitate. Nu pot fi dezactivate."
@@ -229,22 +229,22 @@ export function CookieConsent({ onSettled }: CookieConsentProps = {}) {
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="mt-3 grid grid-cols-2 gap-2 md:mt-6 md:flex md:flex-row md:items-center md:gap-3">
           <Button
-            className="w-full tracking-[0.12em] uppercase md:w-auto"
+            className="w-full px-2 py-2.5 tracking-[0.06em] whitespace-nowrap uppercase md:w-auto md:px-[22px] md:py-[15px] md:tracking-[0.12em]"
             onClick={() => decide({ analytics: true, marketing: true })}
           >
             Accept toate
           </Button>
           <Button
-            className="w-full border border-wine bg-transparent px-5.5 py-3.75 text-[12px] tracking-[0.12em] uppercase md:w-auto"
+            className="w-full border border-wine bg-transparent px-2 py-2.5 text-[14px] tracking-[0.06em] whitespace-nowrap uppercase md:w-auto md:px-5.5 md:py-3.75 md:tracking-[0.12em]"
             onClick={() => decide({ analytics: false, marketing: false })}
           >
             Refuz
           </Button>
           {showPreferences ? (
             <Button
-              className="w-full border border-line bg-transparent px-[22px] py-[15px] text-[12px] tracking-[0.12em] text-ink uppercase md:w-auto"
+              className="col-span-2 w-full border border-line bg-transparent px-2 py-2.5 text-[14px] tracking-[0.12em] text-ink uppercase md:w-auto md:px-[22px] md:py-[15px]"
               onClick={() => decide({ analytics, marketing })}
             >
               Salvează preferințele
@@ -252,7 +252,7 @@ export function CookieConsent({ onSettled }: CookieConsentProps = {}) {
           ) : (
             <button
               type="button"
-              className="cursor-pointer border-0 bg-transparent p-0 text-left text-[12px] tracking-[0.12em] text-wine uppercase underline underline-offset-4 hover:opacity-70 md:ml-auto md:text-right"
+              className="col-span-2 cursor-pointer border-0 bg-transparent py-0.5 text-center text-[13px] tracking-[0.12em] text-wine uppercase underline underline-offset-4 hover:opacity-70 md:ml-auto md:p-0 md:text-right"
               onClick={() => setShowPreferences(true)}
             >
               Preferințe

@@ -10,7 +10,7 @@ export function TextLink({ children, className, ...rest }: TextLinkProps) {
   return (
     <a
       className={cn(
-        'border-b border-[#bba3a5] pb-1.5 text-[12px] text-wine',
+        'border-b border-[#bba3a5] pb-1.5 text-[14px] text-wine',
         className,
       )}
       {...rest}

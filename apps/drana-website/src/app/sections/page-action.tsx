@@ -8,7 +8,7 @@ export const focusRing =
 
 /** Button sizes shared by every call to action on the page (44px+ touch target). */
 export const buttonBase = cn(
-  'inline-flex min-h-[46px] cursor-pointer items-center justify-center px-[22px] py-[13px] text-center text-[12px] no-underline transition-colors',
+  'inline-flex min-h-[46px] cursor-pointer items-center justify-center px-[22px] py-[13px] text-center text-[14px] no-underline transition-colors',
   focusRing,
 );
 

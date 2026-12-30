@@ -88,6 +88,11 @@ export const surgicalBrand = {
   logoSrc: '/logo-surgical.svg',
 };
 
+/** `tel:` link of the brand phone, so it can be called with one tap. */
+export function phoneHref(phone: string = brand.phone) {
+  return `tel:${phone.replace(/\s/g, '')}`;
+}
+
 export function whatsappHref(message: string) {
   return `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(message)}`;
 }

@@ -7,9 +7,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
 }
 
+/**
+ * Apps can set `--ui-button-text` to change the text size of the primary and
+ * nav buttons (the public site uses 14px; the CRM keeps the 12px default).
+ */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-wine px-[22px] py-[15px] text-[12px] text-white',
-  nav: 'bg-wine px-5 py-[13px] text-[12px] text-white',
+  primary:
+    'bg-wine px-[22px] py-[15px] text-[length:var(--ui-button-text,12px)] text-white',
+  nav: 'bg-wine px-5 py-[13px] text-[length:var(--ui-button-text,12px)] text-white',
   submit: 'bg-wine p-[14px] text-white',
   icon: 'bg-none text-[24px] text-wine',
 };

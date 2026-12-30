@@ -1,6 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { Container } from '@org/ui';
-import { brand, paths, surgery } from '../../content/site-content';
+import { brand, paths, phoneHref, surgery } from '../../content/site-content';
+import { trackBookingConversion } from '../google-tags';
 import { PageFooter, PageShell, openWhatsApp } from '../layout/page-shell';
 import {
   SurgeryHeading,
@@ -96,7 +97,14 @@ export function SurgeryServicePage() {
                 Programează o consultație
               </h2>
               <p className="m-0 mt-1.5 text-slate-text">
-                Pe WhatsApp sau la {brand.phone}
+                Pe WhatsApp sau la{' '}
+                <a
+                  href={phoneHref()}
+                  className="whitespace-nowrap text-slate underline underline-offset-4 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate"
+                  onClick={() => trackBookingConversion('phone')}
+                >
+                  {brand.phone}
+                </a>
               </p>
             </div>
             <button

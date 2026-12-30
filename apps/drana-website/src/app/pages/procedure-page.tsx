@@ -9,11 +9,19 @@ import {
   SiteFooter,
   TextLink,
 } from '@org/ui';
-import { brand, footer, paths, procedures } from '../../content/site-content';
+import {
+  aestheticsProceduresId,
+  brand,
+  footer,
+  paths,
+  procedures,
+} from '../../content/site-content';
 import { PageShell, openWhatsApp } from '../layout/page-shell';
+import { useBackToTopHref } from '../layout/use-anchor-on-load';
 
 export function ProcedurePage() {
   const { slug } = useParams();
+  const backToTopHref = useBackToTopHref();
   const procedure = procedures.find((item) => item.slug === slug);
 
   if (!procedure) {
@@ -48,7 +56,7 @@ export function ProcedurePage() {
               Solicită o consultație
             </Button>
             <TextLink
-              href={`${paths.aesthetics}#servicii`}
+              href={`${paths.aesthetics}#${aestheticsProceduresId}`}
               className="inline-block"
             >
               Înapoi la toate procedurile
@@ -169,6 +177,7 @@ export function ProcedurePage() {
           <SiteFooter
             copyright={footer.copyright}
             backToTopLabel={footer.backToTopLabel}
+            backToTopHref={backToTopHref}
             instagramHref={brand.instagram}
             facebookHref={brand.facebook}
             legalName={footer.legalName}

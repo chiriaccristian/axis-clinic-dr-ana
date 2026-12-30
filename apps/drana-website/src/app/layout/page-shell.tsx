@@ -9,6 +9,7 @@ import {
   whatsappHref,
 } from '../../content/site-content';
 import { trackBookingConversion } from '../google-tags';
+import { useAnchorOnLoad, useBackToTopHref } from './use-anchor-on-load';
 
 const DEFAULT_WHATSAPP_MESSAGE =
   'Bună ziua! Aș dori să programez o consultație.';
@@ -84,6 +85,7 @@ export function PageShell({
   ctaLabel = 'Contactează-mă',
   children,
 }: PageShellProps) {
+  useAnchorOnLoad();
   const surgery = current === 'surgery';
   const identity = surgery ? surgicalBrand : brand;
 
@@ -121,12 +123,14 @@ export function PageShell({
 
 /** Site footer on its own band, for pages that do not end with the contact section. */
 export function PageFooter() {
+  const backToTopHref = useBackToTopHref();
   return (
     <div className="bg-ivory">
       <Container>
         <SiteFooter
           copyright={footer.copyright}
           backToTopLabel={footer.backToTopLabel}
+          backToTopHref={backToTopHref}
           instagramHref={brand.instagram}
           facebookHref={brand.facebook}
           legalName={footer.legalName}
