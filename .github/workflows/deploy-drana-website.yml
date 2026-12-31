@@ -1,13 +1,30 @@
 name: Deploy drana-website (drana.ro) to cPanel
 
+# tag drana-v*  -> publishes drana.ro from the tagged commit, which must be
+#                  on develop. Releases the public site only, without merging
+#                  develop into main (which would also publish DentaXLab and
+#                  the practice app). Steps: deploy/drana-website/README.md
+# main          -> publishes drana.ro too, once develop is merged into main.
+
 on:
   push:
     branches:
       - main
+    # Path filters do not apply to tag pushes.
+    tags:
+      - 'drana-v*'
     # dentaxlab.ro has its own workflow (deploy-dentaxlab-website.yml).
     paths-ignore:
       - 'apps/dentaxlab-website/**'
       - '.github/workflows/deploy-dentaxlab-website.yml'
+
+permissions:
+  contents: read
+
+# One FTP upload at a time; a second release waits for the first.
+concurrency:
+  group: deploy-drana-website
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -15,15 +32,26 @@ jobs:
     steps:
       - name: 🚚 Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔒 Tag must be on develop
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --no-tags origin develop
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop; then
+            echo "::error::Tag ${GITHUB_REF_NAME} is not on develop. Tag a commit of develop."
+            exit 1
+          fi
 
       - name: ⚙️ Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 24
           cache: 'npm'
 
       - name: 📦 Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: 🏗️ Build drana-website
         run: npm exec nx run @org/drana-website:build
