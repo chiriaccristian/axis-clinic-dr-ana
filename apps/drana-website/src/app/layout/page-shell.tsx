@@ -152,17 +152,21 @@ export function PageShell({
 
   return (
     <div className="overflow-hidden">
-      <TopBar
-        left={
-          <>
-            <span className="block md:inline">{identity.name}</span>{' '}
-            <span className="block md:inline">
-              {identity.subtitle} · {brand.city}
-            </span>
-          </>
-        }
-        right={<SocialLinks current={current} />}
-      />
+      {/* Phones skip the top bar: the header already names the doctor and the
+          footer keeps the Instagram and Facebook links. */}
+      <div className="hidden md:block">
+        <TopBar
+          left={
+            <>
+              <span className="block md:inline">{identity.name}</span>{' '}
+              <span className="block md:inline">
+                {identity.subtitle} · {brand.city}
+              </span>
+            </>
+          }
+          right={<SocialLinks current={current} />}
+        />
+      </div>
       <SiteHeader
         logoSrc={identity.logoSrc}
         name={identity.name}
