@@ -13,7 +13,7 @@ One Nx monorepo, two businesses, four products (the fourth in progress). The own
 
 | Product                                                | Folder                                                                                 | Nx project                                    | Domain                                            | Deploy                                                                                                             |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **drana.ro** – Facial Harmony Clinic site              | `apps/drana-website`                                                                   | `@org/drana-website`                          | drana.ro                                          | `deploy-drana-website.yml` → cPanel (FTP), tag `drana-v*` or `main`                                                |
+| **drana.ro** – Facial Harmony Clinic site              | `apps/drana-website`                                                                   | `@org/drana-website`                          | drana.ro                                          | `deploy-drana-website.yml` → cPanel (FTP), only tag `drana-v*` on `develop`                                        |
 | **DentaXLab website** – presentation page              | `apps/dentaxlab-website`                                                               | `@org/dentaxlab-website`                      | dentaxlab.ro (+ www)                              | `deploy-dentaxlab-website.yml` → Cloudflare Workers, on `main` only                                                |
 | **DentaXLab app** – CRM for dental labs                | `apps/dentaxlab-app`, `libs/dentaxlab-app/*`, `apps/dentaxlab-api`, `packages/api/*`   | `@org/dentaxlab-app`, `@org/dentaxlab-api`, … | app.dentaxlab.ro (prod), test.dentaxlab.ro (test) | `deploy-dentaxlab-api.yml` → Google Cloud Run: `develop` → env `test`, `main` → env `production` (manual approval) |
 | **Cabinet app** – Dr. Ana's practice app (in progress) | `apps/cabinet-app`, `libs/cabinet-app/*`, `apps/cabinet-api`, `packages/cabinet-api/*` | `@org/cabinet-app`, `@org/cabinet-api`, …     | cabinet.drana.ro (planned)                        | not deployed yet                                                                                                   |
@@ -82,12 +82,13 @@ Nx 23 monorepo with npm workspaces · Node >= 24 · TypeScript 6 strict · React
 ## Branches, PRs and releases
 
 - Feature PRs target **`develop`**. `develop` deploys the API + CRM to the test environment.
-- `main` is production for all three products. Because `develop` carries unreleased
-  CRM work, a **site-only release** (drana.ro or dentaxlab.ro) is a branch from `main`
-  with cherry-picks, PR'd to `main`, plus the same change to `develop`.
-  Exception: drana.ro is released from `develop` with a `drana-v*` tag
-  (steps: `deploy/drana-website/README.md`).
-- `deploy-drana-website.yml` and `deploy-dentaxlab-api.yml` ignore `apps/dentaxlab-website/**`;
+- `main` is production for DentaXLab (website + app). Because `develop` carries unreleased
+  CRM work, a **dentaxlab.ro-only release** is a branch from `main` with cherry-picks,
+  PR'd to `main`, plus the same change to `develop`.
+- drana.ro is released **only** from `develop` with a `drana-v*` tag; pushes to `main`
+  don't publish it (steps: `deploy/drana-website/README.md`). The cabinet app has its
+  own `cabinet-v*` tag.
+- `deploy-dentaxlab-api.yml` ignores `apps/dentaxlab-website/**`;
   the website workflow runs only for its own folder.
 - Cristian is the PR author on GitHub: assign him, don't request his review (it fails).
 - CI (`ci.yml`): `nx format:check`, `tools/check-dockerfile-workspaces.mjs`,

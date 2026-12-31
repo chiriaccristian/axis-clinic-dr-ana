@@ -5,23 +5,17 @@
 `public_html/` over FTP (repository secrets `FTP_SERVER`, `FTP_USERNAME`,
 `FTP_PASSWORD`).
 
-| Trigger                   | What is published             |
-| ------------------------- | ----------------------------- |
-| tag `drana-v*` on develop | the site at the tagged commit |
-| push to `main`            | the site on `main`            |
-
-A tag releases the site alone: merging `develop` into `main` would also
-publish DentaXLab and the practice app. A tag on a commit that is not on
+Only a tag `drana-v*` on a commit of `develop` publishes the site; pushes to
+`main` or `develop` publish nothing. A tag on a commit that is not on
 `develop` fails before anything is uploaded.
 
 ## Before the first tag release
 
 `main` still holds the old site (`apps/clinic`) and its own workflow,
-"Deploy Clinic App to cPanel" (`.github/workflows/deploy.yml` on `main`).
-Any push to `main` runs it and puts the old site back on drana.ro.
-
-Turn it off on GitHub, which needs no commit on `main`:
-Actions → "Deploy Clinic App to cPanel" → "…" → **Disable workflow**.
+"Deploy Clinic App to cPanel" (`.github/workflows/deploy.yml` on `main`),
+which runs on every push to `main` and would put the old site back. Remove
+it from `main` (or disable it: Actions → "Deploy Clinic App to cPanel" →
+"…" → **Disable workflow**).
 
 ## Releasing
 
@@ -39,8 +33,8 @@ server: files it uploaded before and that the new build no longer has are
 deleted. Files placed on the server by hand stay. Old `/proceduri/*` URLs
 redirect through `.htaccess` even if an old file is left behind.
 
-## Going back to the old site
+## Going back
 
-Enable "Deploy Clinic App to cPanel" again and re-run its last successful
-run on `main` (Actions → the run → Re-run all jobs). It uploads the old
-build and removes the new site's files.
+Tag an older commit of `develop` (for example the previous release tag's
+commit) with a new `drana-v*` tag: it uploads that build and removes files
+the newer one added.
