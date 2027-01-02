@@ -1322,7 +1322,7 @@ export const procedures: Procedure[] = [
       {
         question: 'Ce trebuie să evit după tratament?',
         answer:
-          'În primele ore nu masa zonele tratate și nu sta întins. În prima zi evită efortul fizic intens, sauna și căldura excesivă. Primești recomandările în scris după procedură.',
+          'În primele ore nu masa zonele tratate și nu sta întins. În primele zile evită efortul fizic intens, sauna și căldura excesivă. Primești recomandările în scris după procedură.',
       },
       {
         question: 'De ce este important controlul la 14 zile?',
