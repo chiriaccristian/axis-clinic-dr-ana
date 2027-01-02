@@ -1280,7 +1280,7 @@ export const procedures: Procedure[] = [
       'Botox pentru ridurile de expresie de pe frunte, dintre sprâncene și din jurul ochilor, cu păstrarea expresivității naturale a feței.',
     metaTitle: 'Botox Galați — toxină botulinică pentru riduri | Dr. Ana',
     metaDescription:
-      'Botox în Galați: tratament cu toxină botulinică pentru ridurile de expresie (frunte, glabelă, „laba gâștei”), de la 800 lei. Consultație gratuită.',
+      'Botox în Galați: tratament cu toxină botulinică pentru ridurile de expresie (frunte, glabelă, „laba gâștei”), după evaluare medicală.',
     alternateNames: [
       'Botox',
       'Toxina botulinica',
