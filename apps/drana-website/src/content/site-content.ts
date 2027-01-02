@@ -441,7 +441,7 @@ export const aesthetics = {
       },
       'augmentarea-buzelor': {
         description:
-          'Contur, volum și echilibru, în armonie cu proporțiile feței.',
+          'Contur, volum și echilibru cu acid hialuronic, în armonie cu proporțiile feței.',
       },
       sculptra: {
         title: 'Sculptra – Biostimulare',
@@ -1373,8 +1373,9 @@ export const procedures: Procedure[] = [
       'Contur, hidratare și volum armonios, adaptate proporțiilor feței pentru un rezultat natural.',
     metaTitle: 'Augmentarea buzelor cu acid hialuronic în Galați | Dr. Ana',
     metaDescription:
-      'Augmentarea buzelor în Galați cu acid hialuronic RESTYLANE, pentru contur, hidratare și volum adaptate proporțiilor feței.',
+      'Augmentarea buzelor cu acid hialuronic în Galați (RESTYLANE): contur, hidratare și volum adaptate proporțiilor feței, după evaluare medicală.',
     product: 'Acid hialuronic RESTYLANE',
+    alternateNames: ['Acid hialuronic buze', 'Filler buze', 'Mărirea buzelor'],
     intro:
       'Augmentarea buzelor cu acid hialuronic RESTYLANE urmărește echilibrul facial și păstrarea expresivității, nu un model impus.',
     details: [
@@ -1400,9 +1401,30 @@ export const procedures: Procedure[] = [
         answer: `Procedura se face la ${brand.addressName}, ${brand.address}, ${brand.city}, de către ${doctor.fullName}, medic specialist în chirurgie orală și maxilo-facială. Programarea se confirmă în prealabil, prin WhatsApp sau telefon.`,
       },
       {
-        question: 'Cât costă augmentarea buzelor în Galați?',
+        question: 'Cât costă augmentarea buzelor cu acid hialuronic în Galați?',
         answer:
           'Conturul și hidratarea buzelor cu 0,5 ml acid hialuronic costă 1.200 lei, iar augmentarea cu 1 ml costă 1.500 lei. Prețurile sunt orientative și depind de planul stabilit la consultație. Consultația inițială este gratuită.',
+      },
+      {
+        question: 'Ce este acidul hialuronic folosit la buze?',
+        answer:
+          'Acidul hialuronic este o substanță prezentă în mod natural în piele, care ajută la reținerea apei. Pentru buze se folosește un gel injectabil cu acid hialuronic, RESTYLANE, ales după rezultatul dorit: contur, hidratare sau volum. Organismul îl resoarbe treptat.',
+      },
+      {
+        question: 'Se folosește acidul hialuronic și în alte tratamente?',
+        answer:
+          'Da. Pe lângă buze, acidul hialuronic face parte din skin boosterele folosite la mezoterapie (CELLBOOSTER® Glow) și la biorevitalizare (CELLBOOSTER® Lift), pentru hidratarea pielii. Fiecare tratament are pagina lui, cu detalii și prețuri.',
+      },
+      {
+        question:
+          'Care este diferența dintre acidul hialuronic și toxina botulinică?',
+        answer:
+          'Acidul hialuronic adaugă hidratare și volum, de exemplu la buze. Toxina botulinică relaxează temporar mușchii care formează ridurile de expresie. Sunt tratamente diferite, iar la consultație stabilim care este potrivit pentru tine.',
+      },
+      {
+        question: 'Se poate dizolva acidul hialuronic dacă este nevoie?',
+        answer:
+          'Da. Dacă este nevoie, acidul hialuronic poate fi dizolvat cu o enzimă numită hialuronidază, administrată de medic. Situațiile în care se face acest lucru se discută la consultație.',
       },
       {
         question: 'Cum decurge prima consultație?',
