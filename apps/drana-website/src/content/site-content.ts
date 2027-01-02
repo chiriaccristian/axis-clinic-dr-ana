@@ -1296,6 +1296,40 @@ export const procedures: Procedure[] = [
     ],
     faq: [
       {
+        question: 'Unde pot face un tratament cu toxină botulinică în Galați?',
+        answer: `Consultația și tratamentul au loc la ${brand.addressName}, ${brand.address}, ${brand.city}, cu ${doctor.fullName}, medic specialist în chirurgie orală și maxilo-facială. Tratamentul se face doar după o evaluare medicală și cu programare confirmată în prealabil.`,
+      },
+      {
+        question: 'Ce se întâmplă la consultație?',
+        answer:
+          'Evaluăm expresivitatea feței, mișcarea mușchilor și zonele care te deranjează, apoi discutăm istoricul medical, medicamentele pe care le iei și eventualele contraindicații. Dacă tratamentul nu este potrivit pentru tine, îți spunem de la început.',
+      },
+      {
+        question: 'Ce zone pot fi tratate cu toxină botulinică?',
+        answer:
+          'Tratamentul prezentat pe această pagină vizează fruntea, zona dintre sprâncene (glabela) și ridurile din jurul ochilor („laba gâștei”). Pentru transpirația excesivă la axile există un tratament separat.',
+      },
+      {
+        question: 'Îmi voi păstra expresivitatea după tratament?',
+        answer:
+          'Scopul este atenuarea ridurilor de expresie, nu dispariția mimicii. Doza și punctele de injectare se stabilesc după dinamica mușchilor tăi, nu după o schemă standard.',
+      },
+      {
+        question: 'Cine nu ar trebui să facă tratamentul cu toxină botulinică?',
+        answer:
+          'Tratamentul nu se face în timpul sarcinii sau al alăptării, dacă există o infecție în zona tratată sau în cazul unor boli neuromusculare. Lista completă a contraindicațiilor se discută la consultație, pentru fiecare pacient.',
+      },
+      {
+        question: 'Ce trebuie să evit după tratament?',
+        answer:
+          'În primele ore nu masa zonele tratate și nu sta întins. În prima zi evită efortul fizic intens, sauna și căldura excesivă. Primești recomandările în scris după procedură.',
+      },
+      {
+        question: 'De ce este important controlul la 14 zile?',
+        answer:
+          'Efectul este complet în aproximativ două săptămâni, așa că la control se vede rezultatul real. Controlul este inclus atunci când este indicat medical.',
+      },
+      {
         question: 'Botox și toxină botulinică sunt același lucru?',
         answer:
           '„Botox” este numele comercial cel mai cunoscut al toxinei botulinice de tip A și a ajuns să fie folosit pentru orice tratament de acest fel. Produsul potrivit pentru tine se stabilește la consultație.',
@@ -1360,6 +1394,36 @@ export const procedures: Procedure[] = [
       },
     ],
     faq: [
+      {
+        question:
+          'Unde pot face augmentare de buze cu acid hialuronic în Galați?',
+        answer: `Procedura se face la ${brand.addressName}, ${brand.address}, ${brand.city}, de către ${doctor.fullName}, medic specialist în chirurgie orală și maxilo-facială. Programarea se confirmă în prealabil, prin WhatsApp sau telefon.`,
+      },
+      {
+        question: 'Cât costă augmentarea buzelor în Galați?',
+        answer:
+          'Conturul și hidratarea buzelor cu 0,5 ml acid hialuronic costă 1.200 lei, iar augmentarea cu 1 ml costă 1.500 lei. Prețurile sunt orientative și depind de planul stabilit la consultație. Consultația inițială este gratuită.',
+      },
+      {
+        question: 'Cum decurge prima consultație?',
+        answer:
+          'Discutăm ce îți dorești și ce te deranjează, evaluăm forma buzelor, profilul și proporțiile feței și trecem prin istoricul medical, contraindicații și riscuri. Dacă procedura este potrivită, stabilim împreună produsul și cantitatea.',
+      },
+      {
+        question: 'Cum se alege cantitatea: 0,5 ml sau 1 ml?',
+        answer:
+          '0,5 ml se folosește, de regulă, pentru contur și hidratare, iar 1 ml pentru un volum mai vizibil. Cantitatea se alege la consultație, după forma buzelor și rezultatul dorit, nu după un număr stabilit dinainte.',
+      },
+      {
+        question: 'Doare augmentarea buzelor?',
+        answer:
+          'Procedura se face cu anestezie locală sau topică, pentru ca disconfortul să fie cât mai mic.',
+      },
+      {
+        question: 'Ce riscuri are augmentarea buzelor?',
+        answer:
+          'Cele mai des întâlnite sunt edemul și vânătăile, care sunt temporare. Riscurile mai rare, contraindicațiile și ce faci dacă observi o reacție neobișnuită se discută la consultație, înainte de procedură.',
+      },
       {
         question: 'Cât durează rezultatul augmentării buzelor?',
         answer:
